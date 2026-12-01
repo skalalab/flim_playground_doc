@@ -723,7 +723,7 @@ Lifetime fit settings
 <p><a id="number-of-components"></a></p>
 <p>When <code>Lifetime fit</code> is selected, choose the number of lifetime components to fit.</p>
 <p>Raw FLIM inputs also require an IRF and a confirmed <a href="./irf_calibration.html#fit-calibration">IRF shift calibration</a> before fitting. Pixel pre-fit inputs do not require this fitting-based calibration because their lifetime values are already provided.</p>
-<p>Provide one IRF per channel in <code>.txt</code>, <code>.csv</code>, or <code>.ptu</code> format.</p>
+<p>Provide one IRF per channel in <code>.txt</code>, <code>.csv</code>, or <code>.ptu</code> format. A <code>.txt</code> or <code>.csv</code> IRF is either one column (IRF values) or two columns (time bin, IRF value), with one row per time bin of the decay data.</p>
 <p><a id="fixed-lifetimes"></a></p>
 <p>When the number of components is greater than one, open <code>Advanced: fixed lifetimes</code> to set known component lifetimes in nanoseconds. Set a component to <code>0</code> to leave it free for optimization. These values become defaults for the <a href="./irf_calibration.html#fixed-lifetimes">interactive fitting phase</a> and are unavailable for pixel pre-fit inputs.</p>
 <div class="quarto-figure quarto-figure-center">
