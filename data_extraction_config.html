@@ -621,6 +621,7 @@ Note
 </tr>
 </tbody>
 </table>
+<p>Step 1 refuses an intensity-only or QPI image that holds only 0 and 1, since that is a thresholded mask picked by mistake. Intensity-only images also cannot have negative values; QPI images can, because path differences are signed.</p>
 <section id="decay-types" class="level4">
 <h4 class="anchored" data-anchor-id="decay-types">FLIM input format</h4>
 <p><a id="flim-input-requirements"></a></p>
@@ -781,6 +782,7 @@ QPI settings
 <ul>
 <li><code>.tiff</code>/<code>.tif</code>: a 2D array with background labeled <code>0</code> and each cell ROI labeled with a unique positive integer. The label becomes part of the <a href="#cell-identifier">cell identifier</a>.</li>
 </ul>
+<p>Step 1 refuses 1-bit masks, whose cells cannot be told apart, and fractional or negative labels, so a wrong mask fails before extraction.</p>
 <p>Every pixel carrying the same integer forms one cell, even when those pixels are in separate regions. If one label covers two cells, their pixels are treated as one cell for feature extraction; relabel the mask when they should be measured separately.</p>
 </section>
 <section id="file-suffix" class="level3" data-number="3.2.5">
