@@ -18,7 +18,7 @@ Correct the folder or permission issue reported by the app, then use **Retry sav
 
 **Why do two cells appear as one in the extraction output?**
 
-A [mask](data_extraction_config.qmd#mask) label defines the cell, so all pixels carrying that integer become one cell even when they lie in separate regions. Their pixel decays are summed into one curve, and morphology and texture are measured over the combined region. The app does not check that a label's pixels are connected, because a binary mask, where one label covers several objects, is valid input. Relabel the mask in the segmentation software when separate cells should be measured separately.
+A [mask](data_extraction_config.qmd#mask) label defines the cell, so all pixels carrying that integer become one cell even when they lie in separate regions. Their pixel decays are summed into one curve, and morphology and texture are measured over the combined region. The app does not check that a label's pixels are connected, because a binary mask saved as integers, where one label covers several objects, is valid input. Relabel the mask in the segmentation software when separate cells should be measured separately.
 
 **Where are exported files saved?**
 

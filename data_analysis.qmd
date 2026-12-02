@@ -29,6 +29,8 @@ The plots and results update as you change the controls.
 ## Input
 The same uploader handles extraction results and tables from other sources, in both the desktop and hosted apps. It accepts CSV, TSV/TXT with tab, semicolon, or pipe separators, Excel `.xlsx`/`.xlsm`, and OpenDocument `.ods`. Spreadsheet uploads use the first sheet.
 
+Tables too large for memory are refused rather than crashing the app (desktop: up to 2 GB and half the free memory; online demo: up to 5,000,000 cells). The online demo keeps uploads in memory only while in use, never on disk; use it for non-sensitive data.
+
 A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose **Use for this upload** or save a reusable profile. To change them later, click **✏️ Fix Categorical & Numerical features** below the upload summary. See the [configuration walkthrough](data_analysis_config.qmd).
 
 ### Requirements
@@ -99,7 +101,7 @@ One consequence is worth knowing about. Tightening one filter can deselect a cho
 
 Each numerical filter row specifies a condition:
 
-- `Feature`: the numerical feature to filter on
+- `Select Numerical Filter n`: the numerical feature to filter on
 - `Operator`: `>` or `<=`
 - `Threshold`: enter a value within the displayed range, which updates based on earlier filters.
 - `Add another`: show the next condition. Clear it to stop applying later rows; choose `None` in a feature picker to stop at that row.

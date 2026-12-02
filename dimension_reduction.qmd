@@ -4,7 +4,7 @@ To represent and visualize high-dimensional data in a meaningful way and help us
 
 Principal Component Analysis (PCA) is a linear dimension reduction method that projects the data onto the directions of the largest variance. It is fast, deterministic, and easier to interpret (the percentage of variance explained by each principal component is reported on the axis labels), but it is limited by the linear nature of the projection. For a detailed discussion of PCA, please refer to [this post](https://github.com/skalalab/dimension_reduction/blob/main/pca.ipynb).
 
-Uniform Manifold Approximation and Projection (UMAP) and t-Distributed Stochastic Neighbor Embedding (t-SNE) are non-linear dimension reduction methods that can capture more complex patterns in the data. They are more flexible and can handle non-linear relationships between features, but they are more computationally expensive, less interpretable, not deterministic (FLIM Playground uses the random seed `42` to ensure reproducibility), and dependent on the hyperparameters. Here is a [post](https://pair-code.github.io/understanding-umap/) that explains how UMAP and t-SNE work at a high level and the meaning of some of the hyperparameters.
+Uniform Manifold Approximation and Projection (UMAP) and t-Distributed Stochastic Neighbor Embedding (t-SNE) are non-linear dimension reduction methods that can capture more complex patterns in the data. They are more flexible and can handle non-linear relationships between features, but they are more computationally expensive, less interpretable, not deterministic (FLIM Playground uses the random seed `42` to make them reproducible, unless UMAP runs in [parallel](#umap)), and dependent on the hyperparameters. Here is a [post](https://pair-code.github.io/understanding-umap/) that explains how UMAP and t-SNE work at a high level and the meaning of some of the hyperparameters.
 
 Select at least two numerical features. The app removes rows missing any selected feature, standardizes each feature to a z-score, and fits one two-dimensional embedding to the remaining filtered observations.
 
@@ -37,6 +37,8 @@ Choose **UMAP**, **PCA**, or **t-SNE** in **Dimension Reduction Method** on the 
 
 ### UMAP
 FLIM Playground uses the `umap-learn` implementation of UMAP. **n_neighbors** (default 15) controls the neighborhood size used to construct the embedding, while **min_dist** (default 0.1) controls how tightly nearby points can be packed. Other hyperparameters use the implementation's [default values](https://umap-learn.readthedocs.io/en/latest/parameters.html), with Euclidean distance and a fixed random seed of 42.
+
+**Parallel** uses every CPU core, several times faster on large tables, but runs without a seed, so the layout changes on each run and an exported script won't match it exactly.
 
 ### t-SNE
 FLIM Playground uses the `sklearn.manifold.TSNE` implementation of t-SNE. **perplexity** (default 15) controls the effective neighborhood size and must be smaller than the number of analyzed observations. **early_exaggeration** (default 1 in the app) controls the initial emphasis on keeping neighboring observations together. Other hyperparameters use the implementation's [default values](https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html), with a fixed random seed of 42.

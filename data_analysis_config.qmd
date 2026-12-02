@@ -104,4 +104,4 @@ Inside the editor, **Apply a saved profile (optional)** lists related profiles w
 
 Expand **Manage saved profiles** below the action buttons to rename (**✏️**) or delete (**🗑️**) any saved profile. These changes take effect immediately; Cancel only discards column and group edits. Deleting the profile supplying the draft resets it to the guessed roles.
 
-You can store **20 profiles**. At the limit, replace an existing profile or delete one before saving another.
+You can store **20 profiles**. Because the online demo is shared, profiles saved there last only until you close the tab. At the limit, replace an existing profile or delete one before saving another.
