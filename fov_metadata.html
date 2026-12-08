@@ -602,7 +602,7 @@ Tip
 <li><code>nadh_channel</code>, <code>duration</code>, <code>fad_channel</code>, <code>time_bins</code>, <code>laser_rate</code>: the <a href="#metadata-decay-info">recorded decay info</a> for each channel and information shared by all channels.</li>
 </ul>
 <p>For <a href="./qpi.html">QPI</a> channels, the record also includes the OPD-image and mask paths, physical constants (<code>pixel_size_um</code>, <code>opd_unit</code>, and <code>alpha_um3_per_pg</code> with the channel prefix), and the confirmed background recipe. Spatial dimensions are recorded separately for each modality.</p>
-<p>Preparation writes <code>fov_metadata_&lt;timestamp&gt;.csv</code> into the source folder. Confirming calibration and changing the confirmed fitting mode automatically update the same file. A failed metadata write shows <strong>Retry saving metadata</strong> and prevents feature extraction until saving succeeds. This CSV records the run for bookkeeping and troubleshooting; new runs begin from the source folder in <a href="./numerical_feature_extraction.html#sec-numerical-feature-extraction">Numerical</a>.</p>
+<p>Preparation writes <code>fov_metadata_&lt;timestamp&gt;.csv</code> into the source folder. Confirming calibration automatically updates the same file. A failed metadata write shows <strong>Retry saving metadata</strong> and prevents feature extraction until saving succeeds. This CSV records the run for bookkeeping and troubleshooting; new runs begin from the source folder in <a href="./numerical_feature_extraction.html#sec-numerical-feature-extraction">Numerical</a>.</p>
 
 
 </section>

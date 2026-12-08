@@ -599,9 +599,10 @@ window.Quarto = {
 <p>It is performed in two steps:</p>
 <ol type="1">
 <li>Gather the high signal-to-noise ratio (SNR) decay curves</li>
-<li>For each curve, perform reconvolution fitting and set the shift value as the free parameter to be optimized/fitted. The shift search range is centered on the initial shift guess and extends <span class="math inline">\(\pm 2 \times \text{FWHM}\)</span> of the IRF in both directions, where FWHM is the full width at half maximum of the IRF measured in time bins. This focused search window prevents the optimizer from getting stuck in suboptimal basins when <a href="#time-gates">time gates</a> are restrictive.</li>
+<li>For each curve, try the shifts in the search range in steps of 0.1 time bin (every whole bin first, then every 0.1 bin around the best ones), perform reconvolution fitting at each, and keep the shift whose fit has the lowest cost. The shift search range is centered on the initial shift guess and extends <span class="math inline">\(\pm 2 \times \text{FWHM}\)</span> of the IRF in both directions, where FWHM is the full width at half maximum of the IRF measured in time bins. This focused search window keeps the search away from distant, worse matches when <a href="#time-gates">time gates</a> are restrictive.</li>
 </ol>
 <p>The distribution of the shift values is displayed as an interactive scatter plot. When clicking on a point, the corresponding decay curve with the fitted curve and the key statistics are displayed for diagnostics. Based on the distribution or using certain prior knowledge, users can specify the shift value applied to all fields of view (if <code>Fix the Shift</code> is selected, see <a href="#fitting-options">fitting options</a>), or use the fov-specific shift value found by the fitting (if <code>Fix the Shift</code> is deselected).</p>
+<p>The app moves the IRF in steps of 0.1 time bin, so every shift found by the search is a multiple of 0.1. A second decimal typed into the shift box is dropped: 2.69 is applied as 2.6. With an even number of curves the suggested median can fall half-way between two steps, such as 2.65, which is applied as 2.6.</p>
 <div id="irf-shift">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -625,7 +626,7 @@ window.Quarto = {
 <li>How to construct the objective metric</li>
 <li>How to perform the optimization</li>
 </ol>
-<p>FLIM Playground uses the <code>lmfit</code> package to optimize this objective.</p>
+<p>FLIM Playground minimizes this objective with its own Levenberg–Marquardt solver, compiled with <code>numba</code>. Each curve is fitted from 15 starting points, and the fit with the lowest objective is kept.</p>
 <p>Each decay curve is fitted independently. <strong>Fit calibration</strong> (one optimization per high-SNR curve in the IRF shift step) and <strong>Lifetime fit</strong> ROI-level extraction (one optimization per ROI per channel) both schedule those independent fits <strong>in parallel across CPU cores</strong>, so on a multi-core machine many fits run at once.</p>
 <p>The fitting-options panel appears when a channel uses raw <code>Lifetime fit</code> and shifts still need estimation.</p>
 <div id="fitting-options">
