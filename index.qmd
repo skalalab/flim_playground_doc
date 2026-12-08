@@ -76,7 +76,7 @@ Use a [local installation](#installation) for Data Extraction so the app can rea
 
    ![Inspect Mosaic16 in the 25-FOV shift distribution before starting cell-level extraction. The fit is not so good now.](extraction_ui_shots/irf_shift.png){width=100% fig-align=center fig-alt="The Mosaic example's 25 NADH shift estimates, with Mosaic16 selected beside its measured and fitted decay, fit statistics, and editable common shift."}
 
-   Review the shifts and [adjust the time gates](irf_calibration.qmd#time-gates). Click **Confirm calibration for each channel**, leave **Local** selected by default for faster cell-level fitting or change the mode using [the mode guidance](lifetime_fit.qmd#hybrid-over-local), then click **Start extraction**. Confirmation automatically records the calibration, and the app saves the cell-feature CSV in the source folder; see [Save Results](numerical_feature_extraction.qmd#save-results).
+   Review the shifts and [adjust the time gates](irf_calibration.qmd#time-gates). Click **Confirm calibration for each channel**, then click **Start extraction**. Confirmation automatically records the calibration, and the app saves the cell-feature CSV in the source folder; see [Save Results](numerical_feature_extraction.qmd#save-results).
 
 5. For experiments whose FOV names encode labels such as treatment, follow [Categorical Feature Extraction](categorical_feature_extraction.qmd#sec-categorical-feature-extraction) before analysis. Then use the **Data Analysis** section to visualize and model the extracted features.
 

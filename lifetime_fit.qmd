@@ -8,34 +8,30 @@ $$I(t) = \sum_{i=1}^n A_i \, e^{-t/\tau_i}$$
 
 ## Fitting
 
-For raw decays, FLIM Playground uses [reconvolution fitting](irf_calibration.qmd#reconvolution-fitting) with the confirmed [number of components](irf_calibration.qmd#number-of-components), [fixed lifetimes](irf_calibration.qmd#fixed-lifetimes), [time gates](irf_calibration.qmd#time-gates), and [metric](irf_calibration.qmd#metric). The IRF shift is fixed at the confirmed channel or FOV value. Cell-level fitting defaults to **Local**; see [When to choose Hybrid over Local](#hybrid-over-local) for the mode behavior and trade-offs.
+For raw decays, FLIM Playground uses [reconvolution fitting](irf_calibration.qmd#reconvolution-fitting) with the confirmed [number of components](irf_calibration.qmd#number-of-components), [fixed lifetimes](irf_calibration.qmd#fixed-lifetimes), [time gates](irf_calibration.qmd#time-gates), and [metric](irf_calibration.qmd#metric). The IRF shift is fixed at the confirmed channel or FOV value. Every cell is fitted the same way; see [How each cell is fitted](#cell-fit-method).
 
 For [pixel pre-fit inputs](#pixel-pre-fit), the app calculates fitting features from the [supplied values](data_extraction_config.qmd#three-d4d-pixel-pre-fit).
 
-:::: {#hybrid-over-local .callout-note collapse="true" title="When to choose Hybrid over Local"}
+:::: {#cell-fit-method .callout-note collapse="true" title="How each cell is fitted"}
 
-**Local is the recommended default** for cell-level fits after shift calibration. It performs a one-time differential-evolution warm start on the mean decay, then fits each cell with a local optimizer (`leastsq` for WLS or `nelder` otherwise). **Hybrid** runs differential evolution separately for each cell before the same local refinement, so it usually takes longer.
+Each cell's decay is fitted from 15 starting points: one taken from a fit of the summed decay of the FOV's cells, and 14 fixed ones spread over the lifetime range. The fit with the best value of the chosen [metric](irf_calibration.qmd#metric) is kept, so the same data always give the same result. Free components are reported in order of increasing lifetime; a [fixed lifetime](irf_calibration.qmd#fixed-lifetimes) keeps its slot.
 
-The benchmark below simulated mono-, bi-, and tri-exponential decays with a fixed, correctly calibrated IRF, Poisson noise, 2% background, and 20-cell batches at 1,000–300,000 photons. The error is median per-cell lifetime MAPE; lower is better.
+The first fit of each kind (number of components and metric) after the app starts takes 1–4 s longer, because the solver is compiled then. After that, 500 cells take about 0.1 s with two components and 256 time bins, and up to about 1 s with three components and 1,024 time bins, on eight CPU cores.
 
-| Model | Accuracy result |
-|---|---|
-| Mono-exponential | Accuracy was indistinguishable |
-| Bi-exponential | Accuracy was indistinguishable |
-| Tri-exponential | Local was equal or better overall; at 1,000 photons, MLE was 30.8% for Local vs. 33.0% for Hybrid, and WLS was 13.7% vs. 36.1% |
+Releases up to 1.16.0 offered two fitting modes, **Local** and **Hybrid**. This one method replaces both. On simulated decays with known lifetimes (14 to 715,000 photons per cell) it is as accurate as Hybrid was. The table gives the mean error of the mean lifetime in ps; lower is better.
 
-A separate production-path timing used 342 real T-cell decays with a bi-exponential model, a fixed measured IRF, `fit_shift=False`, and eight physical worker processes. The complete batch was fit in:
+| Simulated decays | Cells | Local | Hybrid | Current method |
+|---|---:|---:|---:|---:|
+| Two components, MLE | 1,137 | 137 | 134 | 135 |
+| Two components, WLS | 1,137 | 141 | 139 | 141 |
+| Three components, MLE | 433 | 83.6 | 82.9 | 82.9 |
+| Three components, WLS | 433 | 159 | 90.5 | 90.3 |
+| Two components, $\tau_1$ fixed, MLE | 1,137 | 56.0 | 55.3 | 55.3 |
+| Two components, $\tau_2$ fixed, MLE | 1,137 | 112 | 90.7 | 94.7 |
 
-| Fit metric | Local | Hybrid | Hybrid/Local |
-|---|---:|---:|---:|
-| MLE | 5.7 s | 45.7 s | 8.0× |
-| WLS | 7.2 s | 47.6 s | 6.6× |
+The differences between Hybrid and the current method are within the noise of the simulation.
 
-This larger batch exposes the cost of the per-cell global searches that multiprocessing can hide in a small 20-cell benchmark.
-
-Choose Hybrid when Local produces a suspicious fit, such as a lifetime at a parameter boundary, a weak or merged component, failed convergence, or a visibly poor residual. It can also help with difficult real data whose model or IRF differs from the warm-start assumptions. If Local produces a valid fit with good residuals, Hybrid is unlikely to improve the lifetime estimate.
-
-These results support Local as the default; they do not show that Hybrid is never useful for model mismatch or very low-count tri-exponential decays.
+Results can differ slightly from those of earlier releases. Three-component fits changed on 7–20% of cells in our tests, to a fit with a better metric value, and the [IRF shift](irf_calibration.qmd#fit-calibration) search now returns whole steps of 0.1 time bin, the smallest move the app has ever applied to the IRF.
 
 ::::
 
