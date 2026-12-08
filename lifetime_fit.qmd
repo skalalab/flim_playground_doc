@@ -14,7 +14,7 @@ For [pixel pre-fit inputs](#pixel-pre-fit), the app calculates fitting features 
 
 :::: {#cell-fit-method .callout-note collapse="true" title="How each cell is fitted"}
 
-Each cell's decay is fitted from 15 starting points: one taken from a fit of the summed decay of the FOV's cells, and 14 fixed ones spread over the lifetime range. The fit with the best value of the chosen [metric](irf_calibration.qmd#metric) is kept, so the same data always give the same result. Free components are reported in order of increasing lifetime; a [fixed lifetime](irf_calibration.qmd#fixed-lifetimes) keeps its slot.
+Each cell's decay is fitted from the same 15 fixed starting points, spread over the lifetime range from 0.01 ns to the laser period, so a cell's result does not depend on the other cells of its FOV. The fit with the best value of the chosen [metric](irf_calibration.qmd#metric) is kept, so the same data always give the same result. Free components are reported in order of increasing lifetime; a [fixed lifetime](irf_calibration.qmd#fixed-lifetimes) keeps its slot.
 
 The first fit of each kind (number of components and metric) after the app starts takes 1–4 s longer, because the solver is compiled then. After that, 500 cells take about 0.1 s with two components and 256 time bins, and up to about 1 s with three components and 1,024 time bins, on eight CPU cores.
 
