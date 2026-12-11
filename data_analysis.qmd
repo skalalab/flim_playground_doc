@@ -1,13 +1,13 @@
 # Overview {#sec-data-analysis}
 
-Data Analysis lets you explore a table of measurements with interactive plots, statistical comparisons, and machine learning. Upload a table from [Data Extraction](#sec-data-extraction) or any other source. The app guesses column roles and feature groups and opens a column editor so you can [check or adjust them](data_analysis_config.qmd) before plotting.
+Data Analysis lets you explore a table of measurements with interactive plots, statistical comparisons, and machine learning. Upload a table from [Data Extraction](#sec-data-extraction) or any other source, or arrive with one already loaded through [Continue to Data Analysis](categorical_feature_extraction.qmd#continue-to-data-analysis). The app guesses column roles and feature groups and opens a column editor so you can [check or adjust them](data_analysis_config.qmd) before plotting.
 
 ## General Workflow
 
 1. [Upload your table](#input), check the guessed column roles, and click **Use for this upload**. A saved profile that matches the headers exactly skips this check.
 2. Choose an analysis type and method on the left, then select its [numerical features](#numerical-selection-widgets).
 3. Use the [categorical and numerical filters](#filter-widgets) to select the observations to analyze. Later controls operate on this filtered dataset.
-4. Choose [groups and visual encodings](#visual-channels-widgets). In Feature Comparison and 2D Feature Distribution, **Collapse by** can replace individual observations with one mean per category within each analysis group.
+4. Choose [groups and visual encodings](#visual-channels-widgets). In Feature Comparison and 2D Feature Distribution, **Collapse by** can replace individual observations with one mean per category within each analysis group; in Phasor Plot it draws those means over the observations.
 5. Adjust the method-specific controls, [plot style](#plotting-configuration-widgets), and [hover over points](#unique-id-hover) to inspect observations.
 6. [Export the analysis as a Python script](#export-workflow-as-python-script) to reproduce or customize it. GMM analyses also offer labeled CSV downloads.
 
@@ -32,6 +32,8 @@ The same uploader handles extraction results and tables from other sources, in b
 Tables too large for memory are refused rather than crashing the app (desktop: up to 2 GB and half the free memory; online demo: up to 5,000,000 cells). The online demo keeps uploads in memory only while in use, never on disk; use it for non-sensitive data.
 
 A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose **Use for this upload** or save a reusable profile. To change them later, click **✏️ Fix Categorical & Numerical features** below the upload summary. See the [configuration walkthrough](data_analysis_config.qmd).
+
+A table sent from Data Extraction by [Continue to Data Analysis](categorical_feature_extraction.qmd#continue-to-data-analysis) is loaded without an upload, and the page names it below the empty uploader. Its column editor is skipped when no guess is flagged and no column is set to Ignore. Upload a table to replace it.
 
 ### Requirements
 
@@ -122,7 +124,7 @@ Visual encodings map categories to color, opacity, or marker shape, making patte
 | Feature Comparison | `Color by` / `Group by`, `Separate by`, `Collapse by` | Choose one of `Opacity`, `Subcolor`, or `Shape`, then a column |
 | Feature Histogram | `Color by`, `Separate by` | — |
 | 2D Feature Distribution | `Color by`, `Separate by`, `Collapse by` | Choose `Opacity` or `Shape`, then a column |
-| Phasor Plot | `Color by`, `Separate by` | Independent `Opacity by` and `Shape by` pickers |
+| Phasor Plot | `Color by`, `Separate by`, `Collapse by` | Choose `Opacity` or `Shape`, then a column |
 | Dimension Reduction | `Color by`, up to two columns in `Separate by` | Independent `Opacity by` and `Shape by` pickers |
 | Classification | `Classify by` forms the target classes | — |
 
@@ -148,7 +150,7 @@ Within each feature, groups use numeric-alphabetical sorting: labels containing 
 
 ![Dimension Reduction keeps independent opacity and shape controls beside its category-map and color selections.](analysis_ui_shots/dimension_encodings.png){width=100% fig-align=center fig-alt="Dimension Reduction encoding row showing two Separate by columns, Color by, Opacity by, and Shape by."}
 
-Feature Comparison shares one column picker between **Opacity**, **Subcolor**, and **Shape**. 2D Feature Distribution shares one between **Opacity** and **Shape**. Select the mode above the picker, then choose a column; switching modes keeps that column when it is available. Clear the column to turn the encoding off. Only the active mode is applied.
+Feature Comparison shares one column picker between **Opacity**, **Subcolor**, and **Shape**. 2D Feature Distribution and Phasor Plot share one between **Opacity** and **Shape**, and keep the same mode when you switch between the two methods. Select the mode above the picker, then choose a column; switching modes keeps that column when it is available. Clear the column to turn the encoding off. Only the active mode is applied.
 
 #### Separate by
 
@@ -167,11 +169,13 @@ In [Feature Comparison](feature_comparison.qmd#collapse-by) and [2D Feature Dist
 
 The resulting category means become the input to the method's summaries, statistics, and models. The method chapters explain which measurements enter each mean and how [SuperPlot](feature_comparison.qmd#superplot) can show the original observations alongside them. Choose the grouping columns first: the same column cannot also be selected for collapse.
 
+[Phasor Plot](phasor_analysis.qmd#collapse-by) keeps its observations and draws each category's mean G and S over them as a larger point.
+
 ### Unique ID Hover
 
 Hover over a point to see its measurement values and identifier. The identifier uses the assigned Row ID column's name, or `ID` when the app generated row numbers. Field-of-view columns remain ordinary categories for filtering and grouping.
 
-With `Collapse by`, the hover identifies the category and the number of observations averaged into that point, such as `dish1 (n=1874)`. SuperPlot's smaller observation points retain their individual identifiers.
+With `Collapse by`, the hover identifies the category and the number of observations averaged into that point, such as `dish1 (n=1874)`. SuperPlot's smaller observation points and Phasor Plot's observations retain their individual identifiers.
 
 ### Plotting Configuration Widgets
 
@@ -179,7 +183,7 @@ With `Collapse by`, the hover identifies the category and the number of observat
 
 Under **Plot Styling**, adjust `Point Size` for point plots, `Axis Label Font Size`, `Legend Font Size`, and `Color Map` when color groups are present. Available palettes include `tab10`, `tab20`, `colorblind`, `Set1`–`Set3`, `Pastel1`, `Pastel2`, `Accent`, `viridis`, `plasma`, `inferno`, `magma`, and `cividis`.
 
-`Show group counts (n) in legend` adds counts where supported. Counts refer to the points used in the analysis: individual observations, or category means when `Collapse by` is active. When `Separate by` is active, Phasor counts only points from the selected separation category, while 2D Feature Distribution keeps one shared legend whose counts come from the full filtered table. Histogram panels report their own group counts; Dimension Reduction's shared legend reports counts for the full embedding.
+`Show group counts (n) in legend` adds counts where supported. Counts refer to the points used in the analysis: individual observations, or category means when `Collapse by` is active. Phasor Plot always counts observations, because its means are drawn over them. When `Separate by` is active, Phasor counts only points from the selected separation category, while 2D Feature Distribution keeps one shared legend whose counts come from the full filtered table. Histogram panels report their own group counts; Dimension Reduction's shared legend reports counts for the full embedding.
 
 Classification places its font-size controls between the metric tables and the ROC/confusion-matrix plots.
 

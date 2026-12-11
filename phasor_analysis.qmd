@@ -11,7 +11,7 @@ After a dataset is loaded, **Phasor Plot is hidden from the Bivariate method sel
 ## Shared Interface Components
 
 - On the top right, users can use the [filters](data_analysis.qmd#filter-widgets) to subset the data to find the groups of interest. 
-- Below the filters, use `Color by`, `Opacity by`, and `Shape by` to encode categorical features. [`Separate by`](#separate-by) adds a category selector above the plot.
+- Below the filters, choose `Color by`, [`Separate by`](#separate-by), and [`Collapse by`](#collapse-by). The **Opacity | Shape** selector shares one categorical column picker; only the selected encoding is applied. `Separate by` adds a category selector above the plot.
 - On the bottom right, users can change the plot style using the [plot styling widgets](data_analysis.qmd#plotting-configuration-widgets). 
 
 ## Select Phasor Coordinate 
@@ -28,7 +28,7 @@ The universal semicircle has lifetime markers from 0.5 to 10 ns. Switching to th
 
 ## Separate by
 
-![Separate by adds a category selector while color, opacity, and shape remain independent controls.](analysis_ui_shots/phasor_encodings.png){width=100% fig-align=center fig-alt="Separate by is cell_line, Color by is treatment, and the category selector switches between Panc1 and MCF7; opacity and shape have no selection."}
+![Separate by adds a category selector below the grouping and point-encoding controls.](analysis_ui_shots/phasor_encodings.png){width=100% fig-align=center fig-alt="Separate by is cell_line, Color by is treatment, Collapse by is empty, and the Opacity or Shape selector has no column; the category selector below switches between Panc1 and MCF7."}
 
 Choose `cell_line` in **Separate by** and `treatment` in **Color by**, then select a cell line above the plot. For example, selecting `Panc1` keeps its color, opacity, and shape encodings while showing `MCF7` observations in faint gray for context. The axes and lifetime references remain the same as you switch categories.
 
@@ -36,6 +36,16 @@ The separation column cannot also be used for `Color by`. Point colors stay cons
 
 ![Treatments in the selected cell line appear in color against gray observations from the other cell line.](analysis_ui_shots/phasor_plot.png){width=100% fig-align=center fig-alt="First-harmonic NADH phasor plot with Panc1 observations colored by treatment, faint gray context points, and lifetime markers along the universal semicircle."}
 
+## Collapse by
+
+Choose a categorical column such as `dish`, `patient`, or `image_name` in **Collapse by** to draw one larger, white-ringed point per value of that column within each color group, at the mean G and S of its observations. With `Separate by`, the means are computed within the selected category. The observations stay on the plot, so each mean reads against its own cloud.
+
+![With Collapse by set to dish, each dish's mean is drawn over its cells in the treatment's color.](analysis_ui_shots/phasor_collapse_by.png){width=100% fig-align=center fig-alt="First-harmonic NADH phasor plot of Panc1 cells colored by treatment, with larger white-ringed points marking the mean of each dish within each treatment, and MCF7 cells in faint gray."}
+
+Each observation counts equally in the mean. It is therefore not the phasor of the pooled photons, which would weight each cell by its photon count.
+
+Hover over a mean to see its label, the number of observations averaged, such as `dish1 (n=1874)`, and its G and S. Clicking a legend entry hides a group's observations and means together. **Show group counts (n) in legend** still counts observations. The collapse column cannot also be the `Color by` or `Separate by` column.
+
 ## Export the plot
 
-Click **Export the entire analysis as a Python script** below **Plot Styling** to reproduce the current channel, harmonic, repetition rate, filters, encodings, and selected category. Follow the [shared script workflow](data_analysis.qmd#export-workflow-as-python-script) to generate an SVG figure from the original table.
+Click **Export the entire analysis as a Python script** below **Plot Styling** to reproduce the current channel, harmonic, repetition rate, filters, encodings, collapse column, and selected category. Follow the [shared script workflow](data_analysis.qmd#export-workflow-as-python-script) to generate an SVG figure from the original table.

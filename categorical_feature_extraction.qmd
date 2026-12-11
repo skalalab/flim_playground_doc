@@ -21,7 +21,7 @@ Before merging, all-empty columns are removed. The remaining datasets are stacke
 
 ## Assigning Categorical Features
 
-Available categories are the [configured categorical names](data_extraction_config.qmd#categorical-features) that are not already columns in the merged dataset.
+Pick the categories to fill in **Choose categorical features to populate (type to add a new one)**. The list offers the [configured categorical names](data_extraction_config.qmd#categorical-features) that are not already columns in the merged dataset. To use a name that is not listed, type it and press Enter. It is saved to the active profile at once, so it is offered next time and shows on the Configuration page. A typed name that is already a column of the merged dataset is left out with a warning, so it cannot replace that column.
 
 Set `Field of View Name Delimiter` to the separator used in the [FOV names](#fov-id-categorical). Leaving it empty treats each complete name as one slot. For each chosen category, select one or more slots; their values are joined in the selected order.
 
@@ -29,4 +29,12 @@ The live preview shows one row from each of the first five FOVs. Check the assig
 
 ![Map FOV-name slots to categories and check the preview before exporting.](extraction_ui_shots/cat_slot_assign.png){width=100% fig-align=center fig-alt="FOV-name slots map to categorical columns, with a preview above Confirm category mapping & export the combined dataset."}
 
-Click `Confirm category mapping & export the combined dataset` to save the merged table and assigned categories as `{timestamp}_combined.csv` in the input folder. Upload this CSV directly to **Data Analysis** in either the desktop or hosted app. The [column editor](data_analysis_config.qmd) opens with guessed roles and groups; check them and click **Use for this upload**.
+Click `Confirm category mapping & export the combined dataset` to save the merged table and assigned categories as `{timestamp}_combined.csv` in the input folder.
+
+## Continue to Data Analysis
+
+After the export, click **Continue to Data Analysis** to open [Data Analysis](data_analysis.qmd) with the combined table already loaded. The [column editor](data_analysis_config.qmd) is skipped when nothing in the table needs checking: no guess is flagged and no column is set to Ignore. Otherwise it opens with guessed roles and groups; check them and click **Use for this upload**.
+
+The button belongs to the export just made. If you change the folder, delimiter, or mapping, export again to continue with the new table.
+
+You can also upload the saved CSV to **Data Analysis** yourself later, in either the desktop or hosted app.

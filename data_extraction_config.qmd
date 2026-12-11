@@ -22,7 +22,7 @@ A new profile starts blank. Complete the settings below and click `Update Config
 
 ### Categorical Features
 
-Categorical features organize observations into groups in [Data Analysis](data_analysis.qmd). Use `Categorical columns (type to add more)` to add categories to be extracted in the [Categorical Feature Extraction](categorical_feature_extraction.qmd) step.
+Categorical features organize observations into groups in [Data Analysis](data_analysis.qmd). Use `Categorical columns (type to add more)` to add categories to be extracted in the [Categorical Feature Extraction](categorical_feature_extraction.qmd) step. A name typed in that step's own dropdown is saved to the active profile and appears here.
 
 ### Number of Channels
 
@@ -165,15 +165,31 @@ See the [fit-free calibration settings](lifetime_fit_free.qmd#calibration-method
 <details>
 <summary>QPI settings</summary>
 
-When `QPI` is selected, set these physical constants for the channel:
+<a id="qpi-settings"></a>
 
-- **Pixel size (µm)**: the specimen distance represented by one image pixel after binning. It must be positive; there is no default. The app uses its square as the pixel area.
-- **OPD unit in file**: choose `m`, `um`, or `nm`. The file must already contain optical path difference, rather than an unconverted phase angle. This choice is required; there is no default.
-- **α (µm³/pg)**: the specific refractive increment used for dry-mass conversion. It defaults to `0.181818` µm³/pg and must be finite and greater than zero.
+When `QPI` is selected, enter the channel's **Effective magnification (×)**: the objective's magnification times any extra tube-lens magnification, so a 40× objective with a 1.5× tube lens is `60`. It is required and has no default.
 
-Selecting `Dry-mass statistics` or `Spatial texture` also requires a confirmed [background correction](qpi.qmd#background-correction). The QPI channel's image and mask suffixes are set in [File Suffix](#file-suffix), and the mask requirements are described in [ROI Mask](#mask).
+The app works out the pixel size, the specimen distance one image pixel covers, from it:
 
-![Configure a QPI channel with its extractors, physical constants, and input suffixes.](extraction_ui_shots/qpi_config.png){width=100% fig-align=center fig-alt="QPI channel configuration showing extractor selection, pixel size, OPD unit, specific refractive increment, and image and mask suffixes."}
+$$
+\text{pixel size} = \text{sensor pixel} \times \frac{\text{camera frame width}}{\text{wavefront width}} \div \text{effective magnification}
+$$
+
+The other constants are in the **Advanced: QPI constants** expander, which shows this sum with the numbers entered, such as `5.5 µm × (2048 ÷ 680) ÷ 60 = 0.2761 µm`. It stays closed unless a saved value differs from its default. The defaults suit the [`flim_qpi` example data](https://github.com/skalalab/flim_playground/tree/main/example_data/Data_Extraction#flim_qpi); check them for another instrument.
+
+| Constant | Default | Meaning |
+|------|---|---------------|
+| **OPD unit in file** | `m` | Unit of the pixel values in the wavefront image: `m`, `µm`, or `nm`. A cell adds about a hundred nanometres of path, so values around 1e-7 are m, around 0.1 are µm, and around 100 are nm. The file must already contain optical path difference, rather than an unconverted phase angle. |
+| **α (µm³/pg)** | `0.181818` | The specific refractive increment that turns path difference into dry mass. About 0.18 to 0.2 is usual for cells. |
+| **Sensor pixel (µm)** | `5.5` | Width of one pixel on the camera's sensor, called pixel size or pixel pitch on its specification sheet. It is not the size of a pixel in your image. |
+| **Camera frame width (pixels)** | `2048` | Width of the raw frame the camera records. |
+| **Wavefront width (pixels)** | `680` | Width of the wavefront image made from one full camera frame. If your images were cropped afterwards, enter the width before cropping. |
+
+A profile saved when the pixel size was typed in keeps that pixel size and reopens at the matching magnification. Entering `60` gives 0.2761 µm, so dry masses come out about 0.8% larger than with a typed `0.275`.
+
+Selecting `Dry-mass statistics` or `Spatial texture` also requires a confirmed [background correction](qpi.qmd#background-correction), and adds **Foreground mask (optional)** to the channel's suffixes for the [foreground mask](qpi.qmd#foreground-mask) that correction can use. The QPI channel's image and mask suffixes are set in [File Suffix](#file-suffix), and the mask requirements are described in [ROI Mask](#mask).
+
+![Configure a QPI channel with its extractors, effective magnification, and input suffixes. Advanced: QPI constants is opened here to show its defaults.](extraction_ui_shots/qpi_config.png){width=100% fig-align=center fig-alt="QPI channel configuration showing extractor selection, an effective magnification of 60, the open Advanced: QPI constants expander with the pixel-size sum and its five constants, and the image, mask, and optional foreground mask suffixes."}
 
 </details>
 
@@ -190,7 +206,7 @@ Every pixel carrying the same integer forms one cell, even when those pixels are
 
 ### File Suffix {#file-suffix}
 
-Source preparation in [Numerical](numerical_feature_extraction.qmd#sec-numerical-feature-extraction) finds files using the configured suffixes. The selected modality, decay type, calibration method, and extractors determine which suffixes are required. Additional SPCImage component suffixes are inferred from the `t1` suffix.
+Source preparation in [Numerical](numerical_feature_extraction.qmd#sec-numerical-feature-extraction) finds files using the configured suffixes. The selected modality, decay type, calibration method, and extractors determine which suffixes are required. Additional SPCImage component suffixes are inferred from the `t1` suffix. Only the QPI [foreground mask](qpi.qmd#foreground-mask) suffix may be left empty.
 
 ![File suffixes identify each channel's inputs, calibration, and mask.](extraction_ui_shots/config_file_suffix.png){width=100% fig-align=center fig-alt="Separate NADH and FAD decay and IRF suffixes, with the same cell-mask suffix used for both channels."}
 

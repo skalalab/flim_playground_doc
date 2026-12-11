@@ -1,6 +1,6 @@
 # Configuration {#sec-data-analysis-config}
 
-Every upload, including a Data Extraction table, uses the same column editor. It opens with guessed column roles and groups unless a saved profile matches the headers exactly. Check the guesses, then use them for this upload or save them as a reusable profile.
+Every upload, including a Data Extraction table, uses the same column editor. It opens with guessed column roles and groups unless a saved profile matches the headers exactly. A table sent by [Continue to Data Analysis](categorical_feature_extraction.qmd#continue-to-data-analysis) also skips it when no guess is flagged and no column is set to Ignore. Check the guesses, then use them for this upload or save them as a reusable profile.
 
 This walkthrough uses [iris.csv](analysis_ui_shots/iris.csv), a table of **150 flowers and six columns**.
 

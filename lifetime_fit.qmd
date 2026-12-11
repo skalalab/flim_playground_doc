@@ -18,7 +18,14 @@ Each cell's decay is fitted from the same 15 fixed starting points, spread over 
 
 The first fit of each kind (number of components and metric) after the app starts takes 1–4 s longer, because the solver is compiled then. After that, 500 cells take about 0.1 s with two components and 256 time bins, and up to about 1 s with three components and 1,024 time bins, on eight CPU cores.
 
-Releases up to 1.16.0 offered two fitting modes, **Local** and **Hybrid**. This one method replaces both. On simulated decays with known lifetimes (14 to 715,000 photons per cell) it is as accurate as Hybrid was. The table gives the mean error of the mean lifetime in ps; lower is better.
+::::
+
+::: {.callout-note title="Previous Versions (< 1.17.0)"}
+Versions prior to 1.17.0 offered two fitting modes, chosen in a **Fitting Mode** control after calibration. **Local**, the default, ran one global search on the mean decay of the FOV's cells and then fitted each cell with a local optimizer. **Hybrid** ran the global search separately for each cell, which took longer.
+
+Both modes are gone in the current version. The **Fitting Mode** control is removed and every cell is fitted by the [one method above](#cell-fit-method). The metadata file no longer has a `fitting_mode` column. A metadata file saved by an earlier version still has one, but it has no effect: the app does not read saved metadata files, and each run starts from the source folder.
+
+On simulated decays with known lifetimes (14 to 715,000 photons per cell), the current method is as accurate as Hybrid was. The table gives the mean error of the mean lifetime in ps; lower is better.
 
 | Simulated decays | Cells | Local | Hybrid | Current method |
 |---|---:|---:|---:|---:|
@@ -31,9 +38,8 @@ Releases up to 1.16.0 offered two fitting modes, **Local** and **Hybrid**. This 
 
 The differences between Hybrid and the current method are within the noise of the simulation.
 
-Results can differ slightly from those of earlier releases. Three-component fits changed on 7–20% of cells in our tests, to a fit with a better metric value, and the [IRF shift](irf_calibration.qmd#fit-calibration) search now returns whole steps of 0.1 time bin, the smallest move the app has ever applied to the IRF.
-
-::::
+Results can differ slightly from those of earlier versions. Three-component fits changed on 7–20% of cells in our tests, to a fit with a better metric value, and the [IRF shift](irf_calibration.qmd#fit-calibration) search now returns whole steps of 0.1 time bin, the smallest move the app has ever applied to the IRF.
+:::
 
 In the final dataset, the primary fitting features are prefixed by the combination of the feature extractor name (i.e. `Lifetime fit`) and the channel name, allowing [Data Analysis](#sec-data-analysis) to group the features. For example, `Lifetime fit_nadh: a1` means the fraction of the first lifetime component for the NAD(P)H channel.
 
