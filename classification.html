@@ -605,15 +605,35 @@ window.Quarto = {
 <p>Cells from one image are usually more similar to each other than to cells from a different image, because they share a field of view, an acquisition session, and often a well. When such cells appear on both sides of the split, the reported metrics can look better than the classifier’s true performance on a genuinely new image. The same applies to patients or dishes; to test on unseen ones, <a href="#split-by-column">split by that column</a>.</p>
 </div>
 </div>
+<p><span id="split-controls"></span>The tabs show these controls for a random split and for a split by <code>patient_id</code>, on the <a href="analysis_ui_shots/patients.csv">patients.csv</a> example <a href="#split-by-column">described below</a>.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="split">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">None (random rows)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">patient_id</a></li></ul>
+<div class="tab-content" data-group="split">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/classify_by.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Target, split, and class-imbalance controls define the classification task."><img src="analysis_ui_shots/classify_by.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Classify by is treatment with all five classes, Split train/test by is None with a 0.70 train size, and Sampling method, Class weight, and Threshold tuning are set to None."></a></p>
+<p><a href="analysis_ui_shots/classify_by.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Target, split, and class-imbalance controls define the classification task."><img src="analysis_ui_shots/classify_by.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Classify by is treatment with control VS treated, Split train/test by is None (random rows) with a 0.70 train size, and Sampling method, Class weight, and Threshold tuning are set to None. The status line says the model is trained on 70% of the data."></a></p>
 </figure>
 </div>
 <figcaption>Target, split, and class-imbalance controls define the classification task.</figcaption>
 </figure>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/classification_grouped_controls.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="The same controls with each patient held out in turn."><img src="analysis_ui_shots/classification_grouped_controls.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Split train/test by is patient_id, and Folds, set to 10, takes the place of the train size. The status line says one patient_id is tested at a time with a model trained on the other 9."></a></p>
+</figure>
+</div>
+<figcaption>The same controls with each patient held out in turn.</figcaption>
+</figure>
+</div>
+</div>
+</div>
 </div>
 <section id="classifier-hyperparameters" class="level3" data-number="21.2.1">
 <h3 data-number="21.2.1" class="anchored" data-anchor-id="classifier-hyperparameters"><span class="header-section-number">21.2.1</span> Classifier Hyperparameters</h3>
@@ -997,24 +1017,73 @@ window.Quarto = {
 </section>
 <section id="split-by-column" class="level3" data-number="21.2.3">
 <h3 data-number="21.2.3" class="anchored" data-anchor-id="split-by-column"><span class="header-section-number">21.2.3</span> Split train/test by a column</h3>
-<p>Cells from one patient or dish share biology and acquisition conditions, so a random split can score well just by recognizing patients. Choose a column such as <code>patient_id</code> in <strong>Split train/test by</strong> to keep each value entirely in training or in testing, so the score estimates performance on a new patient. On <code>inhibitors.csv</code>, balanced accuracy drops from 0.8164 (random rows) to 0.7386 ± 0.0074 (each dish held out).</p>
+<p>Cells from one patient or dish share biology and acquisition conditions, so a random split can score well just by recognizing patients. Choose a column such as <code>patient_id</code> in <strong>Split train/test by</strong> (second tab of the <a href="#split-controls">controls figure</a>) to keep each value entirely in training or in testing, so the score estimates performance on a new patient.</p>
+<p>The example uses <a href="analysis_ui_shots/patients.csv">patients.csv</a>, a synthetic table of 2,605 cells from 10 patients, each with control and treated cells. Classifying <code>treatment</code> from all six features with the default Random Forest, balanced accuracy drops from 0.7759 (random rows) to 0.7018 ± 0.0658 (each patient held out).</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="split">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">None (random rows)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">patient_id</a></li></ul>
+<div class="tab-content" data-group="split">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/performance_metrics.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="One model, scored on a random 30% of the cells."><img src="analysis_ui_shots/performance_metrics.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Overall Metrics with a balanced accuracy of 0.7759, accuracy, AUC, and N (Train / Test) of 1823 / 782, beside Per-Class Metrics for control, treated, and their average."></a></p>
+</figure>
+</div>
+<figcaption>One model, scored on a random 30% of the cells.</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/classification_grouped.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Scores for the ten held-out patients."><img src="analysis_ui_shots/classification_grouped.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Overall Metrics as mean ± SD across ten folds, Per-Class Metrics for control and treated, and the Results by patient_id table with a row for each of P01 to P10."></a></p>
+</figure>
+</div>
+<figcaption>Scores for the ten held-out patients.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
 <ul>
 <li>Only columns in which every value contains every class are listed.</li>
 <li><strong>Folds</strong> (default: one per value) replaces the train size; lower it to hold out several values at a time.</li>
 <li>Threshold tuning needs at least two training groups per fold.</li>
-<li><strong>Overall Metrics</strong> shows mean ± SD across folds; Per-Class Metrics and the plots pool all held-out predictions.</li>
-<li><strong>Results by <em>column</em></strong> lists each value’s scores, exposing a group the average hides.</li>
-<li><strong>Fold to plot</strong> shows one fold’s held-out rows, model, and threshold.</li>
+<li><strong>Overall Metrics</strong> shows mean ± SD across folds. Per-Class Metrics and the plots pool the held-out predictions: each row is predicted once, by the model of the fold that held it out. The pooled ROC curve’s AUC (0.78 here) is computed over all rows together and can differ from the mean of the folds’ AUCs (0.8218). Feature importance is the mean across the folds’ models.</li>
+<li><strong>Results by <em>column</em></strong> lists each value’s scores, exposing a group the average hides: here P07 scores 0.5549 against a mean of 0.7018.</li>
+<li><strong>Fold to plot</strong> redraws the plots from one fold’s held-out rows, model, and threshold; the tables stay as they are. For P07, the model trained on the other nine patients calls 100 of its 125 treated cells control.</li>
 </ul>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">All folds (pooled)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Fold 7: P07</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/classification_grouped.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Each dish held out in turn."><img src="analysis_ui_shots/classification_grouped.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Overall Metrics as mean ± SD across two folds, Per-Class Metrics, the Results by dish table, and Fold to plot set to All folds (pooled)."></a></p>
+<p><a href="analysis_ui_shots/classification_grouped_plots.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Every held-out cell, predicted by the model that did not train on its patient."><img src="analysis_ui_shots/classification_grouped_plots.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is All folds (pooled). The ROC curve has an AUC of 0.78; the confusion matrix counts 1096 and 300 for control and 463 and 746 for treated."></a></p>
 </figure>
 </div>
-<figcaption>Each dish held out in turn.</figcaption>
+<figcaption>Every held-out cell, predicted by the model that did not train on its patient.</figcaption>
 </figure>
+</div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/classification_grouped_fold.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="P07’s cells, scored by the model trained on the other nine patients."><img src="analysis_ui_shots/classification_grouped_fold.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is Fold 7: P07. The ROC curve has an AUC of 0.68 and marks the 0.50 threshold; the confusion matrix counts 131 and 13 for control and 100 and 25 for treated."></a></p>
+</figure>
+</div>
+<figcaption>P07’s cells, scored by the model trained on the other nine patients.</figcaption>
+</figure>
+</div>
+</div>
+</div>
 </div>
 </section>
 <section id="confusion-matrix" class="level3" data-number="21.2.4">
@@ -1049,7 +1118,7 @@ window.Quarto = {
 </section>
 <section id="performance-metrics" class="level3" data-number="21.2.5">
 <h3 data-number="21.2.5" class="anchored" data-anchor-id="performance-metrics"><span class="header-section-number">21.2.5</span> Performance Metrics</h3>
-<p>The <strong>Overall Metrics</strong> table reports balanced accuracy (listed first, because accuracy flatters a classifier that favors the largest class), accuracy, <a href="#roc-curve">AUC</a>, and <strong>N (Train / Test)</strong>. <strong>Per-Class Metrics</strong> reports each class’s test-set support and the measures below, with an unweighted average across classes. Recall is highlighted when threshold tuning uses Balanced Accuracy, and F1 Score is highlighted when it uses F1 Score.</p>
+<p>The <strong>Overall Metrics</strong> table reports balanced accuracy (listed first, because accuracy flatters a classifier that favors the largest class), accuracy, <a href="#roc-curve">AUC</a>, and <strong>N (Train / Test)</strong>. <strong>Per-Class Metrics</strong> reports each class’s test-set support and the measures below, with an unweighted average across classes. Recall is highlighted when threshold tuning uses Balanced Accuracy, and F1 Score is highlighted when it uses F1 Score. Both tables are pictured under <a href="#split-by-column">Split train/test by a column</a>, for a random split and for a split by patient.</p>
 <p>Overall accuracy is the number of correct predictions divided by the number of test observations: the sum of the confusion matrix’s diagonal divided by the sum of all its entries. Balanced accuracy is the unweighted mean of the classes’ recalls; with more than two classes, AUC is the mean of the one-versus-rest AUCs. For binary classification, this is:</p>
 <ul>
 <li>Accuracy: <span class="math inline">\(\frac{TP + TN}{TP + FP + TN + FN}\)</span></li>
@@ -1062,16 +1131,6 @@ window.Quarto = {
 <li>Youden’s Index: <span class="math inline">\(\text{Sensitivity} + \text{Specificity} - 1\)</span></li>
 <li>F1 Score: <span class="math inline">\(\frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}\)</span></li>
 </ul>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="analysis_ui_shots/performance_metrics.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Overall and per-class metrics summarize predictions on the held-out observations."><img src="analysis_ui_shots/performance_metrics.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Overall Metrics with balanced accuracy, accuracy, AUC, and N (Train / Test), followed by Per-Class Metrics for the five treatment classes and their average."></a></p>
-</figure>
-</div>
-<figcaption>Overall and per-class metrics summarize predictions on the held-out observations.</figcaption>
-</figure>
-</div>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1101,7 +1160,7 @@ window.Quarto = {
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/roc_multiclass.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="One-versus-rest ROC curves show each treatment’s discrimination and operating point."><img src="analysis_ui_shots/roc_multiclass.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="ROC curves for five treatment classes, with AUC values, square operating points, and a dashed random-chance diagonal."></a></p>
+<p><a href="analysis_ui_shots/roc_multiclass.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="One-versus-rest ROC curves show each treatment’s discrimination and operating point."><img src="analysis_ui_shots/roc_multiclass.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="ROC curves for five treatment classes, with AUC values, square operating points, and a dashed random-chance diagonal."></a></p>
 </figure>
 </div>
 <figcaption>One-versus-rest ROC curves show each treatment’s discrimination and operating point.</figcaption>
@@ -1111,7 +1170,7 @@ window.Quarto = {
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/confusion_matrix.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="The confusion matrix compares true and predicted labels for the same test observations."><img src="analysis_ui_shots/confusion_matrix.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Five-class confusion matrix with counts for the held-out treatment predictions."></a></p>
+<p><a href="analysis_ui_shots/confusion_matrix.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="The confusion matrix compares true and predicted labels for the same test observations."><img src="analysis_ui_shots/confusion_matrix.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Five-class confusion matrix with counts for the held-out treatment predictions."></a></p>
 </figure>
 </div>
 <figcaption>The confusion matrix compares true and predicted labels for the same test observations.</figcaption>
@@ -1126,7 +1185,7 @@ window.Quarto = {
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/feature_importance.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="The fitted Random Forest assigns an importance score to each selected numerical feature."><img src="analysis_ui_shots/feature_importance.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Horizontal bar chart of feature importance scores from the Random Forest classifier."></a></p>
+<p><a href="analysis_ui_shots/feature_importance.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="The fitted Random Forest assigns an importance score to each selected numerical feature."><img src="analysis_ui_shots/feature_importance.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Horizontal bar chart of feature importance scores from the Random Forest classifier."></a></p>
 </figure>
 </div>
 <figcaption>The fitted Random Forest assigns an importance score to each selected numerical feature.</figcaption>
