@@ -479,6 +479,7 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#merging-datasets" id="toc-merging-datasets" class="nav-link active" data-scroll-target="#merging-datasets"><span class="header-section-number">13.1</span> Merging Datasets</a></li>
   <li><a href="#assigning-categorical-features" id="toc-assigning-categorical-features" class="nav-link" data-scroll-target="#assigning-categorical-features"><span class="header-section-number">13.2</span> Assigning Categorical Features</a></li>
+  <li><a href="#continue-to-data-analysis" id="toc-continue-to-data-analysis" class="nav-link" data-scroll-target="#continue-to-data-analysis"><span class="header-section-number">13.3</span> Continue to Data Analysis</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/skalalab/flim_playground_doc/edit/main/categorical_feature_extraction.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/skalalab/flim_playground_doc/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -541,7 +542,7 @@ Important
 </section>
 <section id="assigning-categorical-features" class="level2" data-number="13.2">
 <h2 data-number="13.2" class="anchored" data-anchor-id="assigning-categorical-features"><span class="header-section-number">13.2</span> Assigning Categorical Features</h2>
-<p>Available categories are the <a href="./data_extraction_config.html#categorical-features">configured categorical names</a> that are not already columns in the merged dataset.</p>
+<p>Pick the categories to fill in <strong>Choose categorical features to populate (type to add a new one)</strong>. The list offers the <a href="./data_extraction_config.html#categorical-features">configured categorical names</a> that are not already columns in the merged dataset. To use a name that is not listed, type it and press Enter. It is saved to the active profile at once, so it is offered next time and shows on the Configuration page. A typed name that is already a column of the merged dataset is left out with a warning, so it cannot replace that column.</p>
 <p>Set <code>Field of View Name Delimiter</code> to the separator used in the <a href="#fov-id-categorical">FOV names</a>. Leaving it empty treats each complete name as one slot. For each chosen category, select one or more slots; their values are joined in the selected order.</p>
 <p>The live preview shows one row from each of the first five FOVs. Check the assigned values before exporting.</p>
 <div class="quarto-figure quarto-figure-center">
@@ -554,7 +555,13 @@ Important
 <figcaption>Map FOV-name slots to categories and check the preview before exporting.</figcaption>
 </figure>
 </div>
-<p>Click <code>Confirm category mapping &amp; export the combined dataset</code> to save the merged table and assigned categories as <code>{timestamp}_combined.csv</code> in the input folder. Upload this CSV directly to <strong>Data Analysis</strong> in either the desktop or hosted app. The <a href="./data_analysis_config.html">column editor</a> opens with guessed roles and groups; check them and click <strong>Use for this upload</strong>.</p>
+<p>Click <code>Confirm category mapping &amp; export the combined dataset</code> to save the merged table and assigned categories as <code>{timestamp}_combined.csv</code> in the input folder.</p>
+</section>
+<section id="continue-to-data-analysis" class="level2" data-number="13.3">
+<h2 data-number="13.3" class="anchored" data-anchor-id="continue-to-data-analysis"><span class="header-section-number">13.3</span> Continue to Data Analysis</h2>
+<p>After the export, click <strong>Continue to Data Analysis</strong> to open <a href="./data_analysis.html">Data Analysis</a> with the combined table already loaded. The <a href="./data_analysis_config.html">column editor</a> is skipped when nothing in the table needs checking: no guess is flagged and no column is set to Ignore. Otherwise it opens with guessed roles and groups; check them and click <strong>Use for this upload</strong>.</p>
+<p>The button belongs to the export just made. If you change the folder, delimiter, or mapping, export again to continue with the new table.</p>
+<p>You can also upload the saved CSV to <strong>Data Analysis</strong> yourself later, in either the desktop or hosted app.</p>
 
 
 </section>

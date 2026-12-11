@@ -577,9 +577,24 @@ window.Quarto = {
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Each cell’s decay is fitted from 15 starting points: one taken from a fit of the summed decay of the FOV’s cells, and 14 fixed ones spread over the lifetime range. The fit with the best value of the chosen <a href="./irf_calibration.html#metric">metric</a> is kept, so the same data always give the same result. Free components are reported in order of increasing lifetime; a <a href="./irf_calibration.html#fixed-lifetimes">fixed lifetime</a> keeps its slot.</p>
+<p>Each cell’s decay is fitted from the same 15 fixed starting points, spread over the lifetime range from 0.01 ns to the laser period, so a cell’s result does not depend on the other cells of its FOV. The fit with the best value of the chosen <a href="./irf_calibration.html#metric">metric</a> is kept, so the same data always give the same result. Free components are reported in order of increasing lifetime; a <a href="./irf_calibration.html#fixed-lifetimes">fixed lifetime</a> keeps its slot.</p>
 <p>The first fit of each kind (number of components and metric) after the app starts takes 1–4 s longer, because the solver is compiled then. After that, 500 cells take about 0.1 s with two components and 256 time bins, and up to about 1 s with three components and 1,024 time bins, on eight CPU cores.</p>
-<p>Releases up to 1.16.0 offered two fitting modes, <strong>Local</strong> and <strong>Hybrid</strong>. This one method replaces both. On simulated decays with known lifetimes (14 to 715,000 photons per cell) it is as accurate as Hybrid was. The table gives the mean error of the mean lifetime in ps; lower is better.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Previous Versions (&lt; 1.17.0)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Versions prior to 1.17.0 offered two fitting modes, chosen in a <strong>Fitting Mode</strong> control after calibration. <strong>Local</strong>, the default, ran one global search on the mean decay of the FOV’s cells and then fitted each cell with a local optimizer. <strong>Hybrid</strong> ran the global search separately for each cell, which took longer.</p>
+<p>Both modes are gone in the current version. The <strong>Fitting Mode</strong> control is removed and every cell is fitted by the <a href="#cell-fit-method">one method above</a>. The metadata file no longer has a <code>fitting_mode</code> column. A metadata file saved by an earlier version still has one, but it has no effect: the app does not read saved metadata files, and each run starts from the source folder.</p>
+<p>On simulated decays with known lifetimes (14 to 715,000 photons per cell), the current method is as accurate as Hybrid was. The table gives the mean error of the mean lifetime in ps; lower is better.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -636,8 +651,7 @@ window.Quarto = {
 </tbody>
 </table>
 <p>The differences between Hybrid and the current method are within the noise of the simulation.</p>
-<p>Results can differ slightly from those of earlier releases. Three-component fits changed on 7–20% of cells in our tests, to a fit with a better metric value, and the <a href="./irf_calibration.html#fit-calibration">IRF shift</a> search now returns whole steps of 0.1 time bin, the smallest move the app has ever applied to the IRF.</p>
-</div>
+<p>Results can differ slightly from those of earlier versions. Three-component fits changed on 7–20% of cells in our tests, to a fit with a better metric value, and the <a href="./irf_calibration.html#fit-calibration">IRF shift</a> search now returns whole steps of 0.1 time bin, the smallest move the app has ever applied to the IRF.</p>
 </div>
 </div>
 <p>In the final dataset, the primary fitting features are prefixed by the combination of the feature extractor name (i.e.&nbsp;<code>Lifetime fit</code>) and the channel name, allowing <a href="data_analysis.html">Data Analysis</a> to group the features. For example, <code>Lifetime fit_nadh: a1</code> means the fraction of the first lifetime component for the NAD(P)H channel.</p>

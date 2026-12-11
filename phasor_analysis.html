@@ -480,7 +480,8 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#shared-interface-components" id="toc-shared-interface-components" class="nav-link active" data-scroll-target="#shared-interface-components"><span class="header-section-number">19.1</span> Shared Interface Components</a></li>
   <li><a href="#select-phasor-coordinate" id="toc-select-phasor-coordinate" class="nav-link" data-scroll-target="#select-phasor-coordinate"><span class="header-section-number">19.2</span> Select Phasor Coordinate</a></li>
   <li><a href="#separate-by" id="toc-separate-by" class="nav-link" data-scroll-target="#separate-by"><span class="header-section-number">19.3</span> Separate by</a></li>
-  <li><a href="#export-the-plot" id="toc-export-the-plot" class="nav-link" data-scroll-target="#export-the-plot"><span class="header-section-number">19.4</span> Export the plot</a></li>
+  <li><a href="#collapse-by" id="toc-collapse-by" class="nav-link" data-scroll-target="#collapse-by"><span class="header-section-number">19.4</span> Collapse by</a></li>
+  <li><a href="#export-the-plot" id="toc-export-the-plot" class="nav-link" data-scroll-target="#export-the-plot"><span class="header-section-number">19.5</span> Export the plot</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/skalalab/flim_playground_doc/edit/main/phasor_analysis.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/skalalab/flim_playground_doc/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -535,7 +536,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 data-number="19.1" class="anchored" data-anchor-id="shared-interface-components"><span class="header-section-number">19.1</span> Shared Interface Components</h2>
 <ul>
 <li>On the top right, users can use the <a href="./data_analysis.html#filter-widgets">filters</a> to subset the data to find the groups of interest.</li>
-<li>Below the filters, use <code>Color by</code>, <code>Opacity by</code>, and <code>Shape by</code> to encode categorical features. <a href="#separate-by"><code>Separate by</code></a> adds a category selector above the plot.</li>
+<li>Below the filters, choose <code>Color by</code>, <a href="#separate-by"><code>Separate by</code></a>, and <a href="#collapse-by"><code>Collapse by</code></a>. The <strong>Opacity | Shape</strong> selector shares one categorical column picker; only the selected encoding is applied. <code>Separate by</code> adds a category selector above the plot.</li>
 <li>On the bottom right, users can change the plot style using the <a href="./data_analysis.html#plotting-configuration-widgets">plot styling widgets</a>.</li>
 </ul>
 </section>
@@ -562,10 +563,10 @@ ul.task-list li input[type="checkbox"] {
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/phasor_encodings.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Separate by adds a category selector while color, opacity, and shape remain independent controls."><img src="analysis_ui_shots/phasor_encodings.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Separate by is cell_line, Color by is treatment, and the category selector switches between Panc1 and MCF7; opacity and shape have no selection."></a></p>
+<p><a href="analysis_ui_shots/phasor_encodings.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Separate by adds a category selector below the grouping and point-encoding controls."><img src="analysis_ui_shots/phasor_encodings.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Separate by is cell_line, Color by is treatment, Collapse by is empty, and the Opacity or Shape selector has no column; the category selector below switches between Panc1 and MCF7."></a></p>
 </figure>
 </div>
-<figcaption>Separate by adds a category selector while color, opacity, and shape remain independent controls.</figcaption>
+<figcaption>Separate by adds a category selector below the grouping and point-encoding controls.</figcaption>
 </figure>
 </div>
 <p>Choose <code>cell_line</code> in <strong>Separate by</strong> and <code>treatment</code> in <strong>Color by</strong>, then select a cell line above the plot. For example, selecting <code>Panc1</code> keeps its color, opacity, and shape encodings while showing <code>MCF7</code> observations in faint gray for context. The axes and lifetime references remain the same as you switch categories.</p>
@@ -581,9 +582,25 @@ ul.task-list li input[type="checkbox"] {
 </figure>
 </div>
 </section>
-<section id="export-the-plot" class="level2" data-number="19.4">
-<h2 data-number="19.4" class="anchored" data-anchor-id="export-the-plot"><span class="header-section-number">19.4</span> Export the plot</h2>
-<p>Click <strong>Export the entire analysis as a Python script</strong> below <strong>Plot Styling</strong> to reproduce the current channel, harmonic, repetition rate, filters, encodings, and selected category. Follow the <a href="./data_analysis.html#export-workflow-as-python-script">shared script workflow</a> to generate an SVG figure from the original table.</p>
+<section id="collapse-by" class="level2" data-number="19.4">
+<h2 data-number="19.4" class="anchored" data-anchor-id="collapse-by"><span class="header-section-number">19.4</span> Collapse by</h2>
+<p>Choose a categorical column such as <code>dish</code>, <code>patient</code>, or <code>image_name</code> in <strong>Collapse by</strong> to draw one larger, white-ringed point per value of that column within each color group, at the mean G and S of its observations. With <code>Separate by</code>, the means are computed within the selected category. The observations stay on the plot, so each mean reads against its own cloud.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/phasor_collapse_by.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="With Collapse by set to dish, each dish’s mean is drawn over its cells in the treatment’s color."><img src="analysis_ui_shots/phasor_collapse_by.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="First-harmonic NADH phasor plot of Panc1 cells colored by treatment, with larger white-ringed points marking the mean of each dish within each treatment, and MCF7 cells in faint gray."></a></p>
+</figure>
+</div>
+<figcaption>With Collapse by set to dish, each dish’s mean is drawn over its cells in the treatment’s color.</figcaption>
+</figure>
+</div>
+<p>Each observation counts equally in the mean. It is therefore not the phasor of the pooled photons, which would weight each cell by its photon count.</p>
+<p>Hover over a mean to see its label, the number of observations averaged, such as <code>dish1 (n=1874)</code>, and its G and S. Clicking a legend entry hides a group’s observations and means together. <strong>Show group counts (n) in legend</strong> still counts observations. The collapse column cannot also be the <code>Color by</code> or <code>Separate by</code> column.</p>
+</section>
+<section id="export-the-plot" class="level2" data-number="19.5">
+<h2 data-number="19.5" class="anchored" data-anchor-id="export-the-plot"><span class="header-section-number">19.5</span> Export the plot</h2>
+<p>Click <strong>Export the entire analysis as a Python script</strong> below <strong>Plot Styling</strong> to reproduce the current channel, harmonic, repetition rate, filters, encodings, collapse column, and selected category. Follow the <a href="./data_analysis.html#export-workflow-as-python-script">shared script workflow</a> to generate an SVG figure from the original table.</p>
 
 
 </section>

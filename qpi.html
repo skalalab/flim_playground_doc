@@ -506,7 +506,10 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#inputs-and-configuration" id="toc-inputs-and-configuration" class="nav-link active" data-scroll-target="#inputs-and-configuration"><span class="header-section-number">11.1</span> QPI-specific inputs</a></li>
+  <li><a href="#inputs-and-configuration" id="toc-inputs-and-configuration" class="nav-link active" data-scroll-target="#inputs-and-configuration"><span class="header-section-number">11.1</span> QPI-specific inputs</a>
+  <ul class="collapse">
+  <li><a href="#foreground-mask" id="toc-foreground-mask" class="nav-link" data-scroll-target="#foreground-mask"><span class="header-section-number">11.1.1</span> Foreground mask (optional)</a></li>
+  </ul></li>
   <li><a href="#background-correction" id="toc-background-correction" class="nav-link" data-scroll-target="#background-correction"><span class="header-section-number">11.2</span> Background Correction</a>
   <ul class="collapse">
   <li><a href="#inspect-the-correction" id="toc-inspect-the-correction" class="nav-link" data-scroll-target="#inspect-the-correction"><span class="header-section-number">11.2.1</span> Inspect the correction</a></li>
@@ -549,6 +552,12 @@ window.Quarto = {
 <p>Set the channel to <strong>QPI</strong> on the <a href="./data_extraction_config.html#imaging-modality">Configuration</a> page, which describes the file formats, extractors, physical constants, masks, and suffixes.</p>
 <p>For each FOV, pair a 2D OPD image with a matching <a href="./data_extraction_config.html#mask">label mask</a>; the two files must have identical dimensions. QPI dimensions must be consistent across QPI FOVs, but the QPI grid may differ from a FLIM grid. Cells are joined across modalities by FOV name and mask label, so the same label must identify the same cell.</p>
 <p>The input must already represent optical path difference. Phase-angle conversion, reconstruction, unwrapping, registration, and rescaling happen before extraction.</p>
+<section id="foreground-mask" class="level3" data-number="11.1.1">
+<h3 data-number="11.1.1" class="anchored" data-anchor-id="foreground-mask"><span class="header-section-number">11.1.1</span> Foreground mask (optional)</h3>
+<p><a href="#background-correction">Background correction</a> needs to know which pixels are background. A <strong>foreground mask</strong> tells it: an image the size of the OPD image in which every non-zero pixel is not background. Mark all cells in it, including cells cut by the image edge and cells the label mask leaves out, and debris. It can be a black-and-white image; it needs no labels.</p>
+<p>Enter its suffix in <strong>Foreground mask (optional)</strong>, which appears among the channel’s <a href="./data_extraction_config.html#file-suffix">file suffixes</a> when <strong>Dry-mass statistics</strong> or <strong>Spatial texture</strong> is selected. Every FOV then needs a file with that suffix. Leave the field empty to take the background from outside the label mask instead; cells the segmentation skipped then count as background, and the calibration page says so.</p>
+<p>The foreground mask only decides where the background is. Cells are still measured inside the label mask.</p>
+</section>
 </section>
 <section id="background-correction" class="level2" data-number="11.2">
 <h2 data-number="11.2" class="anchored" data-anchor-id="background-correction"><span class="header-section-number">11.2</span> Background Correction</h2>
@@ -567,40 +576,48 @@ window.Quarto = {
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>already corrected</strong></td>
-<td>Subtracts no additional background. Use it for an OPD image whose background has already been corrected.</td>
+<td><strong>skip</strong></td>
+<td>Subtracts nothing. Use it for an OPD image whose background has already been corrected.</td>
 </tr>
 <tr class="even">
-<td><strong>polynomial surface</strong></td>
-<td>Fits a smooth surface to background pixels outside the excluded cell region, then subtracts it. Choose degree <code>2</code>, <code>4</code>, or <code>6</code>. The fit iteratively rejects residuals beyond <code>2.5 × (1.4826 × MAD)</code> on either side of the median, over the full fit region, for at most 10 rounds.</td>
+<td><strong>polynomial</strong></td>
+<td>Fits a smooth surface to the background pixels outside the grown mask, then subtracts it. Choose <strong>Degree</strong> <code>4</code>, <code>6</code>, or <code>8</code>. The fit iteratively rejects residuals beyond <code>2.5 × (1.4826 × MAD)</code> on either side of the median, over the full fit region, for at most 10 rounds.</td>
 </tr>
 <tr class="odd">
 <td><strong>inpainting</strong></td>
-<td>Fills the excluded cell region from its surroundings using biharmonic inpainting, smooths the resulting surface with a Gaussian filter, then subtracts it.</td>
+<td>Fills the grown mask from its surroundings using biharmonic inpainting, smooths the resulting surface with a Gaussian filter, then subtracts it.</td>
 </tr>
 </tbody>
 </table>
-<p>The initial recipe uses a degree-4 polynomial and <strong>Cell exclusion (+% area)</strong> of <code>15</code>. For polynomial and inpainting correction, this control expands the combined cell-mask region by the requested percentage of its area before estimating the background; it is not a distance in pixels. Higher polynomial degrees can follow more curved backgrounds but need more background pixels. If the fit reports too few usable pixels, reduce the degree or exclusion expansion.</p>
+<p>The initial recipe uses a degree-4 polynomial and <strong>Grow mask by (% area)</strong> of <code>15</code>. For polynomial and inpainting correction, this control widens the <a href="#foreground-mask">foreground mask</a>, or the label mask when there is none, by the requested percentage of its area before estimating the background, so cell edges and halos stay out of it. It is not a distance in pixels. Higher polynomial degrees can follow more curved backgrounds but need more background pixels. If the fit reports too few usable pixels, lower the degree or grow the mask less.</p>
 <section id="inspect-the-correction" class="level3" data-number="11.2.1">
 <h3 data-number="11.2.1" class="anchored" data-anchor-id="inspect-the-correction"><span class="header-section-number">11.2.1</span> Inspect the correction</h3>
-<p>The background plot summarizes each FOV’s corrected background in <strong>nanometres</strong>, showing its 5th, 25th, 50th, 75th, and 95th percentiles. Click a FOV’s median point to inspect that field of view.</p>
+<p>The page checks the recipe on background the fit never saw, then shows one FOV in full.</p>
+<p><strong>OPD of unseen background near cells after correction</strong> has one box per FOV. For each FOV the app sets aside the background within 10 pixels of the grown mask, builds a second surface without it, and plots what is left of that strip after subtraction, in <strong>nanometres</strong>: its 5th, 25th, 50th, 75th, and 95th percentiles. The rest of the background reads near zero under any recipe, because the surface was built from it. This strip is the nearest stand-in for the background under the cells.</p>
 <ul>
-<li><strong>Fit kept</strong> appears for polynomial correction and reports the fraction of background pixels retained by the fit. Below 85%, the app warns that the surface may be too low and masses may be inflated.</li>
-<li><strong>Negative pixels inside cells</strong> reports the fraction below zero after eroding each cell mask by two pixels. Use it with the line scan to assess whether the estimated surface is above the cell signal.</li>
-<li><strong>Cell for the line scan</strong> selects a cell, initially the largest ROI. <strong>Cell dry mass</strong> shows its signed mass in picograms using the configured pixel size, OPD unit, and α.</li>
-<li>The major-axis line scan compares <strong>raw</strong>, <strong>surface</strong>, and <strong>corrected</strong> OPD in nanometres. Dashed vertical lines mark the selected cell’s mask boundaries along the scan.</li>
+<li>A box centered on the dotted zero line means the surface predicts background it was not built from.</li>
+<li>A box above zero means OPD is left next to the cells: the surface sits too low there, which raises dry masses, or cell edges and halos reach past the grown mask. A box below zero means the surface sits too high, which lowers dry masses.</li>
+<li>Compare methods and degrees by how close the boxes sit to zero and how narrow they are.</li>
 </ul>
+<p>Click a FOV’s median dot to view that FOV. The picked FOV, the first one to begin with, is drawn in red. A FOV with too little background left for the check has no box and is named above the plot.</p>
+<p><strong>Cell dry mass</strong> beside it is a histogram of the picked FOV’s cells, with their mean marked by a dotted line. These are the <code>dry_mass_pg</code> values extraction will write under the current recipe, pixel size, OPD unit, and α.</p>
+<p>Two warnings appear for the picked FOV only when a value is out of range:</p>
+<ul>
+<li>The polynomial fit kept less than 85% of the background pixels. The surface may sit too low and inflate masses; try a lower degree or grow the mask more.</li>
+<li>More than 5% of the pixels inside the cells, after eroding each cell by two pixels, read below zero. The surface sits above the cells and lowers masses; check that the masks cover every cell, or try another method.</li>
+</ul>
+<p><strong>OPD images</strong> shows the picked FOV as three pictures: <strong>Original</strong>, <strong>Background surface</strong>, and <strong>Corrected</strong>. They share one color range balanced around zero, so a color is the same OPD in each: white is zero, blue is below it, and red above. <strong>Colour range (± nm)</strong> starts where 99% of the background falls inside it; values beyond the range, such as cell centers, take the end colors. Cell-shaped bumps in the background surface mean the surface is bending into cells: lower the degree or grow the mask. With <strong>skip</strong>, only the corrected picture is shown.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="extraction_ui_shots/qpi_calibration.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Compare corrected backgrounds across FOVs and inspect a selected cell’s line scan."><img src="extraction_ui_shots/qpi_calibration.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="QPI background-correction expander with method controls, per-FOV background summaries, diagnostic readouts, cell selection, dry mass, and a line scan of raw, surface, and corrected OPD."></a></p>
+<p><a href="extraction_ui_shots/qpi_calibration.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Compare FOVs on background the fit never saw, then inspect one FOV’s dry masses and OPD images."><img src="extraction_ui_shots/qpi_calibration.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="QPI background-correction expander with the method, degree, and grow-mask controls, a per-FOV box plot of unseen background near cells with one FOV picked in red, a histogram of that FOV's cell dry masses, and its original, background-surface, and corrected OPD images under a shared color range."></a></p>
 </figure>
 </div>
-<figcaption>Compare corrected backgrounds across FOVs and inspect a selected cell’s line scan.</figcaption>
+<figcaption>Compare FOVs on background the fit never saw, then inspect one FOV’s dry masses and OPD images.</figcaption>
 </figure>
 </div>
-<p>Review every required channel, then click <strong>Confirm calibration for each channel</strong>. The app records the chosen method, degree, and exclusion percentage in <code>{channel}_bg_method</code>, <code>{channel}_bg_degree</code>, and <code>{channel}_bg_expand_pct</code> in the automatically saved metadata. These are settings; calibration does not write a corrected image file. Extraction applies the confirmed recipe through the same correction used for the preview.</p>
+<p>Review every required channel, then click <strong>Confirm calibration for each channel</strong>. The app records the chosen method, degree, and mask-growth percentage in <code>{channel}_bg_method</code>, <code>{channel}_bg_degree</code>, and <code>{channel}_bg_expand_pct</code> in the automatically saved metadata; <strong>skip</strong> is recorded as <code>none</code>. These are settings; calibration does not write a corrected image file. Extraction applies the confirmed recipe through the same correction used for the preview.</p>
 </section>
 </section>
 <section id="output-features" class="level2" data-number="11.3">
@@ -609,7 +626,7 @@ window.Quarto = {
 <p><span class="math display">\[
 m_i = \frac{\mathrm{OPD}_{i,\mu\mathrm{m}}\,p^2}{\alpha},
 \]</span></p>
-<p>where <span class="math inline">\(p\)</span> is the pixel size in micrometres, <span class="math inline">\(\alpha\)</span> is in µm³/pg, and <span class="math inline">\(m_i\)</span> is the pixel dry mass in picograms. The units reduce to pg because µm × µm² / (µm³/pg) = pg. For a cell with <span class="math inline">\(N\)</span> labeled pixels,</p>
+<p>where <span class="math inline">\(p\)</span> is the pixel size in micrometres, worked out from the <a href="./data_extraction_config.html#qpi-settings">effective magnification</a>, <span class="math inline">\(\alpha\)</span> is in µm³/pg, and <span class="math inline">\(m_i\)</span> is the pixel dry mass in picograms. The units reduce to pg because µm × µm² / (µm³/pg) = pg. For a cell with <span class="math inline">\(N\)</span> labeled pixels,</p>
 <p><span class="math display">\[
 M = \sum_{i=1}^{N} m_i,
 \qquad
@@ -679,8 +696,8 @@ M = \sum_{i=1}^{N} m_i,
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>avg_dm_gradient_mag</code></td>
-<td>Mean Scharr gradient magnitude of the pixel-mass image inside the ROI, displayed in pg/px.</td>
+<td><code>avg_dm_gradient_interior</code></td>
+<td>Mean Scharr gradient magnitude of the pixel-mass image over the cell’s interior, displayed in pg/px. The cell’s 1-pixel rim is left out (a 3 × 3 erosion), so the gradient never reaches across the cell edge into background.</td>
 </tr>
 <tr class="even">
 <td><code>radial_mass_index</code></td>
@@ -692,11 +709,12 @@ M = \sum_{i=1}^{N} m_i,
 </tr>
 </tbody>
 </table>
-<p>The radial index is <code>NaN</code> when either region is absent or the peripheral mean is not positive. The polar index is <code>NaN</code> when total signed mass is not positive.</p>
+<p>The interior gradient is <code>NaN</code> for a cell with no pixel left after the erosion. The radial index is <code>NaN</code> when either region is absent or the peripheral mean is not positive. The polar index is <code>NaN</code> when total signed mass is not positive.</p>
+<p>Tables extracted before 1.17.0 hold <code>avg_dm_gradient_mag</code> instead: the same gradient averaged over the whole mask, rim included. On the <code>flim_qpi</code> example the interior value reads about 0.98 times the whole-mask one. The <a href="./categorical_feature_extraction.html#merging-datasets">Categorical step</a> keeps only the columns every table shares, so combining an older table with a new one drops both columns; extract the older folder again to keep the gradient.</p>
 </section>
 <section id="morphology-and-analysis" class="level3" data-number="11.3.3">
 <h3 data-number="11.3.3" class="anchored" data-anchor-id="morphology-and-analysis"><span class="header-section-number">11.3.3</span> Morphology and analysis</h3>
-<p>The optional <a href="./intensity_morphology.html">Intensity morphology</a> extractor supplies the same mask-based features as it does for other modalities. Its area and lengths remain in pixels; the QPI pixel-size setting is used for dry mass and density. If channels request morphology from the same mask file, those features are emitted once under the first such channel.</p>
+<p>The optional <a href="./intensity_morphology.html">Intensity morphology</a> extractor supplies the same mask-based features as it does for other modalities. Its area and lengths remain in pixels; the QPI pixel size is used for dry mass and density. If channels request morphology from the same mask file, those features are emitted once under the first such channel.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">

@@ -606,14 +606,14 @@ window.Quarto = {
 </header>
 
 
-<p>Data Analysis lets you explore a table of measurements with interactive plots, statistical comparisons, and machine learning. Upload a table from <a href="data_extraction.html">Data Extraction</a> or any other source. The app guesses column roles and feature groups and opens a column editor so you can <a href="./data_analysis_config.html">check or adjust them</a> before plotting.</p>
+<p>Data Analysis lets you explore a table of measurements with interactive plots, statistical comparisons, and machine learning. Upload a table from <a href="data_extraction.html">Data Extraction</a> or any other source, or arrive with one already loaded through <a href="./categorical_feature_extraction.html#continue-to-data-analysis">Continue to Data Analysis</a>. The app guesses column roles and feature groups and opens a column editor so you can <a href="./data_analysis_config.html">check or adjust them</a> before plotting.</p>
 <section id="general-workflow" class="level2" data-number="14.1">
 <h2 data-number="14.1" class="anchored" data-anchor-id="general-workflow"><span class="header-section-number">14.1</span> General Workflow</h2>
 <ol type="1">
 <li><a href="#input">Upload your table</a>, check the guessed column roles, and click <strong>Use for this upload</strong>. A saved profile that matches the headers exactly skips this check.</li>
 <li>Choose an analysis type and method on the left, then select its <a href="#numerical-selection-widgets">numerical features</a>.</li>
 <li>Use the <a href="#filter-widgets">categorical and numerical filters</a> to select the observations to analyze. Later controls operate on this filtered dataset.</li>
-<li>Choose <a href="#visual-channels-widgets">groups and visual encodings</a>. In Feature Comparison and 2D Feature Distribution, <strong>Collapse by</strong> can replace individual observations with one mean per category within each analysis group.</li>
+<li>Choose <a href="#visual-channels-widgets">groups and visual encodings</a>. In Feature Comparison and 2D Feature Distribution, <strong>Collapse by</strong> can replace individual observations with one mean per category within each analysis group; in Phasor Plot it draws those means over the observations.</li>
 <li>Adjust the method-specific controls, <a href="#plotting-configuration-widgets">plot style</a>, and <a href="#unique-id-hover">hover over points</a> to inspect observations.</li>
 <li><a href="#export-workflow-as-python-script">Export the analysis as a Python script</a> to reproduce or customize it. GMM analyses also offer labeled CSV downloads.</li>
 </ol>
@@ -669,6 +669,7 @@ window.Quarto = {
 <p>The same uploader handles extraction results and tables from other sources, in both the desktop and hosted apps. It accepts CSV, TSV/TXT with tab, semicolon, or pipe separators, Excel <code>.xlsx</code>/<code>.xlsm</code>, and OpenDocument <code>.ods</code>. Spreadsheet uploads use the first sheet.</p>
 <p>Tables too large for memory are refused rather than crashing the app (desktop: up to 2 GB and half the free memory; online demo: up to 5,000,000 cells). The online demo keeps uploads in memory only while in use, never on disk; use it for non-sensitive data.</p>
 <p>A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose <strong>Use for this upload</strong> or save a reusable profile. To change them later, click <strong>✏️ Fix Categorical &amp; Numerical features</strong> below the upload summary. See the <a href="./data_analysis_config.html">configuration walkthrough</a>.</p>
+<p>A table sent from Data Extraction by <a href="./categorical_feature_extraction.html#continue-to-data-analysis">Continue to Data Analysis</a> is loaded without an upload, and the page names it below the empty uploader. Its column editor is skipped when no guess is flagged and no column is set to Ignore. Upload a table to replace it.</p>
 <section id="requirements" class="level3" data-number="14.3.1">
 <h3 data-number="14.3.1" class="anchored" data-anchor-id="requirements"><span class="header-section-number">14.3.1</span> Requirements</h3>
 <p>Use a plain table with column headers on the first row, one observation per row, and at least one usable numerical measurement. Categorical columns, a unique row identifier, and a field-of-view column are optional for every upload.</p>
@@ -814,8 +815,8 @@ Important
 </tr>
 <tr class="even">
 <td>Phasor Plot</td>
-<td><code>Color by</code>, <code>Separate by</code></td>
-<td>Independent <code>Opacity by</code> and <code>Shape by</code> pickers</td>
+<td><code>Color by</code>, <code>Separate by</code>, <code>Collapse by</code></td>
+<td>Choose <code>Opacity</code> or <code>Shape</code>, then a column</td>
 </tr>
 <tr class="odd">
 <td>Dimension Reduction</td>
@@ -871,7 +872,7 @@ Note&nbsp;14.1: How to order the groups
 <figcaption>Dimension Reduction keeps independent opacity and shape controls beside its category-map and color selections.</figcaption>
 </figure>
 </div>
-<p>Feature Comparison shares one column picker between <strong>Opacity</strong>, <strong>Subcolor</strong>, and <strong>Shape</strong>. 2D Feature Distribution shares one between <strong>Opacity</strong> and <strong>Shape</strong>. Select the mode above the picker, then choose a column; switching modes keeps that column when it is available. Clear the column to turn the encoding off. Only the active mode is applied.</p>
+<p>Feature Comparison shares one column picker between <strong>Opacity</strong>, <strong>Subcolor</strong>, and <strong>Shape</strong>. 2D Feature Distribution and Phasor Plot share one between <strong>Opacity</strong> and <strong>Shape</strong>, and keep the same mode when you switch between the two methods. Select the mode above the picker, then choose a column; switching modes keeps that column when it is available. Clear the column to turn the encoding off. Only the active mode is applied.</p>
 </section>
 <section id="separate-by" class="level4">
 <h4 class="anchored" data-anchor-id="separate-by">Separate by</h4>
@@ -888,12 +889,13 @@ Note&nbsp;14.1: How to order the groups
 <h4 class="anchored" data-anchor-id="collapse-by">Collapse by</h4>
 <p>In <a href="./feature_comparison.html#collapse-by">Feature Comparison</a> and <a href="./feature_distribution.html#collapse-by">2D Feature Distribution</a>, <code>Collapse by</code> averages observations that share a value in a selected categorical column, separately within each analysis group. The category determines what each mean represents. For example, choose <code>dish</code> to plot one mean per dish within each treatment and cell line, or <code>patient</code> to average observations from the same patient within each group.</p>
 <p>The resulting category means become the input to the method’s summaries, statistics, and models. The method chapters explain which measurements enter each mean and how <a href="./feature_comparison.html#superplot">SuperPlot</a> can show the original observations alongside them. Choose the grouping columns first: the same column cannot also be selected for collapse.</p>
+<p><a href="./phasor_analysis.html#collapse-by">Phasor Plot</a> keeps its observations and draws each category’s mean G and S over them as a larger point.</p>
 </section>
 </section>
 <section id="unique-id-hover" class="level3" data-number="14.4.4">
 <h3 data-number="14.4.4" class="anchored" data-anchor-id="unique-id-hover"><span class="header-section-number">14.4.4</span> Unique ID Hover</h3>
 <p>Hover over a point to see its measurement values and identifier. The identifier uses the assigned Row ID column’s name, or <code>ID</code> when the app generated row numbers. Field-of-view columns remain ordinary categories for filtering and grouping.</p>
-<p>With <code>Collapse by</code>, the hover identifies the category and the number of observations averaged into that point, such as <code>dish1 (n=1874)</code>. SuperPlot’s smaller observation points retain their individual identifiers.</p>
+<p>With <code>Collapse by</code>, the hover identifies the category and the number of observations averaged into that point, such as <code>dish1 (n=1874)</code>. SuperPlot’s smaller observation points and Phasor Plot’s observations retain their individual identifiers.</p>
 </section>
 <section id="plotting-configuration-widgets" class="level3" data-number="14.4.5">
 <h3 data-number="14.4.5" class="anchored" data-anchor-id="plotting-configuration-widgets"><span class="header-section-number">14.4.5</span> Plotting Configuration Widgets</h3>
@@ -908,7 +910,7 @@ Note&nbsp;14.1: How to order the groups
 </figure>
 </div>
 <p>Under <strong>Plot Styling</strong>, adjust <code>Point Size</code> for point plots, <code>Axis Label Font Size</code>, <code>Legend Font Size</code>, and <code>Color Map</code> when color groups are present. Available palettes include <code>tab10</code>, <code>tab20</code>, <code>colorblind</code>, <code>Set1</code>–<code>Set3</code>, <code>Pastel1</code>, <code>Pastel2</code>, <code>Accent</code>, <code>viridis</code>, <code>plasma</code>, <code>inferno</code>, <code>magma</code>, and <code>cividis</code>.</p>
-<p><code>Show group counts (n) in legend</code> adds counts where supported. Counts refer to the points used in the analysis: individual observations, or category means when <code>Collapse by</code> is active. When <code>Separate by</code> is active, Phasor counts only points from the selected separation category, while 2D Feature Distribution keeps one shared legend whose counts come from the full filtered table. Histogram panels report their own group counts; Dimension Reduction’s shared legend reports counts for the full embedding.</p>
+<p><code>Show group counts (n) in legend</code> adds counts where supported. Counts refer to the points used in the analysis: individual observations, or category means when <code>Collapse by</code> is active. Phasor Plot always counts observations, because its means are drawn over them. When <code>Separate by</code> is active, Phasor counts only points from the selected separation category, while 2D Feature Distribution keeps one shared legend whose counts come from the full filtered table. Histogram panels report their own group counts; Dimension Reduction’s shared legend reports counts for the full embedding.</p>
 <p>Classification places its font-size controls between the metric tables and the ROC/confusion-matrix plots.</p>
 </section>
 <section id="feature-labels" class="level3" data-number="14.4.6">
