@@ -41,7 +41,19 @@ With `None (random rows)`, both the train-test split and the cross-validation us
 Cells from one image are usually more similar to each other than to cells from a different image, because they share a field of view, an acquisition session, and often a well. When such cells appear on both sides of the split, the reported metrics can look better than the classifier's true performance on a genuinely new image. The same applies to patients or dishes; to test on unseen ones, [split by that column](#split-by-column).
 :::
 
-![Target, split, and class-imbalance controls define the classification task.](analysis_ui_shots/classify_by.png){width=100% fig-align=center fig-alt="Classify by is treatment with all five classes, Split train/test by is None with a 0.70 train size, and Sampling method, Class weight, and Threshold tuning are set to None."}
+[]{#split-controls}The tabs show these controls for a random split and for a split by `patient_id`, on the [patients.csv](analysis_ui_shots/patients.csv) example [described below](#split-by-column).
+
+:::: {.panel-tabset group="split"}
+
+### None (random rows)
+
+![Target, split, and class-imbalance controls define the classification task.](analysis_ui_shots/classify_by.png){width=100% fig-align=center fig-alt="Classify by is treatment with control VS treated, Split train/test by is None (random rows) with a 0.70 train size, and Sampling method, Class weight, and Threshold tuning are set to None. The status line says the model is trained on 70% of the data."}
+
+### patient_id
+
+![The same controls with each patient held out in turn.](analysis_ui_shots/classification_grouped_controls.png){width=100% fig-align=center fig-alt="Split train/test by is patient_id, and Folds, set to 10, takes the place of the train size. The status line says one patient_id is tested at a time with a model trained on the other 9."}
+
+::::
 
 ### Classifier Hyperparameters
 
@@ -162,16 +174,40 @@ Lowering a binary class's probability threshold makes it easier to assign that c
 
 ### Split train/test by a column {#split-by-column}
 
-Cells from one patient or dish share biology and acquisition conditions, so a random split can score well just by recognizing patients. Choose a column such as `patient_id` in **Split train/test by** to keep each value entirely in training or in testing, so the score estimates performance on a new patient. On `inhibitors.csv`, balanced accuracy drops from 0.8164 (random rows) to 0.7386 ± 0.0074 (each dish held out).
+Cells from one patient or dish share biology and acquisition conditions, so a random split can score well just by recognizing patients. Choose a column such as `patient_id` in **Split train/test by** (second tab of the [controls figure](#split-controls)) to keep each value entirely in training or in testing, so the score estimates performance on a new patient.
+
+The example uses [patients.csv](analysis_ui_shots/patients.csv), a synthetic table of 2,605 cells from 10 patients, each with control and treated cells. Classifying `treatment` from all six features with the default Random Forest, balanced accuracy drops from 0.7759 (random rows) to 0.7018 ± 0.0658 (each patient held out).
+
+:::: {.panel-tabset group="split"}
+
+#### None (random rows)
+
+![One model, scored on a random 30% of the cells.](analysis_ui_shots/performance_metrics.png){width=100% fig-align=center fig-alt="Overall Metrics with a balanced accuracy of 0.7759, accuracy, AUC, and N (Train / Test) of 1823 / 782, beside Per-Class Metrics for control, treated, and their average."}
+
+#### patient_id
+
+![Scores for the ten held-out patients.](analysis_ui_shots/classification_grouped.png){width=100% fig-align=center fig-alt="Overall Metrics as mean ± SD across ten folds, Per-Class Metrics for control and treated, and the Results by patient_id table with a row for each of P01 to P10."}
+
+::::
 
 - Only columns in which every value contains every class are listed.
 - **Folds** (default: one per value) replaces the train size; lower it to hold out several values at a time.
 - Threshold tuning needs at least two training groups per fold.
-- **Overall Metrics** shows mean ± SD across folds; Per-Class Metrics and the plots pool all held-out predictions.
-- **Results by *column*** lists each value's scores, exposing a group the average hides.
-- **Fold to plot** shows one fold's held-out rows, model, and threshold.
+- **Overall Metrics** shows mean ± SD across folds. Per-Class Metrics and the plots pool the held-out predictions: each row is predicted once, by the model of the fold that held it out. The pooled ROC curve's AUC (0.78 here) is computed over all rows together and can differ from the mean of the folds' AUCs (0.8218). Feature importance is the mean across the folds' models.
+- **Results by *column*** lists each value's scores, exposing a group the average hides: here P07 scores 0.5549 against a mean of 0.7018.
+- **Fold to plot** redraws the plots from one fold's held-out rows, model, and threshold; the tables stay as they are. For P07, the model trained on the other nine patients calls 100 of its 125 treated cells control.
 
-![Each dish held out in turn.](analysis_ui_shots/classification_grouped.png){width=100% fig-align=center fig-alt="Overall Metrics as mean ± SD across two folds, Per-Class Metrics, the Results by dish table, and Fold to plot set to All folds (pooled)."}
+:::: {.panel-tabset}
+
+#### All folds (pooled)
+
+![Every held-out cell, predicted by the model that did not train on its patient.](analysis_ui_shots/classification_grouped_plots.png){width=80% fig-align=center fig-alt="Fold to plot is All folds (pooled). The ROC curve has an AUC of 0.78; the confusion matrix counts 1096 and 300 for control and 463 and 746 for treated."}
+
+#### Fold 7: P07
+
+![P07's cells, scored by the model trained on the other nine patients.](analysis_ui_shots/classification_grouped_fold.png){width=80% fig-align=center fig-alt="Fold to plot is Fold 7: P07. The ROC curve has an AUC of 0.68 and marks the 0.50 threshold; the confusion matrix counts 131 and 13 for control and 100 and 25 for treated."}
+
+::::
 
 ### Confusion Matrix
 FLIM Playground evaluates the trained classifier on the held-out test set using its default decision rule or the tuned probability thresholds. The resulting predicted labels are summarized with `sklearn.metrics.confusion_matrix`. In the binary case, it is represented as:
@@ -183,7 +219,7 @@ FLIM Playground evaluates the trained classifier on the held-out test set using 
 
 ### Performance Metrics
 
-The **Overall Metrics** table reports balanced accuracy (listed first, because accuracy flatters a classifier that favors the largest class), accuracy, [AUC](#roc-curve), and **N (Train / Test)**. **Per-Class Metrics** reports each class's test-set support and the measures below, with an unweighted average across classes. Recall is highlighted when threshold tuning uses Balanced Accuracy, and F1 Score is highlighted when it uses F1 Score.
+The **Overall Metrics** table reports balanced accuracy (listed first, because accuracy flatters a classifier that favors the largest class), accuracy, [AUC](#roc-curve), and **N (Train / Test)**. **Per-Class Metrics** reports each class's test-set support and the measures below, with an unweighted average across classes. Recall is highlighted when threshold tuning uses Balanced Accuracy, and F1 Score is highlighted when it uses F1 Score. Both tables are pictured under [Split train/test by a column](#split-by-column), for a random split and for a split by patient.
 
 Overall accuracy is the number of correct predictions divided by the number of test observations: the sum of the confusion matrix's diagonal divided by the sum of all its entries. Balanced accuracy is the unweighted mean of the classes' recalls; with more than two classes, AUC is the mean of the one-versus-rest AUCs. For binary classification, this is:
 
@@ -196,8 +232,6 @@ Other metrics are calculated for each class based on the confusion matrix:
 - Specificity: $\frac{TN}{TN + FP}$
 - Youden's Index: $\text{Sensitivity} + \text{Specificity} - 1$
 - F1 Score: $\frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$
-
-![Overall and per-class metrics summarize predictions on the held-out observations.](analysis_ui_shots/performance_metrics.png){width=100% fig-align=center fig-alt="Overall Metrics with balanced accuracy, accuracy, AUC, and N (Train / Test), followed by Per-Class Metrics for the five treatment classes and their average."}
 
 ::: {.callout-tip title="Performance Metrics Example"}
 
