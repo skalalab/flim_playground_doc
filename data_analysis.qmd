@@ -6,7 +6,7 @@ Data Analysis lets you explore a table of measurements with interactive plots, s
 
 1. [Upload your table](#input), check the guessed column roles, and click **Use for this upload**. A saved profile that matches the headers exactly skips this check.
 2. Choose an analysis type and method on the left, then select its [numerical features](#numerical-selection-widgets).
-3. Use the [categorical and numerical filters](#filter-widgets) to select the observations to analyze. Later controls operate on this filtered dataset.
+3. Use the [categorical and numerical filters](#filter-widgets) to select the observations to analyze. Later controls operate on this filtered dataset. To filter or group by something the table has no column for, such as treatments merged by pathway or a lifetime cut into ranges, first [create a categorical feature](#create-categorical-features).
 4. Choose [groups and visual encodings](#visual-channels-widgets). In Feature Comparison and 2D Feature Distribution, **Collapse by** can replace individual observations with one mean per category within each analysis group; in Phasor Plot it draws those means over the observations.
 5. Adjust the method-specific controls, [plot style](#plotting-configuration-widgets), and [hover over points](#unique-id-hover) to inspect observations.
 6. [Export the analysis as a Python script](#export-workflow-as-python-script) to reproduce or customize it. GMM analyses also offer labeled CSV downloads.
@@ -31,7 +31,7 @@ The same uploader handles extraction results and tables from other sources, in b
 
 Tables too large for memory are refused rather than crashing the app (desktop: up to 2 GB and half the free memory; online demo: up to 5,000,000 cells). The online demo keeps uploads in memory only while in use, never on disk; use it for non-sensitive data.
 
-A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose **Use for this upload** or save a reusable profile. To change them later, click **✏️ Fix Categorical & Numerical features** below the upload summary. See the [configuration walkthrough](data_analysis_config.qmd).
+A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose **Use for this upload** or save a reusable profile. To change them later, click **✏️ Edit column roles** below the upload summary. See the [configuration walkthrough](data_analysis_config.qmd).
 
 A table sent from Data Extraction by [Continue to Data Analysis](categorical_feature_extraction.qmd#continue-to-data-analysis) is loaded without an upload, and the page names it below the empty uploader. Its column editor is skipped when no guess is flagged and no column is set to Ignore. Upload a table to replace it.
 
@@ -44,7 +44,7 @@ Use a plain table with column headers on the first row, one observation per row,
 Each column has one role. The app suggests roles after upload; adjust them according to what the values mean.
 
 - **Row ID** identifies an individual observation in [hover text](#unique-id-hover), such as a cell or flower. This role is optional and can belong to at most one column. Its values must be nonmissing and unique after conversion to text. Without an assigned Row ID, the app creates row numbers from `1` through the number of input rows. See [automatic row numbering and changing identifiers](data_analysis_config.qmd#identifiers-config).
-- **Categorical** supplies labels for [filters](#categorical-filters) and visual grouping, such as species, treatment, day, or patient. Numeric codes can be categorical when they represent labels rather than quantities. Field-of-view labels such as `image_name` also use this role. Categories are stored as text. If every nonmissing value in a numeric category column is a whole number, labels use `1` rather than `1.0`; missing values become `N/A`.
+- **Categorical** supplies labels for [filters](#categorical-filters) and visual grouping, such as species, treatment, day, or patient. Numeric codes can be categorical when they represent labels rather than quantities. Field-of-view labels such as `image_name` also use this role. Categories are stored as text. If every nonmissing value in a numeric category column is a whole number, labels use `1` rather than `1.0`; missing values become `N/A`. After upload, you can [create more categorical features](#create-categorical-features) from existing columns.
 - **Numerical** supplies measurements for plotting and analysis, such as length, intensity, or lifetime. At least one column with this role must contain usable numbers. Numerical columns can be organized into [feature groups](data_analysis_config.qmd#feature-group-management), each providing a dropdown in the feature pickers.
 - **Ignore** excludes a column from analysis while recording its header in the profile, so future uploads can still be matched to the complete table structure.
 
@@ -85,6 +85,37 @@ Each feature group has a picker that accepts multiple selections. Choose `All` t
 
 ![Multivariate feature pickers use Except: to exclude intensity_sum from both the NADH and FAD texture groups.](analysis_ui_shots/multi_select.png){width=80% fig-align=center fig-alt="Numerical feature groups with multiselect pickers. Intensity texture_nadh and Intensity texture_fad each show Except: and intensity_sum; the other categorized groups show All, and Derived Features contains redox_ratio."}
 
+
+### Create Categorical Features {#create-categorical-features}
+
+A categorical feature can be built from columns the table already has, without editing the file. Click **➕ Categorical feature**, beside **✏️ Edit column roles** under the upload summary. The form opens above the filters. Choose a source type beside **Create from**, type the feature's name in **Name the new categorical feature**, then fill in the fields for that source:
+
+- **Categorical feature(s)**: pick one or more Categorical columns in **Merge values of**. With one column, name at least one group: type a **Group name** and pick its **Values in the group**; values in no group keep their own name. With several columns, each combination of their values becomes a value, joined with `::` as in [Color by](#color-by), and you can group combinations the same way. Two group rows with the same name form one group.
+- **A numerical feature**: pick a Numerical column and type one or more numbers in **Split at (one or more numbers)**, separated by commas, spaces, or semicolons. The form shows the column's minimum, median, and maximum. The numbers cut the values into ranges named like `<= 900`, `> 900, <= 1100`, and `> 1100`: a value equal to a split point goes in the lower range, and a missing value becomes `N/A`. Rename a range in its box. Plots and filters order ranges by name, so start a typed name with a number (`1 low`, `2 high`) to keep its place. Two ranges given the same name are merged.
+
+:::: {.panel-tabset}
+
+#### Merge values
+
+![The inhibitors grouped by the pathway they block; the untreated control keeps its own name.](analysis_ui_shots/create_categorical_merge.png){width=100% fig-align=center fig-alt="Create from Categorical feature(s). The name is pathway and Merge values of is treatment. Group glycolysis holds 2DG and IAA, group OXPHOS holds Antimycin and Cyanide, and an empty row follows. The preview reads 3 values: 0-control (2,578 rows), OXPHOS (6,651 rows), glycolysis (4,872 rows). A Create button and a collapse arrow sit at the bottom."}
+
+#### Split a number
+
+![NADH mean lifetime cut at 900 and 1100 ps into three ranges.](analysis_ui_shots/create_categorical_split.png){width=100% fig-align=center fig-alt="The created pathway feature is listed at the top with its groups and a Delete button. Below, Create from A numerical feature: the name is nadh_tm_range, the feature is Lifetime fit_nadh: tm with min 384.8, median 994 and max 1477, and Split at holds 900, 1100. Three boxes name the ranges <= 900, > 900, <= 1100 and > 1100, above a note on how ranges are ordered and merged. The preview reads 3 values with 3,380, 8,088 and 2,633 rows."}
+
+::::
+
+Below the fields, a line previews the values the feature will have and how many rows each holds. **Create** adds the feature and closes the form; the arrow beside it closes the form and keeps what you typed. Opening **✏️ Edit column roles** clears a half-filled form; features already created are kept. Create refuses a name the table or another created feature already uses, a group or range named `All`, `Except:`, or `the rest`, which have their own meaning in the app, and a feature that gives every row the same value.
+
+The new feature works like a Categorical column of the file: it gets a [filter](#categorical-filters) and can be chosen in `Color by`, `Separate by`, `Collapse by`, the point encodings, and [`Classify by`](classification.qmd#method-specific-components).
+
+![The pathway feature as a filter and as Color by in Feature Comparison.](analysis_ui_shots/create_categorical_use.png){width=100% fig-align=center fig-alt="Below the four file filters, a Select pathway(s) filter holds All. Color by is pathway and Separate by is cell_line. The plot of nadh mean lifetime shows 0-control, OXPHOS, and glycolysis for Panc1 and for MCF7."}
+
+Open the form again to see the features you created, each with its definition and **🗑️ Delete**. After a delete, **Undo** restores the feature until you create or delete another; the filter choices and `Color by` that used it are not restored. A feature cannot be edited: delete it and create it again. Created features are not offered as sources for another one.
+
+Created features belong to the current upload. They are not saved to a profile, and another upload starts without them. If you [edit the column roles](data_analysis_config.qmd) so a source column is no longer Categorical, or no longer Numerical for a split, the feature is removed with a notice. The [exported script](#export-workflow-as-python-script) recreates them.
+
+A feature split from a Numerical column describes that column. [Feature Comparison](feature_comparison.qmd#shared-interface-components) warns when its groups were split from the plotted feature, and [Classification](classification.qmd#method-specific-components) refuses it in `Classify by` while its source column is among the selected features.
 
 ### Filter Widgets
 
@@ -193,7 +224,7 @@ Numerical features extracted by [Data Extraction](#sec-data-extraction) are auto
 
 ### Export Workflow as Python Script
 
-Click **Export the entire analysis as a Python script** below the results and styling controls. The script records the selected features, filters, grouping, point encodings, plot style, and method settings, including collapse, category separation, GMM export names, and any promoted category panel. It also records the upload's column choices, including temporary edits applied with **Use for this upload**.
+Click **Export the entire analysis as a Python script** below the results and styling controls. The script records the selected features, filters, grouping, point encodings, plot style, and method settings, including collapse, category separation, GMM export names, and any promoted category panel. It also records the upload's column choices, including temporary edits applied with **Use for this upload**, and recreates any [created categorical features](#create-categorical-features) with the same function the app uses.
 
 ![Download a Python script that records the current analysis settings.](analysis_ui_shots/analysis_export.png){width=80% fig-align=center fig-alt="Export the entire analysis as a Python script download button."}
 

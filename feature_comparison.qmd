@@ -14,6 +14,7 @@ The spread is computed per group on the x-axis, so [`Shape by`, `Opacity by`](da
 - On the left, users can use the [selection widgets](data_analysis.qmd#univariate-analysis) to select the numerical feature to be compared. Exactly one feature can be selected from all feature groups. 
 - On the top right, users can use the [filters](data_analysis.qmd#filter-widgets) to subset the data to find the groups of interest. 
 - Below the filters, choose [`Separate by`](#separate-by), `Color by` (or `Group by` in Subcolor mode), and [`Collapse by`](#collapse-by). The **Opacity | Subcolor | Shape** selector shares one column picker: choose a mode, then its categorical column. Only that point encoding is applied.
+- If `Color by` or `Separate by` uses a [created categorical feature](data_analysis.qmd#create-categorical-features) split from the plotted feature, a warning says that its groups differ in that feature by construction.
 - On the bottom right, users can change the plot style using the [plot styling widgets](data_analysis.qmd#plotting-configuration-widgets). 
 
 ## Plot Options
