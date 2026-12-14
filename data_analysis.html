@@ -573,12 +573,13 @@ window.Quarto = {
   <li><a href="#shared-interactive-widgets" id="toc-shared-interactive-widgets" class="nav-link" data-scroll-target="#shared-interactive-widgets"><span class="header-section-number">14.4</span> Shared Interactive Widgets</a>
   <ul class="collapse">
   <li><a href="#numerical-selection-widgets" id="toc-numerical-selection-widgets" class="nav-link" data-scroll-target="#numerical-selection-widgets"><span class="header-section-number">14.4.1</span> Numerical Selection Widgets</a></li>
-  <li><a href="#filter-widgets" id="toc-filter-widgets" class="nav-link" data-scroll-target="#filter-widgets"><span class="header-section-number">14.4.2</span> Filter Widgets</a></li>
-  <li><a href="#visual-channels-widgets" id="toc-visual-channels-widgets" class="nav-link" data-scroll-target="#visual-channels-widgets"><span class="header-section-number">14.4.3</span> Visual Channels Widgets</a></li>
-  <li><a href="#unique-id-hover" id="toc-unique-id-hover" class="nav-link" data-scroll-target="#unique-id-hover"><span class="header-section-number">14.4.4</span> Unique ID Hover</a></li>
-  <li><a href="#plotting-configuration-widgets" id="toc-plotting-configuration-widgets" class="nav-link" data-scroll-target="#plotting-configuration-widgets"><span class="header-section-number">14.4.5</span> Plotting Configuration Widgets</a></li>
-  <li><a href="#feature-labels" id="toc-feature-labels" class="nav-link" data-scroll-target="#feature-labels"><span class="header-section-number">14.4.6</span> Feature Labels</a></li>
-  <li><a href="#export-workflow-as-python-script" id="toc-export-workflow-as-python-script" class="nav-link" data-scroll-target="#export-workflow-as-python-script"><span class="header-section-number">14.4.7</span> Export Workflow as Python Script</a></li>
+  <li><a href="#create-categorical-features" id="toc-create-categorical-features" class="nav-link" data-scroll-target="#create-categorical-features"><span class="header-section-number">14.4.2</span> Create Categorical Features</a></li>
+  <li><a href="#filter-widgets" id="toc-filter-widgets" class="nav-link" data-scroll-target="#filter-widgets"><span class="header-section-number">14.4.3</span> Filter Widgets</a></li>
+  <li><a href="#visual-channels-widgets" id="toc-visual-channels-widgets" class="nav-link" data-scroll-target="#visual-channels-widgets"><span class="header-section-number">14.4.4</span> Visual Channels Widgets</a></li>
+  <li><a href="#unique-id-hover" id="toc-unique-id-hover" class="nav-link" data-scroll-target="#unique-id-hover"><span class="header-section-number">14.4.5</span> Unique ID Hover</a></li>
+  <li><a href="#plotting-configuration-widgets" id="toc-plotting-configuration-widgets" class="nav-link" data-scroll-target="#plotting-configuration-widgets"><span class="header-section-number">14.4.6</span> Plotting Configuration Widgets</a></li>
+  <li><a href="#feature-labels" id="toc-feature-labels" class="nav-link" data-scroll-target="#feature-labels"><span class="header-section-number">14.4.7</span> Feature Labels</a></li>
+  <li><a href="#export-workflow-as-python-script" id="toc-export-workflow-as-python-script" class="nav-link" data-scroll-target="#export-workflow-as-python-script"><span class="header-section-number">14.4.8</span> Export Workflow as Python Script</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/skalalab/flim_playground_doc/edit/main/data_analysis.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/skalalab/flim_playground_doc/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -612,7 +613,7 @@ window.Quarto = {
 <ol type="1">
 <li><a href="#input">Upload your table</a>, check the guessed column roles, and click <strong>Use for this upload</strong>. A saved profile that matches the headers exactly skips this check.</li>
 <li>Choose an analysis type and method on the left, then select its <a href="#numerical-selection-widgets">numerical features</a>.</li>
-<li>Use the <a href="#filter-widgets">categorical and numerical filters</a> to select the observations to analyze. Later controls operate on this filtered dataset.</li>
+<li>Use the <a href="#filter-widgets">categorical and numerical filters</a> to select the observations to analyze. Later controls operate on this filtered dataset. To filter or group by something the table has no column for, such as treatments merged by pathway or a lifetime cut into ranges, first <a href="#create-categorical-features">create a categorical feature</a>.</li>
 <li>Choose <a href="#visual-channels-widgets">groups and visual encodings</a>. In Feature Comparison and 2D Feature Distribution, <strong>Collapse by</strong> can replace individual observations with one mean per category within each analysis group; in Phasor Plot it draws those means over the observations.</li>
 <li>Adjust the method-specific controls, <a href="#plotting-configuration-widgets">plot style</a>, and <a href="#unique-id-hover">hover over points</a> to inspect observations.</li>
 <li><a href="#export-workflow-as-python-script">Export the analysis as a Python script</a> to reproduce or customize it. GMM analyses also offer labeled CSV downloads.</li>
@@ -668,7 +669,7 @@ window.Quarto = {
 <h2 data-number="14.3" class="anchored" data-anchor-id="input"><span class="header-section-number">14.3</span> Input</h2>
 <p>The same uploader handles extraction results and tables from other sources, in both the desktop and hosted apps. It accepts CSV, TSV/TXT with tab, semicolon, or pipe separators, Excel <code>.xlsx</code>/<code>.xlsm</code>, and OpenDocument <code>.ods</code>. Spreadsheet uploads use the first sheet.</p>
 <p>Tables too large for memory are refused rather than crashing the app (desktop: up to 2 GB and half the free memory; online demo: up to 5,000,000 cells). The online demo keeps uploads in memory only while in use, never on disk; use it for non-sensitive data.</p>
-<p>A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose <strong>Use for this upload</strong> or save a reusable profile. To change them later, click <strong>✏️ Fix Categorical &amp; Numerical features</strong> below the upload summary. See the <a href="./data_analysis_config.html">configuration walkthrough</a>.</p>
+<p>A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose <strong>Use for this upload</strong> or save a reusable profile. To change them later, click <strong>✏️ Edit column roles</strong> below the upload summary. See the <a href="./data_analysis_config.html">configuration walkthrough</a>.</p>
 <p>A table sent from Data Extraction by <a href="./categorical_feature_extraction.html#continue-to-data-analysis">Continue to Data Analysis</a> is loaded without an upload, and the page names it below the empty uploader. Its column editor is skipped when no guess is flagged and no column is set to Ignore. Upload a table to replace it.</p>
 <section id="requirements" class="level3" data-number="14.3.1">
 <h3 data-number="14.3.1" class="anchored" data-anchor-id="requirements"><span class="header-section-number">14.3.1</span> Requirements</h3>
@@ -679,7 +680,7 @@ window.Quarto = {
 <p>Each column has one role. The app suggests roles after upload; adjust them according to what the values mean.</p>
 <ul>
 <li><strong>Row ID</strong> identifies an individual observation in <a href="#unique-id-hover">hover text</a>, such as a cell or flower. This role is optional and can belong to at most one column. Its values must be nonmissing and unique after conversion to text. Without an assigned Row ID, the app creates row numbers from <code>1</code> through the number of input rows. See <a href="./data_analysis_config.html#identifiers-config">automatic row numbering and changing identifiers</a>.</li>
-<li><strong>Categorical</strong> supplies labels for <a href="#categorical-filters">filters</a> and visual grouping, such as species, treatment, day, or patient. Numeric codes can be categorical when they represent labels rather than quantities. Field-of-view labels such as <code>image_name</code> also use this role. Categories are stored as text. If every nonmissing value in a numeric category column is a whole number, labels use <code>1</code> rather than <code>1.0</code>; missing values become <code>N/A</code>.</li>
+<li><strong>Categorical</strong> supplies labels for <a href="#categorical-filters">filters</a> and visual grouping, such as species, treatment, day, or patient. Numeric codes can be categorical when they represent labels rather than quantities. Field-of-view labels such as <code>image_name</code> also use this role. Categories are stored as text. If every nonmissing value in a numeric category column is a whole number, labels use <code>1</code> rather than <code>1.0</code>; missing values become <code>N/A</code>. After upload, you can <a href="#create-categorical-features">create more categorical features</a> from existing columns.</li>
 <li><strong>Numerical</strong> supplies measurements for plotting and analysis, such as length, intensity, or lifetime. At least one column with this role must contain usable numbers. Numerical columns can be organized into <a href="./data_analysis_config.html#feature-group-management">feature groups</a>, each providing a dropdown in the feature pickers.</li>
 <li><strong>Ignore</strong> excludes a column from analysis while recording its header in the profile, so future uploads can still be matched to the complete table structure.</li>
 </ul>
@@ -737,15 +738,67 @@ Tip
 </div>
 </section>
 </section>
-<section id="filter-widgets" class="level3" data-number="14.4.2">
-<h3 data-number="14.4.2" class="anchored" data-anchor-id="filter-widgets"><span class="header-section-number">14.4.2</span> Filter Widgets</h3>
+<section id="create-categorical-features" class="level3" data-number="14.4.2">
+<h3 data-number="14.4.2" class="anchored" data-anchor-id="create-categorical-features"><span class="header-section-number">14.4.2</span> Create Categorical Features</h3>
+<p>A categorical feature can be built from columns the table already has, without editing the file. Click <strong>➕ Categorical feature</strong>, beside <strong>✏️ Edit column roles</strong> under the upload summary. The form opens above the filters. Choose a source type beside <strong>Create from</strong>, type the feature’s name in <strong>Name the new categorical feature</strong>, then fill in the fields for that source:</p>
+<ul>
+<li><strong>Categorical feature(s)</strong>: pick one or more Categorical columns in <strong>Merge values of</strong>. With one column, name at least one group: type a <strong>Group name</strong> and pick its <strong>Values in the group</strong>; values in no group keep their own name. With several columns, each combination of their values becomes a value, joined with <code>::</code> as in <a href="#color-by">Color by</a>, and you can group combinations the same way. Two group rows with the same name form one group.</li>
+<li><strong>A numerical feature</strong>: pick a Numerical column and type one or more numbers in <strong>Split at (one or more numbers)</strong>, separated by commas, spaces, or semicolons. The form shows the column’s minimum, median, and maximum. The numbers cut the values into ranges named like <code>&lt;= 900</code>, <code>&gt; 900, &lt;= 1100</code>, and <code>&gt; 1100</code>: a value equal to a split point goes in the lower range, and a missing value becomes <code>N/A</code>. Rename a range in its box. Plots and filters order ranges by name, so start a typed name with a number (<code>1 low</code>, <code>2 high</code>) to keep its place. Two ranges given the same name are merged.</li>
+</ul>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Merge values</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Split a number</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/create_categorical_merge.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="The inhibitors grouped by the pathway they block; the untreated control keeps its own name."><img src="analysis_ui_shots/create_categorical_merge.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Create from Categorical feature(s). The name is pathway and Merge values of is treatment. Group glycolysis holds 2DG and IAA, group OXPHOS holds Antimycin and Cyanide, and an empty row follows. The preview reads 3 values: 0-control (2,578 rows), OXPHOS (6,651 rows), glycolysis (4,872 rows). A Create button and a collapse arrow sit at the bottom."></a></p>
+</figure>
+</div>
+<figcaption>The inhibitors grouped by the pathway they block; the untreated control keeps its own name.</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/create_categorical_split.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="NADH mean lifetime cut at 900 and 1100 ps into three ranges."><img src="analysis_ui_shots/create_categorical_split.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="The created pathway feature is listed at the top with its groups and a Delete button. Below, Create from A numerical feature: the name is nadh_tm_range, the feature is Lifetime fit_nadh: tm with min 384.8, median 994 and max 1477, and Split at holds 900, 1100. Three boxes name the ranges <= 900, > 900, <= 1100 and > 1100, above a note on how ranges are ordered and merged. The preview reads 3 values with 3,380, 8,088 and 2,633 rows."></a></p>
+</figure>
+</div>
+<figcaption>NADH mean lifetime cut at 900 and 1100 ps into three ranges.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>Below the fields, a line previews the values the feature will have and how many rows each holds. <strong>Create</strong> adds the feature and closes the form; the arrow beside it closes the form and keeps what you typed. Opening <strong>✏️ Edit column roles</strong> clears a half-filled form; features already created are kept. Create refuses a name the table or another created feature already uses, a group or range named <code>All</code>, <code>Except:</code>, or <code>the rest</code>, which have their own meaning in the app, and a feature that gives every row the same value.</p>
+<p>The new feature works like a Categorical column of the file: it gets a <a href="#categorical-filters">filter</a> and can be chosen in <code>Color by</code>, <code>Separate by</code>, <code>Collapse by</code>, the point encodings, and <a href="./classification.html#method-specific-components"><code>Classify by</code></a>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/create_categorical_use.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="The pathway feature as a filter and as Color by in Feature Comparison."><img src="analysis_ui_shots/create_categorical_use.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Below the four file filters, a Select pathway(s) filter holds All. Color by is pathway and Separate by is cell_line. The plot of nadh mean lifetime shows 0-control, OXPHOS, and glycolysis for Panc1 and for MCF7."></a></p>
+</figure>
+</div>
+<figcaption>The pathway feature as a filter and as Color by in Feature Comparison.</figcaption>
+</figure>
+</div>
+<p>Open the form again to see the features you created, each with its definition and <strong>🗑️ Delete</strong>. After a delete, <strong>Undo</strong> restores the feature until you create or delete another; the filter choices and <code>Color by</code> that used it are not restored. A feature cannot be edited: delete it and create it again. Created features are not offered as sources for another one.</p>
+<p>Created features belong to the current upload. They are not saved to a profile, and another upload starts without them. If you <a href="./data_analysis_config.html">edit the column roles</a> so a source column is no longer Categorical, or no longer Numerical for a split, the feature is removed with a notice. The <a href="#export-workflow-as-python-script">exported script</a> recreates them.</p>
+<p>A feature split from a Numerical column describes that column. <a href="./feature_comparison.html#shared-interface-components">Feature Comparison</a> warns when its groups were split from the plotted feature, and <a href="./classification.html#method-specific-components">Classification</a> refuses it in <code>Classify by</code> while its source column is among the selected features.</p>
+</section>
+<section id="filter-widgets" class="level3" data-number="14.4.3">
+<h3 data-number="14.4.3" class="anchored" data-anchor-id="filter-widgets"><span class="header-section-number">14.4.3</span> Filter Widgets</h3>
 <section id="categorical-filters" class="level4">
 <h4 class="anchored" data-anchor-id="categorical-filters">Categorical Filters</h4>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/filter.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Categorical filters select the observations included in the analysis."><img src="analysis_ui_shots/filter.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Categorical filter row with selections for the treatment, cell line, dish, and image categories."></a></p>
+<p><a href="analysis_ui_shots/filter.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Categorical filters select the observations included in the analysis."><img src="analysis_ui_shots/filter.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Categorical filter row with selections for the treatment, cell line, dish, and image categories."></a></p>
 </figure>
 </div>
 <figcaption>Categorical filters select the observations included in the analysis.</figcaption>
@@ -781,8 +834,8 @@ Important
 </div>
 </section>
 </section>
-<section id="visual-channels-widgets" class="level3" data-number="14.4.3">
-<h3 data-number="14.4.3" class="anchored" data-anchor-id="visual-channels-widgets"><span class="header-section-number">14.4.3</span> Visual Channels Widgets</h3>
+<section id="visual-channels-widgets" class="level3" data-number="14.4.4">
+<h3 data-number="14.4.4" class="anchored" data-anchor-id="visual-channels-widgets"><span class="header-section-number">14.4.4</span> Visual Channels Widgets</h3>
 <p>Visual encodings map categories to color, opacity, or marker shape, making patterns easier to compare<span class="citation" data-cites="cleveland1984"><sup><a href="#ref-cleveland1984" role="doc-biblioref">1</a></sup></span>. Grouping controls also determine which observations are compared or modeled together.</p>
 <table class="caption-top table">
 <colgroup>
@@ -834,7 +887,7 @@ Important
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/comparison_widget.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Feature Comparison controls for grouping, averaging by category, and point encoding."><img src="analysis_ui_shots/comparison_widget.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Feature Comparison controls for Separate by, Color by, Collapse by, and the Opacity, Subcolor, or Shape selector with one shared column picker."></a></p>
+<p><a href="analysis_ui_shots/comparison_widget.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Feature Comparison controls for grouping, averaging by category, and point encoding."><img src="analysis_ui_shots/comparison_widget.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Feature Comparison controls for Separate by, Color by, Collapse by, and the Opacity, Subcolor, or Shape selector with one shared column picker."></a></p>
 </figure>
 </div>
 <figcaption>Feature Comparison controls for grouping, averaging by category, and point encoding.</figcaption>
@@ -866,7 +919,7 @@ Note&nbsp;14.1: How to order the groups
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/dimension_encodings.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Dimension Reduction keeps independent opacity and shape controls beside its category-map and color selections."><img src="analysis_ui_shots/dimension_encodings.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Dimension Reduction encoding row showing two Separate by columns, Color by, Opacity by, and Shape by."></a></p>
+<p><a href="analysis_ui_shots/dimension_encodings.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Dimension Reduction keeps independent opacity and shape controls beside its category-map and color selections."><img src="analysis_ui_shots/dimension_encodings.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Dimension Reduction encoding row showing two Separate by columns, Color by, Opacity by, and Shape by."></a></p>
 </figure>
 </div>
 <figcaption>Dimension Reduction keeps independent opacity and shape controls beside its category-map and color selections.</figcaption>
@@ -892,18 +945,18 @@ Note&nbsp;14.1: How to order the groups
 <p><a href="./phasor_analysis.html#collapse-by">Phasor Plot</a> keeps its observations and draws each category’s mean G and S over them as a larger point.</p>
 </section>
 </section>
-<section id="unique-id-hover" class="level3" data-number="14.4.4">
-<h3 data-number="14.4.4" class="anchored" data-anchor-id="unique-id-hover"><span class="header-section-number">14.4.4</span> Unique ID Hover</h3>
+<section id="unique-id-hover" class="level3" data-number="14.4.5">
+<h3 data-number="14.4.5" class="anchored" data-anchor-id="unique-id-hover"><span class="header-section-number">14.4.5</span> Unique ID Hover</h3>
 <p>Hover over a point to see its measurement values and identifier. The identifier uses the assigned Row ID column’s name, or <code>ID</code> when the app generated row numbers. Field-of-view columns remain ordinary categories for filtering and grouping.</p>
 <p>With <code>Collapse by</code>, the hover identifies the category and the number of observations averaged into that point, such as <code>dish1 (n=1874)</code>. SuperPlot’s smaller observation points and Phasor Plot’s observations retain their individual identifiers.</p>
 </section>
-<section id="plotting-configuration-widgets" class="level3" data-number="14.4.5">
-<h3 data-number="14.4.5" class="anchored" data-anchor-id="plotting-configuration-widgets"><span class="header-section-number">14.4.5</span> Plotting Configuration Widgets</h3>
+<section id="plotting-configuration-widgets" class="level3" data-number="14.4.6">
+<h3 data-number="14.4.6" class="anchored" data-anchor-id="plotting-configuration-widgets"><span class="header-section-number">14.4.6</span> Plotting Configuration Widgets</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/style.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Plot Styling controls point size, text sizes, the color map, and optional legend counts."><img src="analysis_ui_shots/style.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Plot Styling inputs for Point Size, Axis Label Font Size, Legend Font Size, Color Map, and Show group counts in legend."></a></p>
+<p><a href="analysis_ui_shots/style.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Plot Styling controls point size, text sizes, the color map, and optional legend counts."><img src="analysis_ui_shots/style.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Plot Styling inputs for Point Size, Axis Label Font Size, Legend Font Size, Color Map, and Show group counts in legend."></a></p>
 </figure>
 </div>
 <figcaption>Plot Styling controls point size, text sizes, the color map, and optional legend counts.</figcaption>
@@ -913,18 +966,18 @@ Note&nbsp;14.1: How to order the groups
 <p><code>Show group counts (n) in legend</code> adds counts where supported. Counts refer to the points used in the analysis: individual observations, or category means when <code>Collapse by</code> is active. Phasor Plot always counts observations, because its means are drawn over them. When <code>Separate by</code> is active, Phasor counts only points from the selected separation category, while 2D Feature Distribution keeps one shared legend whose counts come from the full filtered table. Histogram panels report their own group counts; Dimension Reduction’s shared legend reports counts for the full embedding.</p>
 <p>Classification places its font-size controls between the metric tables and the ROC/confusion-matrix plots.</p>
 </section>
-<section id="feature-labels" class="level3" data-number="14.4.6">
-<h3 data-number="14.4.6" class="anchored" data-anchor-id="feature-labels"><span class="header-section-number">14.4.6</span> Feature Labels</h3>
+<section id="feature-labels" class="level3" data-number="14.4.7">
+<h3 data-number="14.4.7" class="anchored" data-anchor-id="feature-labels"><span class="header-section-number">14.4.7</span> Feature Labels</h3>
 <p>Numerical features extracted by <a href="data_extraction.html">Data Extraction</a> are automatically rendered in proper FLIM notation on plot axes, legends, and hover text. For example, the column <code>Lifetime fit_nadh: a1</code> is shown as “nadh <span class="math inline">\(\alpha_1\)</span> (%)”, and other extracted features map to symbols such as “<span class="math inline">\(\tau_1\)</span> (ps)”, “<span class="math inline">\(\tau_m\)</span>”, “<span class="math inline">\(\tau_{m,i}\)</span>”, “<span class="math inline">\(\chi_r^2\)</span>”, and “<span class="math inline">\(\tau_{\mathrm{mod}}\)</span>”. The mapping (channel + Greek/scientific symbol + unit) follows the feature naming convention introduced in <a href="./lifetime_fit.html">Lifetime Features (Fit)</a>. Columns that are not recognized — identifiers, categorical features, or arbitrary user-provided columns — are displayed unchanged. The same labels are used in the <a href="#export-workflow-as-python-script">exported script</a>, so its figures match what you see in the app.</p>
 </section>
-<section id="export-workflow-as-python-script" class="level3" data-number="14.4.7">
-<h3 data-number="14.4.7" class="anchored" data-anchor-id="export-workflow-as-python-script"><span class="header-section-number">14.4.7</span> Export Workflow as Python Script</h3>
-<p>Click <strong>Export the entire analysis as a Python script</strong> below the results and styling controls. The script records the selected features, filters, grouping, point encodings, plot style, and method settings, including collapse, category separation, GMM export names, and any promoted category panel. It also records the upload’s column choices, including temporary edits applied with <strong>Use for this upload</strong>.</p>
+<section id="export-workflow-as-python-script" class="level3" data-number="14.4.8">
+<h3 data-number="14.4.8" class="anchored" data-anchor-id="export-workflow-as-python-script"><span class="header-section-number">14.4.8</span> Export Workflow as Python Script</h3>
+<p>Click <strong>Export the entire analysis as a Python script</strong> below the results and styling controls. The script records the selected features, filters, grouping, point encodings, plot style, and method settings, including collapse, category separation, GMM export names, and any promoted category panel. It also records the upload’s column choices, including temporary edits applied with <strong>Use for this upload</strong>, and recreates any <a href="#create-categorical-features">created categorical features</a> with the same function the app uses.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/analysis_export.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Download a Python script that records the current analysis settings."><img src="analysis_ui_shots/analysis_export.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Export the entire analysis as a Python script download button."></a></p>
+<p><a href="analysis_ui_shots/analysis_export.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Download a Python script that records the current analysis settings."><img src="analysis_ui_shots/analysis_export.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Export the entire analysis as a Python script download button."></a></p>
 </figure>
 </div>
 <figcaption>Download a Python script that records the current analysis settings.</figcaption>
