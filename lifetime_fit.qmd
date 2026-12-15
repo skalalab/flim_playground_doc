@@ -23,7 +23,7 @@ The first fit of each kind (number of components and metric) after the app start
 ::: {.callout-note title="Previous Versions (< 1.17.0)"}
 Versions prior to 1.17.0 offered two fitting modes, chosen in a **Fitting Mode** control after calibration. **Local**, the default, ran one global search on the mean decay of the FOV's cells and then fitted each cell with a local optimizer. **Hybrid** ran the global search separately for each cell, which took longer.
 
-Both modes are gone in the current version. The **Fitting Mode** control is removed and every cell is fitted by the [one method above](#cell-fit-method). The metadata file no longer has a `fitting_mode` column. A metadata file saved by an earlier version still has one, but it has no effect: the app does not read saved metadata files, and each run starts from the source folder.
+Both modes are gone in the current version. The **Fitting Mode** control is removed and every cell is fitted by the [one method above](#cell-fit-method).
 
 On simulated decays with known lifetimes (14 to 715,000 photons per cell), the current method is as accurate as Hybrid was. The table gives the mean error of the mean lifetime in ps; lower is better.
 
