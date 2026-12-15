@@ -593,7 +593,7 @@ window.Quarto = {
 </div>
 <div class="callout-body-container callout-body">
 <p>Versions prior to 1.17.0 offered two fitting modes, chosen in a <strong>Fitting Mode</strong> control after calibration. <strong>Local</strong>, the default, ran one global search on the mean decay of the FOV’s cells and then fitted each cell with a local optimizer. <strong>Hybrid</strong> ran the global search separately for each cell, which took longer.</p>
-<p>Both modes are gone in the current version. The <strong>Fitting Mode</strong> control is removed and every cell is fitted by the <a href="#cell-fit-method">one method above</a>. The metadata file no longer has a <code>fitting_mode</code> column. A metadata file saved by an earlier version still has one, but it has no effect: the app does not read saved metadata files, and each run starts from the source folder.</p>
+<p>Both modes are gone in the current version. The <strong>Fitting Mode</strong> control is removed and every cell is fitted by the <a href="#cell-fit-method">one method above</a>.</p>
 <p>On simulated decays with known lifetimes (14 to 715,000 photons per cell), the current method is as accurate as Hybrid was. The table gives the mean error of the mean lifetime in ps; lower is better.</p>
 <table class="caption-top table">
 <thead>

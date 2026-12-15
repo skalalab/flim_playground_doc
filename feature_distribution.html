@@ -555,7 +555,7 @@ window.Quarto = {
 </section>
 <section id="log-scale-axes" class="level2" data-number="18.2">
 <h2 data-number="18.2" class="anchored" data-anchor-id="log-scale-axes"><span class="header-section-number">18.2</span> Log-scale Axes</h2>
-<p><strong>Log X</strong> and <strong>Log Y</strong> transform the selected feature with <span class="math inline">\(\log_{10}(x + 10^{-6})\)</span> and relabel its axis <span class="math inline">\(\log_{10}(\ldots)\)</span>. The small offset allows zero values. The transformation happens before marginal distributions, Pearson correlation, regression, and 2D GMM fitting, so all of them use the transformed values. If a selected feature contains negative values, the app reports an error and keeps that feature on its original scale. With <a href="#collapse-by"><code>Collapse by</code></a>, it averages first and then transforms the category means.</p>
+<p><strong>Log X</strong> and <strong>Log Y</strong> transform the selected feature with <span class="math inline">\(\log_{10}(x + 10^{-6})\)</span> and relabel its axis <span class="math inline">\(\log_{10}(\ldots)\)</span>. The transformation happens before marginal distributions, Pearson correlation, regression, and 2D GMM fitting, so all of them use the transformed values. If a selected feature contains zero or negative values, the app reports an error and keeps that feature on its original scale. With <a href="#collapse-by"><code>Collapse by</code></a>, it averages first and then transforms the category means.</p>
 </section>
 <section id="separate-by" class="level2" data-number="18.3">
 <h2 data-number="18.3" class="anchored" data-anchor-id="separate-by"><span class="header-section-number">18.3</span> Separate by</h2>
