@@ -21,7 +21,7 @@ The spread is computed per group on the x-axis, so [`Shape by`, `Opacity by`](da
 
 Above the plot, use **Log Y**, **Overlay**, and **Connect means** to control the display:
 
-- **Log Y**: transforms the selected feature with $\log_{10}(x + 10^{-6})$ before plotting and calculating summaries and comparisons. The small offset allows zero values; the axis label becomes $\log_{10}(\ldots)$. If negative values are present, the app reports an error and keeps the original scale. With `Collapse by`, it averages first and then transforms the category means.
+- **Log Y**: transforms the selected feature with $\log_{10}(x + 10^{-6})$ before plotting and calculating summaries and comparisons; the axis label becomes $\log_{10}(\ldots)$. If zero or negative values are present, the app reports an error and keeps the original scale, because a zero would become $-6$ and dominate every comparison. With `Collapse by`, it averages first and then transforms the category means.
 - **Overlay → Boxplot**: overlays a box-and-whisker summary on each group. The box spans the interquartile range ($Q_1$–$Q_3$) with the median as a solid line and the mean as a dashed line; the whiskers follow the [Tukey](https://en.wikipedia.org/wiki/Box_plot) definition at $Q_1 - 1.5 \times \text{IQR}$ and $Q_3 + 1.5 \times \text{IQR}$, bounded by the data range. Choose `None` to show the points without an overlay. Selecting `Collapse by` also makes [`SuperPlot`](#superplot) available.
 - **Connect means**: draws a line connecting the mean of each group (within each section when [`Separate by`](#separate-by) is used), which can help reveal trends across ordered groups.
 

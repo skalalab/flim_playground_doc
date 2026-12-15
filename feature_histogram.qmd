@@ -15,7 +15,7 @@ Feature histograms give an instant readout of each group’s center, spread, ske
 ## Histogram Mode
 Select **Apply Gaussian Mixture Model** to switch from histogram mode to [GMM mode](#gaussian-mixture-model-mode). Clear it to return to the histogram.
 
-A **Log X** checkbox next to the mode switch transforms the selected feature with $\log_{10}(x + 10^{-6})$ before computing either analysis. Histogram bins and skewness then describe transformed values; the GMM components, model selection, [classification](#classification) thresholds, and [H-index](#heterogeneity-index) are also computed in log space. The small offset allows zero values. If negative values are present, the app reports an error and keeps the original scale.
+A **Log X** checkbox next to the mode switch transforms the selected feature with $\log_{10}(x + 10^{-6})$ before computing either analysis. Histogram bins and skewness then describe transformed values; the GMM components, model selection, [classification](#classification) thresholds, and [H-index](#heterogeneity-index) are also computed in log space. If zero or negative values are present, the app reports an error and keeps the original scale.
 
 Histogram mode plots observation counts for each group. Use **Bin Width** to adjust the shared bins. The default uses NumPy's automatic choice between the Sturges and Freedman–Diaconis estimators (see [NumPy's bin estimators](https://numpy.org/devdocs/reference/generated/numpy.histogram_bin_edges.html#numpy.histogram_bin_edges)). Widths are capped at one-third of the data range and adjusted in steps of $1/50$ of the range. The app keeps separate width choices for each feature's raw and logarithmic scales. A constant or very small dataset may have a single bin and no width control.
 
