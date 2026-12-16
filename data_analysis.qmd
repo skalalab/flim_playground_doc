@@ -96,23 +96,13 @@ A categorical feature can be built from columns the table already has, without e
 - **Categorical feature(s)**: pick one or more Categorical columns in **Merge values of**. With one column, name at least one group: type a **Group name** and pick its **Values in the group**; values in no group keep their own name. With several columns, each combination of their values becomes a value, joined with `::` as in [Color by](#color-by), and you can group combinations the same way. Two group rows with the same name form one group.
 - **A numerical feature**: pick a Numerical column and type one or more numbers in **Split at (one or more numbers)**, separated by commas, spaces, or semicolons. The form shows the column's minimum, median, and maximum. The numbers cut the values into ranges named like `<= 900`, `> 900, <= 1100`, and `> 1100`: a value equal to a split point goes in the lower range, and a missing value becomes `N/A`. Rename a range in its box. Plots and filters order ranges by name, so start a typed name with a number (`1 low`, `2 high`) to keep its place. Two ranges given the same name are merged.
 
-:::: {.panel-tabset}
-
-#### Merge values
-
-![The inhibitors grouped by the pathway they block; the untreated control keeps its own name.](analysis_ui_shots/create_categorical_merge.png){width=100% fig-align=center fig-alt="Create from Categorical feature(s). The name is pathway and Merge values of is treatment. Group glycolysis holds 2DG and IAA, group OXPHOS holds Antimycin and Cyanide, and an empty row follows. The preview reads 3 values: 0-control (2,578 rows), OXPHOS (6,651 rows), glycolysis (4,872 rows). A Create button and a collapse arrow sit at the bottom."}
-
-#### Split a number
-
-![NADH mean lifetime cut at 900 and 1100 ps into three ranges.](analysis_ui_shots/create_categorical_split.png){width=100% fig-align=center fig-alt="The created pathway feature is listed at the top with its groups and a Delete button. Below, Create from A numerical feature: the name is nadh_tm_range, the feature is Lifetime fit_nadh: tm with min 384.8, median 994 and max 1477, and Split at holds 900, 1100. Three boxes name the ranges <= 900, > 900, <= 1100 and > 1100, above a note on how ranges are ordered and merged. The preview reads 3 values with 3,380, 8,088 and 2,633 rows."}
-
-::::
+![The redox ratio cut at 0.88 into two ranges, renamed 1 low and 2 high.](analysis_ui_shots/create_categorical_split.png){width=100% fig-align=center fig-alt="Create from A numerical feature. The name is redox_level, the feature is Derived: redox_ratio with min 0.4695, median 0.8775 and max 0.9646, and Split at holds 0.88. The boxes for <= 0.88 and > 0.88 are renamed 1 low and 2 high, above a note on how ranges are ordered and merged. The preview reads 2 values: 1 low (7,323 rows), 2 high (6,778 rows)."}
 
 Below the fields, a line previews the values the feature will have and how many rows each holds. **Create** adds the feature and closes the form; the arrow beside it closes the form and keeps what you typed. Opening **✏️ Column roles** clears a half-filled form; features already created are kept. Once a feature exists, the download icon beside **➕ Categorical feature** saves the uploaded table, every row, with the created features added as columns, as a CSV. Create refuses a name the table or another created feature already uses, a group or range named `All`, `Except:`, or `the rest`, which have their own meaning in the app, and a feature that gives every row the same value.
 
 The new feature works like a Categorical column of the file: it gets a [filter](#categorical-filters) and can be chosen in `Color by`, `Separate by`, `Collapse by`, the point encodings, and [`Classify by`](classification.qmd#method-specific-components).
 
-![The pathway feature as a filter and as Color by in Feature Comparison.](analysis_ui_shots/create_categorical_use.png){width=100% fig-align=center fig-alt="Below the four file filters, a Select pathway(s) filter holds All. Color by is pathway and Separate by is cell_line. The plot of nadh mean lifetime shows 0-control, OXPHOS, and glycolysis for Panc1 and for MCF7."}
+![The redox_level feature as a filter and as Color by in Feature Comparison.](analysis_ui_shots/create_categorical_use.png){width=100% fig-align=center fig-alt="Below the four file filters, a Select redox_level(s) filter holds All. Color by is redox_level and Separate by is cell_line. The plot of nadh mean lifetime shows 1 low and 2 high for Panc1 and for MCF7."}
 
 Open the form again to see the features you created, each with its definition and **🗑️ Delete**. After a delete, **Undo** restores the feature until you create or delete another; the filter choices and `Color by` that used it are not restored. A feature cannot be edited: delete it and create it again. Created features are not offered as sources for another one.
 
