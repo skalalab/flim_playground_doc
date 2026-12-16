@@ -254,6 +254,7 @@ Here is the list of analysis methods incorporated into FLIM Playground, grouped 
   - [Phasor Plot](#sec-phasor-analysis)
 - [Multivariate analysis](data_analysis.qmd#multivariate-analysis)
   - [Dimension Reduction](#sec-dimension-reduction)
+  - [Hierarchical Clustering](#sec-hierarchical-clustering)
   - [Classification](#sec-classification)
 :::
 
@@ -266,6 +267,7 @@ Here is the list of analysis methods incorporated into FLIM Playground, grouped 
   - [Phasor Plot](#sec-phasor-analysis)
 - [Multivariate analysis](data_analysis.qmd#multivariate-analysis)
   - [Dimension Reduction](#sec-dimension-reduction)
+  - [Hierarchical Clustering](#sec-hierarchical-clustering)
   - [Classification](#sec-classification)
 :::
 

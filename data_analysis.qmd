@@ -7,7 +7,7 @@ Data Analysis lets you explore a table of measurements with interactive plots, s
 1. [Upload your table](#input), check the guessed column roles, and click **Use for this upload**. A saved profile that matches the headers exactly skips this check.
 2. Choose an analysis type and method on the left, then select its [numerical features](#numerical-selection-widgets).
 3. Use the [categorical and numerical filters](#filter-widgets) to select the observations to analyze. Later controls operate on this filtered dataset. To filter or group by something the table has no column for, such as treatments merged by pathway or a lifetime cut into ranges, first [create a categorical feature](#create-categorical-features).
-4. Choose [groups and visual encodings](#visual-channels-widgets). In Feature Comparison and 2D Feature Distribution, **Collapse by** can replace individual observations with one mean per category within each analysis group; in Phasor Plot it draws those means over the observations.
+4. Choose [groups and visual encodings](#visual-channels-widgets). In Feature Comparison, 2D Feature Distribution and Hierarchical Clustering, **Collapse by** can replace individual observations with one mean per category within each analysis group; in Phasor Plot it draws those means over the observations.
 5. Adjust the method-specific controls, [plot style](#plotting-configuration-widgets), and [hover over points](#unique-id-hover) to inspect observations.
 6. [Export the analysis as a Python script](#export-workflow-as-python-script) to reproduce or customize it. GMM analyses also offer labeled CSV downloads.
 
@@ -22,6 +22,7 @@ The plots and results update as you change the controls.
 | Bivariate | [2D Feature Distribution](#sec-feature-distribution) | Two features on a scatter plot |
 | Bivariate | [Phasor Plot](#sec-phasor-analysis) | A matching pair of phasor G and S coordinates |
 | Multivariate | [Dimension Reduction](#sec-dimension-reduction) | At least two features projected into two dimensions |
+| Multivariate | [Hierarchical Clustering](#sec-hierarchical-clustering) | At least two features clustered into a heatmap with trees |
 | Multivariate | [Classification](#sec-classification) | One or more features used to predict categorical labels |
 
 **Phasor Plot** is available after upload only when the table contains a complete G/S pair with the [expected phasor column names](phasor_analysis.qmd#select-phasor-coordinate). All methods use the shared controls below, with additional controls described in their chapters.
@@ -159,6 +160,7 @@ Visual encodings map categories to color, opacity, or marker shape, making patte
 | Dimension Reduction | `Color by`, up to two columns in `Separate by` | Independent `Opacity by` and `Shape by` pickers |
 | Classification | `Classify by` forms the target classes | — |
 
+| Hierarchical Clustering | `Color by` (one label bar per column), `Collapse by` | — |
 ![Feature Comparison controls for grouping, averaging by category, and point encoding.](analysis_ui_shots/comparison_widget.png){width=100% fig-align=center fig-alt="Feature Comparison controls for Separate by, Color by, Collapse by, and the Opacity, Subcolor, or Shape selector with one shared column picker."}
 
 #### Color by
@@ -196,7 +198,7 @@ The separation column cannot also be used for `Color by`, except in Dimension Re
 
 #### Collapse by
 
-In [Feature Comparison](feature_comparison.qmd#collapse-by) and [2D Feature Distribution](feature_distribution.qmd#collapse-by), `Collapse by` averages observations that share a value in a selected categorical column, separately within each analysis group. The category determines what each mean represents. For example, choose `dish` to plot one mean per dish within each treatment and cell line, or `patient` to average observations from the same patient within each group.
+In [Feature Comparison](feature_comparison.qmd#collapse-by), [2D Feature Distribution](feature_distribution.qmd#collapse-by) and [Hierarchical Clustering](hierarchical_clustering.qmd#hc-step-1), `Collapse by` averages observations that share a value in a selected categorical column, separately within each analysis group. The category determines what each mean represents. For example, choose `dish` to plot one mean per dish within each treatment and cell line, or `patient` to average observations from the same patient within each group.
 
 The resulting category means become the input to the method's summaries, statistics, and models. The method chapters explain which measurements enter each mean and how [SuperPlot](feature_comparison.qmd#superplot) can show the original observations alongside them. Choose the grouping columns first: the same column cannot also be selected for collapse.
 
@@ -214,7 +216,7 @@ With `Collapse by`, the hover identifies the category and the number of observat
 
 Under **Plot Styling**, adjust `Point Size` for point plots, `Axis Label Font Size`, `Legend Font Size`, and `Color Map` when color groups are present. Available palettes include `tab10`, `tab20`, `colorblind`, `Set1`–`Set3`, `Pastel1`, `Pastel2`, `Accent`, `viridis`, `plasma`, `inferno`, `magma`, and `cividis`.
 
-`Show group counts (n) in legend` adds counts where supported. Counts refer to the points used in the analysis: individual observations, or category means when `Collapse by` is active. Phasor Plot always counts observations, because its means are drawn over them. When `Separate by` is active, Phasor counts only points from the selected separation category, while 2D Feature Distribution keeps one shared legend whose counts come from the full filtered table. Histogram panels report their own group counts; Dimension Reduction's shared legend reports counts for the full embedding.
+`Show group counts (n) in legend` adds counts where supported. Counts refer to the points used in the analysis: individual observations, or category means when `Collapse by` is active. Phasor Plot always counts observations, because its means are drawn over them. When `Separate by` is active, Phasor counts only points from the selected separation category, while 2D Feature Distribution keeps one shared legend whose counts come from the full filtered table. Histogram panels report their own group counts; Dimension Reduction's shared legend reports counts for the full embedding; Hierarchical Clustering counts the heatmap columns in each category of each label bar.
 
 Classification places its font-size controls between the metric tables and the ROC/confusion-matrix plots.
 

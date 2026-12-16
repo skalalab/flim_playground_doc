@@ -34,5 +34,6 @@ book:
     - part: "Multivariate Analysis"
       chapters:
         - dimension_reduction.qmd
+        - hierarchical_clustering.qmd
         - classification.qmd
     - common_qa.qmd
