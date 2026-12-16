@@ -539,8 +539,14 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./hierarchical_clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Hierarchical Clustering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./classification.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Classification</span></span></a>
   </div>
 </li>
       </ul>
@@ -548,7 +554,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./common_qa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Common Q &amp; A</span></span></a>
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Common Q &amp; A</span></span></a>
   </div>
 </li>
     </ul>
@@ -614,7 +620,7 @@ window.Quarto = {
 <li><a href="#input">Upload your table</a>, check the guessed column roles, and click <strong>Use for this upload</strong>. A saved profile that matches the headers exactly skips this check.</li>
 <li>Choose an analysis type and method on the left, then select its <a href="#numerical-selection-widgets">numerical features</a>.</li>
 <li>Use the <a href="#filter-widgets">categorical and numerical filters</a> to select the observations to analyze. Later controls operate on this filtered dataset. To filter or group by something the table has no column for, such as treatments merged by pathway or a lifetime cut into ranges, first <a href="#create-categorical-features">create a categorical feature</a>.</li>
-<li>Choose <a href="#visual-channels-widgets">groups and visual encodings</a>. In Feature Comparison and 2D Feature Distribution, <strong>Collapse by</strong> can replace individual observations with one mean per category within each analysis group; in Phasor Plot it draws those means over the observations.</li>
+<li>Choose <a href="#visual-channels-widgets">groups and visual encodings</a>. In Feature Comparison, 2D Feature Distribution and Hierarchical Clustering, <strong>Collapse by</strong> can replace individual observations with one mean per category within each analysis group; in Phasor Plot it draws those means over the observations.</li>
 <li>Adjust the method-specific controls, <a href="#plotting-configuration-widgets">plot style</a>, and <a href="#unique-id-hover">hover over points</a> to inspect observations.</li>
 <li><a href="#export-workflow-as-python-script">Export the analysis as a Python script</a> to reproduce or customize it. GMM analyses also offer labeled CSV downloads.</li>
 </ol>
@@ -658,6 +664,11 @@ window.Quarto = {
 </tr>
 <tr class="even">
 <td>Multivariate</td>
+<td><a href="hierarchical_clustering.html">Hierarchical Clustering</a></td>
+<td>At least two features clustered into a heatmap with trees</td>
+</tr>
+<tr class="odd">
+<td>Multivariate</td>
 <td><a href="classification.html">Classification</a></td>
 <td>One or more features used to predict categorical labels</td>
 </tr>
@@ -669,7 +680,7 @@ window.Quarto = {
 <h2 data-number="14.3" class="anchored" data-anchor-id="input"><span class="header-section-number">14.3</span> Input</h2>
 <p>The same uploader handles extraction results and tables from other sources, in both the desktop and hosted apps. It accepts CSV, TSV/TXT with tab, semicolon, or pipe separators, Excel <code>.xlsx</code>/<code>.xlsm</code>, and OpenDocument <code>.ods</code>. Spreadsheet uploads use the first sheet.</p>
 <p>Tables too large for memory are refused rather than crashing the app (desktop: up to 2 GB and half the free memory; online demo: up to 5,000,000 cells). The online demo keeps uploads in memory only while in use, never on disk; use it for non-sensitive data.</p>
-<p>A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose <strong>Use for this upload</strong> or save a reusable profile. To change them later, click <strong>✏️ Edit column roles</strong> below the upload summary. See the <a href="./data_analysis_config.html">configuration walkthrough</a>.</p>
+<p>A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose <strong>Use for this upload</strong> or save a reusable profile. To change them later, click <strong>✏️ Column roles</strong> below the upload summary. See the <a href="./data_analysis_config.html">configuration walkthrough</a>.</p>
 <p>A table sent from Data Extraction by <a href="./categorical_feature_extraction.html#continue-to-data-analysis">Continue to Data Analysis</a> is loaded without an upload, and the page names it below the empty uploader. Its column editor is skipped when no guess is flagged and no column is set to Ignore. Upload a table to replace it.</p>
 <section id="requirements" class="level3" data-number="14.3.1">
 <h3 data-number="14.3.1" class="anchored" data-anchor-id="requirements"><span class="header-section-number">14.3.1</span> Requirements</h3>
@@ -740,50 +751,41 @@ Tip
 </section>
 <section id="create-categorical-features" class="level3" data-number="14.4.2">
 <h3 data-number="14.4.2" class="anchored" data-anchor-id="create-categorical-features"><span class="header-section-number">14.4.2</span> Create Categorical Features</h3>
-<p>A categorical feature can be built from columns the table already has, without editing the file. Click <strong>➕ Categorical feature</strong>, beside <strong>✏️ Edit column roles</strong> under the upload summary. The form opens above the filters. Choose a source type beside <strong>Create from</strong>, type the feature’s name in <strong>Name the new categorical feature</strong>, then fill in the fields for that source:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/create_categorical.gif" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Merging the inhibitors into the two pathways they block, then coloring by the new feature."><img src="analysis_ui_shots/create_categorical.gif" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Animation in Feature Comparison with inhibitors.csv. Clicking Categorical feature opens the form above the filters. The name pathway is typed, treatment is picked in Merge values of, the group glycolysis gets 2DG and IAA, and the group OXPHOS gets Antimycin and Cyanide. Create closes the form, adds a Select pathway(s) filter and a download icon beside the button. Color by is changed from treatment to pathway, and the plot shows 0-control, OXPHOS and glycolysis."></a></p>
+</figure>
+</div>
+<figcaption>Merging the inhibitors into the two pathways they block, then coloring by the new feature.</figcaption>
+</figure>
+</div>
+<p>A categorical feature can be built from columns the table already has, without editing the file. Click <strong>➕ Categorical feature</strong>, beside <strong>✏️ Column roles</strong> under the upload summary. The form opens above the filters. Choose a source type beside <strong>Create from</strong>, type the feature’s name in <strong>Name the new categorical feature</strong>, then fill in the fields for that source:</p>
 <ul>
 <li><strong>Categorical feature(s)</strong>: pick one or more Categorical columns in <strong>Merge values of</strong>. With one column, name at least one group: type a <strong>Group name</strong> and pick its <strong>Values in the group</strong>; values in no group keep their own name. With several columns, each combination of their values becomes a value, joined with <code>::</code> as in <a href="#color-by">Color by</a>, and you can group combinations the same way. Two group rows with the same name form one group.</li>
 <li><strong>A numerical feature</strong>: pick a Numerical column and type one or more numbers in <strong>Split at (one or more numbers)</strong>, separated by commas, spaces, or semicolons. The form shows the column’s minimum, median, and maximum. The numbers cut the values into ranges named like <code>&lt;= 900</code>, <code>&gt; 900, &lt;= 1100</code>, and <code>&gt; 1100</code>: a value equal to a split point goes in the lower range, and a missing value becomes <code>N/A</code>. Rename a range in its box. Plots and filters order ranges by name, so start a typed name with a number (<code>1 low</code>, <code>2 high</code>) to keep its place. Two ranges given the same name are merged.</li>
 </ul>
-<div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Merge values</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Split a number</a></li></ul>
-<div class="tab-content">
-<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/create_categorical_merge.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="The inhibitors grouped by the pathway they block; the untreated control keeps its own name."><img src="analysis_ui_shots/create_categorical_merge.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Create from Categorical feature(s). The name is pathway and Merge values of is treatment. Group glycolysis holds 2DG and IAA, group OXPHOS holds Antimycin and Cyanide, and an empty row follows. The preview reads 3 values: 0-control (2,578 rows), OXPHOS (6,651 rows), glycolysis (4,872 rows). A Create button and a collapse arrow sit at the bottom."></a></p>
+<p><a href="analysis_ui_shots/create_categorical_split.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="The redox ratio cut at 0.88 into two ranges, renamed 1 low and 2 high."><img src="analysis_ui_shots/create_categorical_split.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Create from A numerical feature. The name is redox_level, the feature is Derived: redox_ratio with min 0.4695, median 0.8775 and max 0.9646, and Split at holds 0.88. The boxes for <= 0.88 and > 0.88 are renamed 1 low and 2 high, above a note on how ranges are ordered and merged. The preview reads 2 values: 1 low (7,323 rows), 2 high (6,778 rows)."></a></p>
 </figure>
 </div>
-<figcaption>The inhibitors grouped by the pathway they block; the untreated control keeps its own name.</figcaption>
+<figcaption>The redox ratio cut at 0.88 into two ranges, renamed 1 low and 2 high.</figcaption>
 </figure>
 </div>
-</div>
-<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="analysis_ui_shots/create_categorical_split.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="NADH mean lifetime cut at 900 and 1100 ps into three ranges."><img src="analysis_ui_shots/create_categorical_split.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="The created pathway feature is listed at the top with its groups and a Delete button. Below, Create from A numerical feature: the name is nadh_tm_range, the feature is Lifetime fit_nadh: tm with min 384.8, median 994 and max 1477, and Split at holds 900, 1100. Three boxes name the ranges <= 900, > 900, <= 1100 and > 1100, above a note on how ranges are ordered and merged. The preview reads 3 values with 3,380, 8,088 and 2,633 rows."></a></p>
-</figure>
-</div>
-<figcaption>NADH mean lifetime cut at 900 and 1100 ps into three ranges.</figcaption>
-</figure>
-</div>
-</div>
-</div>
-</div>
-<p>Below the fields, a line previews the values the feature will have and how many rows each holds. <strong>Create</strong> adds the feature and closes the form; the arrow beside it closes the form and keeps what you typed. Opening <strong>✏️ Edit column roles</strong> clears a half-filled form; features already created are kept. Create refuses a name the table or another created feature already uses, a group or range named <code>All</code>, <code>Except:</code>, or <code>the rest</code>, which have their own meaning in the app, and a feature that gives every row the same value.</p>
+<p>Below the fields, a line previews the values the feature will have and how many rows each holds. <strong>Create</strong> adds the feature and closes the form; the arrow beside it closes the form and keeps what you typed. Opening <strong>✏️ Column roles</strong> clears a half-filled form; features already created are kept. Once a feature exists, the download icon beside <strong>➕ Categorical feature</strong> saves the uploaded table, every row, with the created features added as columns, as a CSV. Create refuses a name the table or another created feature already uses, a group or range named <code>All</code>, <code>Except:</code>, or <code>the rest</code>, which have their own meaning in the app, and a feature that gives every row the same value.</p>
 <p>The new feature works like a Categorical column of the file: it gets a <a href="#categorical-filters">filter</a> and can be chosen in <code>Color by</code>, <code>Separate by</code>, <code>Collapse by</code>, the point encodings, and <a href="./classification.html#method-specific-components"><code>Classify by</code></a>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/create_categorical_use.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="The pathway feature as a filter and as Color by in Feature Comparison."><img src="analysis_ui_shots/create_categorical_use.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Below the four file filters, a Select pathway(s) filter holds All. Color by is pathway and Separate by is cell_line. The plot of nadh mean lifetime shows 0-control, OXPHOS, and glycolysis for Panc1 and for MCF7."></a></p>
+<p><a href="analysis_ui_shots/create_categorical_use.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="The redox_level feature as a filter and as Color by in Feature Comparison."><img src="analysis_ui_shots/create_categorical_use.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Below the four file filters, a Select redox_level(s) filter holds All. Color by is redox_level and Separate by is cell_line. The plot of nadh mean lifetime shows 1 low and 2 high for Panc1 and for MCF7."></a></p>
 </figure>
 </div>
-<figcaption>The pathway feature as a filter and as Color by in Feature Comparison.</figcaption>
+<figcaption>The redox_level feature as a filter and as Color by in Feature Comparison.</figcaption>
 </figure>
 </div>
 <p>Open the form again to see the features you created, each with its definition and <strong>🗑️ Delete</strong>. After a delete, <strong>Undo</strong> restores the feature until you create or delete another; the filter choices and <code>Color by</code> that used it are not restored. A feature cannot be edited: delete it and create it again. Created features are not offered as sources for another one.</p>
@@ -877,6 +879,11 @@ Important
 <td>Independent <code>Opacity by</code> and <code>Shape by</code> pickers</td>
 </tr>
 <tr class="even">
+<td>Hierarchical Clustering</td>
+<td><code>Color by</code> (one label bar per column), <code>Collapse by</code></td>
+<td>—</td>
+</tr>
+<tr class="odd">
 <td>Classification</td>
 <td><code>Classify by</code> forms the target classes</td>
 <td>—</td>
@@ -940,7 +947,7 @@ Note&nbsp;14.1: How to order the groups
 </section>
 <section id="collapse-by" class="level4">
 <h4 class="anchored" data-anchor-id="collapse-by">Collapse by</h4>
-<p>In <a href="./feature_comparison.html#collapse-by">Feature Comparison</a> and <a href="./feature_distribution.html#collapse-by">2D Feature Distribution</a>, <code>Collapse by</code> averages observations that share a value in a selected categorical column, separately within each analysis group. The category determines what each mean represents. For example, choose <code>dish</code> to plot one mean per dish within each treatment and cell line, or <code>patient</code> to average observations from the same patient within each group.</p>
+<p>In <a href="./feature_comparison.html#collapse-by">Feature Comparison</a>, <a href="./feature_distribution.html#collapse-by">2D Feature Distribution</a> and <a href="./hierarchical_clustering.html#hc-step-1">Hierarchical Clustering</a>, <code>Collapse by</code> averages observations that share a value in a selected categorical column, separately within each analysis group. The category determines what each mean represents. For example, choose <code>dish</code> to plot one mean per dish within each treatment and cell line, or <code>patient</code> to average observations from the same patient within each group.</p>
 <p>The resulting category means become the input to the method’s summaries, statistics, and models. The method chapters explain which measurements enter each mean and how <a href="./feature_comparison.html#superplot">SuperPlot</a> can show the original observations alongside them. Choose the grouping columns first: the same column cannot also be selected for collapse.</p>
 <p><a href="./phasor_analysis.html#collapse-by">Phasor Plot</a> keeps its observations and draws each category’s mean G and S over them as a larger point.</p>
 </section>
@@ -963,7 +970,7 @@ Note&nbsp;14.1: How to order the groups
 </figure>
 </div>
 <p>Under <strong>Plot Styling</strong>, adjust <code>Point Size</code> for point plots, <code>Axis Label Font Size</code>, <code>Legend Font Size</code>, and <code>Color Map</code> when color groups are present. Available palettes include <code>tab10</code>, <code>tab20</code>, <code>colorblind</code>, <code>Set1</code>–<code>Set3</code>, <code>Pastel1</code>, <code>Pastel2</code>, <code>Accent</code>, <code>viridis</code>, <code>plasma</code>, <code>inferno</code>, <code>magma</code>, and <code>cividis</code>.</p>
-<p><code>Show group counts (n) in legend</code> adds counts where supported. Counts refer to the points used in the analysis: individual observations, or category means when <code>Collapse by</code> is active. Phasor Plot always counts observations, because its means are drawn over them. When <code>Separate by</code> is active, Phasor counts only points from the selected separation category, while 2D Feature Distribution keeps one shared legend whose counts come from the full filtered table. Histogram panels report their own group counts; Dimension Reduction’s shared legend reports counts for the full embedding.</p>
+<p><code>Show group counts (n) in legend</code> adds counts where supported. Counts refer to the points used in the analysis: individual observations, or category means when <code>Collapse by</code> is active. Phasor Plot always counts observations, because its means are drawn over them. When <code>Separate by</code> is active, Phasor counts only points from the selected separation category, while 2D Feature Distribution keeps one shared legend whose counts come from the full filtered table. Histogram panels report their own group counts; Dimension Reduction’s shared legend reports counts for the full embedding; Hierarchical Clustering counts the heatmap columns in each category of each label bar.</p>
 <p>Classification places its font-size controls between the metric tables and the ROC/confusion-matrix plots.</p>
 </section>
 <section id="feature-labels" class="level3" data-number="14.4.7">

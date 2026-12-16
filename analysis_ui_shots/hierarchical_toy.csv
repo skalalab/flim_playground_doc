@@ -1,0 +1,5 @@
+treatment,mouse,NAD(P)H τm (ps),FAD τm (ps),Redox ratio,Area (px)
+ctrl,m1,850,1900,0.62,410
+ctrl,m2,870,1850,0.65,395
+drug,m1,1020,1500,0.48,380
+drug,m2,990,1550,0.50,420
