@@ -532,7 +532,7 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#shared-interface-components" id="toc-shared-interface-components" class="nav-link active" data-scroll-target="#shared-interface-components"><span class="header-section-number">21.1</span> Shared Interface Components</a></li>
+  <li><a href="#controls" id="toc-controls" class="nav-link active" data-scroll-target="#controls"><span class="header-section-number">21.1</span> Controls</a></li>
   <li><a href="#how-it-works-step-by-step" id="toc-how-it-works-step-by-step" class="nav-link" data-scroll-target="#how-it-works-step-by-step"><span class="header-section-number">21.2</span> How it works, step by step</a>
   <ul class="collapse">
   <li><a href="#hc-step-1" id="toc-hc-step-1" class="nav-link" data-scroll-target="#hc-step-1"><span class="header-section-number">21.2.1</span> Step 1: Choose the input</a></li>
@@ -588,14 +588,9 @@ window.Quarto = {
 <figcaption>Hierarchical Clustering of 14,101 cells in <code>inhibitors.csv</code> on the NAD(P)H and FAD lifetime fits and the redox ratio, with <code>cell_line</code> and <code>treatment</code> as label bars.</figcaption>
 </figure>
 </div>
-<section id="shared-interface-components" class="level2" data-number="21.1">
-<h2 data-number="21.1" class="anchored" data-anchor-id="shared-interface-components"><span class="header-section-number">21.1</span> Shared Interface Components</h2>
-<ul>
-<li>On the left, use the <a href="./data_analysis.html#multivariate-analysis">selection widgets</a> to select two or more numerical features; several can come from one feature group. Under them, choose the <a href="#hc-step-3"><strong>Distance</strong></a> and the <a href="#hc-step-4"><strong>Linkage</strong></a>.</li>
-<li>On the top right, use the <a href="./data_analysis.html#filter-widgets">filters</a> to subset the data.</li>
-<li>Below the filters, choose <code>Color by</code> columns for the <a href="#hc-step-6">label bars</a> and, optionally, <a href="#hc-step-1"><code>Collapse by</code></a> to cluster category means instead of single observations. Hierarchical Clustering has no <code>Separate by</code>, <code>Opacity by</code> or <code>Shape by</code>.</li>
-<li>On the bottom right, the <a href="./data_analysis.html#plotting-configuration-widgets">plot styling widgets</a> set the font sizes, the color map of the label bars, and group counts in the legend.</li>
-</ul>
+<section id="controls" class="level2" data-number="21.1">
+<h2 data-number="21.1" class="anchored" data-anchor-id="controls"><span class="header-section-number">21.1</span> Controls</h2>
+<p>Select two or more <a href="./data_analysis.html#multivariate-analysis">numerical features</a>; several can come from one feature group. Under them, choose the <a href="#hc-step-3"><strong>Distance</strong></a> and the <a href="#hc-step-4"><strong>Linkage</strong></a>. Below the <a href="./data_analysis.html#filter-widgets">filters</a>, choose <code>Color by</code> columns for the <a href="#hc-step-6">label bars</a> and, optionally, <a href="#hc-step-1"><code>Collapse by</code></a> to cluster category means instead of single observations. Hierarchical Clustering has no <code>Separate by</code>, <code>Opacity by</code> or <code>Shape by</code>. <a href="./data_analysis.html#plotting-configuration-widgets">Plot Styling</a> sets the font sizes, the label bars’ color map, and legend counts.</p>
 </section>
 <section id="how-it-works-step-by-step" class="level2" data-number="21.2">
 <h2 data-number="21.2" class="anchored" data-anchor-id="how-it-works-step-by-step"><span class="header-section-number">21.2</span> How it works, step by step</h2>
@@ -760,7 +755,7 @@ Table&nbsp;21.2: Z-scores of the toy table. These are the colors of the heatmap.
 </div>
 </figure>
 </div>
-<p>Each feature now counts equally. Software that divides by <span class="math inline">\(n\)</span> instead gives the same trees.</p>
+<p>Each feature now has the same scale. Software that divides by <span class="math inline">\(n\)</span> instead gives the same trees.</p>
 </section>
 <section id="hc-step-3" class="level3" data-number="21.2.3">
 <h3 data-number="21.2.3" class="anchored" data-anchor-id="hc-step-3"><span class="header-section-number">21.2.3</span> Step 3: Measure the distance between every pair of cells</h3>
@@ -1017,14 +1012,14 @@ h = \sqrt{\frac{2\,|A|\,|B|}{|A| + |B|}}\;\lVert c_A - c_B \rVert
 <li>cell area joins them at 2.57;</li>
 <li>NAD(P)H τ<sub>m</sub> joins last, at 3.74, although its correlation with FAD τ<sub>m</sub> is −0.999.</li>
 </ul>
-<p>Mirror images lie far apart, because the tree groups features that rise together. The heatmap rows follow the feature tree’s order.</p>
+<p>Features that move in opposite directions, like these two, lie far apart, because the tree groups features that rise together. The heatmap rows follow the feature tree’s order.</p>
 </section>
 <section id="hc-step-6" class="level3" data-number="21.2.6">
 <h3 data-number="21.2.6" class="anchored" data-anchor-id="hc-step-6"><span class="header-section-number">21.2.6</span> Step 6: Read the tree against the labels</h3>
 <p>The <code>Color by</code> columns are drawn as label bars under the heatmap, one bar per column, after the clustering. They never influence the tree. The bars share one color map, so two bars do not reuse a color until a discrete map such as <code>tab10</code> runs out. <strong>Show group counts (n) in legend</strong> adds the number of heatmap columns in each category.</p>
 <p>In the toy table, the top split separates {1, 2} from {3, 4}. The <code>treatment</code> bar reads ctrl, ctrl, drug, drug, matching the split, while the <code>mouse</code> bar alternates m1, m2, m1, m2. Had the <code>mouse</code> bar lined up with a branch instead, that branch could reflect the animal rather than the treatment. Check every bar before naming a branch.</p>
 <p>The app draws the whole tree and does not cut it into clusters. To read groups, choose a height: cutting the toy’s Ward tree between 2.34 and 4.19 gives {1, 2} and {3, 4}, while cutting between 0.99 and 2.34 gives three groups, {1, 2}, {3} and {4}.</p>
-<p>Clustering returns a tree for any table, even random noise, and gives no p-value. When a branch lines up with a label, confirm that the labeled groups differ with <a href="./feature_comparison.html#effect-size">effect sizes</a> or a <a href="./classification.html">classifier</a>. Groups read off the tree itself always differ in the features that built them.</p>
+<p>Clustering returns a tree for any table, even random noise, and gives no p-value. When a branch lines up with a label, confirm that the labeled groups differ with <a href="./feature_comparison.html#effect-size">effect sizes</a> or a <a href="./classification.html">classifier</a>.</p>
 </section>
 </section>
 <section id="when-the-app-refuses" class="level2" data-number="21.3">

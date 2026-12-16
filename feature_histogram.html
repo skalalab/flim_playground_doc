@@ -532,14 +532,14 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#shared-interface-components" id="toc-shared-interface-components" class="nav-link active" data-scroll-target="#shared-interface-components"><span class="header-section-number">17.1</span> Shared Interface Components</a></li>
+  <li><a href="#controls" id="toc-controls" class="nav-link active" data-scroll-target="#controls"><span class="header-section-number">17.1</span> Controls</a></li>
   <li><a href="#histogram-mode" id="toc-histogram-mode" class="nav-link" data-scroll-target="#histogram-mode"><span class="header-section-number">17.2</span> Histogram Mode</a></li>
   <li><a href="#separate-by" id="toc-separate-by" class="nav-link" data-scroll-target="#separate-by"><span class="header-section-number">17.3</span> Separate by</a></li>
   <li><a href="#gaussian-mixture-model-mode" id="toc-gaussian-mixture-model-mode" class="nav-link" data-scroll-target="#gaussian-mixture-model-mode"><span class="header-section-number">17.4</span> Gaussian Mixture Model Mode</a>
   <ul class="collapse">
   <li><a href="#fit-gaussian-mixture-models" id="toc-fit-gaussian-mixture-models" class="nav-link" data-scroll-target="#fit-gaussian-mixture-models"><span class="header-section-number">17.4.1</span> Fit Gaussian Mixture Models</a></li>
   <li><a href="#heterogeneity-index" id="toc-heterogeneity-index" class="nav-link" data-scroll-target="#heterogeneity-index"><span class="header-section-number">17.4.2</span> Heterogeneity index</a></li>
-  <li><a href="#classification" id="toc-classification" class="nav-link" data-scroll-target="#classification"><span class="header-section-number">17.4.3</span> Classification</a></li>
+  <li><a href="#assign-subpopulations" id="toc-assign-subpopulations" class="nav-link" data-scroll-target="#assign-subpopulations"><span class="header-section-number">17.4.3</span> Assign subpopulations</a></li>
   <li><a href="#example" id="toc-example" class="nav-link" data-scroll-target="#example"><span class="header-section-number">17.4.4</span> Example</a></li>
   </ul></li>
   </ul>
@@ -581,19 +581,14 @@ window.Quarto = {
 </figure>
 </div>
 </div>
-<section id="shared-interface-components" class="level2" data-number="17.1">
-<h2 data-number="17.1" class="anchored" data-anchor-id="shared-interface-components"><span class="header-section-number">17.1</span> Shared Interface Components</h2>
-<ul>
-<li>On the left, users can use the <a href="./data_analysis.html#univariate-analysis">selection widgets</a> to select the numerical feature to see the histogram/GMM distribution. Exactly one feature can be selected from all feature groups.</li>
-<li>On the top right, users can use the <a href="./data_analysis.html#filter-widgets">filters</a> to subset the data to find the groups of interest.</li>
-<li>Below the filters, use <code>Color by</code> to define groups and <a href="#separate-by"><code>Separate by</code></a> to place categories in separate panels. Both histogram and GMM modes analyze individual observations within each category and color group.</li>
-<li>On the bottom right, users can change the plot style using the <a href="./data_analysis.html#plotting-configuration-widgets">plot styling widgets</a>.</li>
-</ul>
+<section id="controls" class="level2" data-number="17.1">
+<h2 data-number="17.1" class="anchored" data-anchor-id="controls"><span class="header-section-number">17.1</span> Controls</h2>
+<p>Select one <a href="./data_analysis.html#univariate-analysis">numerical feature</a>. Below the <a href="./data_analysis.html#filter-widgets">filters</a>, use <code>Color by</code> to define groups and <a href="#separate-by"><code>Separate by</code></a> to place categories in separate panels.</p>
 </section>
 <section id="histogram-mode" class="level2" data-number="17.2">
 <h2 data-number="17.2" class="anchored" data-anchor-id="histogram-mode"><span class="header-section-number">17.2</span> Histogram Mode</h2>
 <p>Select <strong>Apply Gaussian Mixture Model</strong> to switch from histogram mode to <a href="#gaussian-mixture-model-mode">GMM mode</a>. Clear it to return to the histogram.</p>
-<p>A <strong>Log X</strong> checkbox next to the mode switch transforms the selected feature with <span class="math inline">\(\log_{10}(x + 10^{-6})\)</span> before computing either analysis. Histogram bins and skewness then describe transformed values; the GMM components, model selection, <a href="#classification">classification</a> thresholds, and <a href="#heterogeneity-index">H-index</a> are also computed in log space. If zero or negative values are present, the app reports an error and keeps the original scale.</p>
+<p>A <strong>Log X</strong> checkbox next to the mode switch transforms the selected feature with <span class="math inline">\(\log_{10}(x + 10^{-6})\)</span> before computing either analysis. Histogram bins and skewness then describe transformed values; the GMM components, model selection, <a href="#assign-subpopulations">subpopulation</a> thresholds, and <a href="#heterogeneity-index">H-index</a> are also computed in log space. If zero or negative values are present, the app reports an error and keeps the original scale.</p>
 <p>Histogram mode plots observation counts for each group. Use <strong>Bin Width</strong> to adjust the shared bins. The default uses NumPy’s automatic choice between the Sturges and Freedman–Diaconis estimators (see <a href="https://numpy.org/devdocs/reference/generated/numpy.histogram_bin_edges.html#numpy.histogram_bin_edges">NumPy’s bin estimators</a>). Widths are capped at one-third of the data range and adjusted in steps of <span class="math inline">\(1/50\)</span> of the range. The app keeps separate width choices for each feature’s raw and logarithmic scales. A constant or very small dataset may have a single bin and no width control.</p>
 <p>The legend reports each group’s bias-corrected skewness. It displays <code>undefined</code> for fewer than three observations or a constant group. Enable <strong>Show group counts (n) in legend</strong> under <strong>Plot Styling</strong> to include the number of observations in each group.</p>
 <p>As a rule of thumb, interpret skewness as follows:</p>
@@ -653,8 +648,8 @@ H =\sum_{i=1}^{k}\bigl(-w_i \log w_i\bigr)\,d_i, \qquad d_i \;=\;
 \frac{\lvert\mu_i - \bar{\mu}\rvert}{\sigma}
 \]</span></p>
 </section>
-<section id="classification" class="level3" data-number="17.4.3">
-<h3 data-number="17.4.3" class="anchored" data-anchor-id="classification"><span class="header-section-number">17.4.3</span> Classification</h3>
+<section id="assign-subpopulations" class="level3" data-number="17.4.3">
+<h3 data-number="17.4.3" class="anchored" data-anchor-id="assign-subpopulations"><span class="header-section-number">17.4.3</span> Assign subpopulations</h3>
 <p>For fits with more than one component, the app assigns each observation to one subpopulation using <a href="#hard-assignment">hard assignment</a> by default. Select <strong>Use intersection as threshold</strong> to use <a href="#intersection-thresholding">intersection thresholding</a> instead. Components are numbered in ascending order of their fitted means under either rule. A one-component fit has H-index 0 and leaves its rows unassigned, as do groups with insufficient data or no valid fit.</p>
 <section id="export-labeled-data" class="level4">
 <h4 class="anchored" data-anchor-id="export-labeled-data">Export labeled data</h4>
@@ -681,7 +676,7 @@ H =\sum_{i=1}^{k}\bigl(-w_i \log w_i\bigr)\,d_i, \qquad d_i \;=\;
 </div>
 <p>Default values look like <code>0.5hr_group1</code> and <code>0.5hr_group2</code>. With <code>Separate by</code>, labels include the category, for example <code>{category}::{color_group}_group1</code>; without a color group they use <code>{category}_group1</code>. You can give multiple components the same exported name to combine their labels. Names must be nonempty, and the exported column name cannot overwrite another column. Naming changes affect the exported copy and script, while the fitted curves and parameters stay the same.</p>
 <p>The CSV contains the analyzed observations after filtering and removal of missing values in the selected feature. It retains their available columns, including the analyzed values when <strong>Log X</strong> is enabled, plus the new label column. Unassigned rows have an empty label. The download is available when at least one group has generated labels.</p>
-<p>On reupload, the label column follows the normal <a href="./data_analysis_config.html#id-config">column-role review</a>; its name has no special reserved role. Assign it <strong>Categorical</strong> to use its labels in filters and grouping. The <a href="./data_analysis.html#export-workflow-as-python-script">exported Python script</a> retains the naming choices; set <code>SAVE_DERIVED_DATA = True</code> in the script to also save the labeled CSV.</p>
+<p>On reupload, the label column follows the normal <a href="./data_analysis_config.html#id-config">column-role review</a>; its name has no special reserved role. Assign it <strong>Categorical</strong> to use its labels in filters and grouping. The <a href="./data_analysis.html#export-workflow-as-python-script">exported Python script</a> can also write the labeled CSV.</p>
 </section>
 <section id="intersection-thresholding" class="level4">
 <h4 class="anchored" data-anchor-id="intersection-thresholding">Intersection thresholding</h4>

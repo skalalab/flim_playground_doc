@@ -518,7 +518,7 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>How do I use a light or dark theme?</strong></p>
 <p>The app follows its Streamlit theme setting, which can follow the system or select Light or Dark. Use the app’s <strong>Settings → Theme</strong> when available. The documentation examples use Light.</p>
 <p><strong>On Windows, how do I fix “The paging file is too small” or a Python DLL loading error?</strong></p>
-<p><strong>Check free disk space first. In the reported case, freeing disk space alone resolved the error; no paging-file settings needed to be changed.</strong></p>
+<p><strong>Check free disk space first.</strong> In the reported case, freeing disk space alone resolved the error; no paging-file settings needed to be changed.</p>
 <p>FLIM Playground may display <strong>“Failed to execute script ‘launcher’”</strong> while importing <code>_fblas</code>, or <strong>“Failed to load Python DLL”</strong> for <code>python311.dll</code>, followed by <strong>“The paging file is too small for this operation to complete.”</strong> The paging file is disk space Windows uses to extend its memory capacity. A nearly full drive can prevent Windows from growing this file when more memory is needed.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -532,7 +532,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <ul>
 <li>Free up disk space</li>
-<li>if the error persists after freeing disk space, close other memory-heavy applications and restart Windows. If the error still occurs, check that Windows can manage the paging file: press <strong>Windows + R</strong>, enter <code>sysdm.cpl</code>, then go to <strong>Advanced → Performance: Settings → Advanced → Virtual memory: Change</strong>. Enable <strong>Automatically manage paging file size for all drives</strong> if it is disabled, click <strong>OK</strong>, and restart Windows after changing the setting. If it is already enabled, leave it enabled; manual sizing is not required for the disk-space fix described above.</li>
+<li>If the error persists after freeing disk space, close other memory-heavy applications and restart Windows. If the error still occurs, check that Windows can manage the paging file: press <strong>Windows + R</strong>, enter <code>sysdm.cpl</code>, then go to <strong>Advanced → Performance: Settings → Advanced → Virtual memory: Change</strong>. Enable <strong>Automatically manage paging file size for all drives</strong> if it is disabled, click <strong>OK</strong>, and restart Windows after changing the setting. If it is already enabled, leave it enabled; manual sizing is not required for the disk-space fix described above.</li>
 </ul>
 
 

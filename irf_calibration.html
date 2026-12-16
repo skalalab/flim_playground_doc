@@ -573,42 +573,22 @@ window.Quarto = {
 <p>The instrument response function (IRF) describes the detection system’s response to an ultrashort light pulse. Its timing relative to a measured decay affects reconvolution fitting and IRF-based phasor calibration. This chapter covers estimating and confirming that shift in <strong>Data Extraction → Numerical</strong>.</p>
 <section id="calibration" class="level2" data-number="6.1">
 <h2 data-number="6.1" class="anchored" data-anchor-id="calibration"><span class="header-section-number">6.1</span> When this stage is needed</h2>
-<p><strong>An IRF shift is required when at least one channel meets either of these conditions:</strong></p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Channel input and selected extractor</th>
-<th>How its shift is determined</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Raw FLIM with <code>Lifetime fit</code> selected</td>
-<td><a href="#fit-calibration">Fit calibration</a> optimizes the shift during reconvolution fitting. This is required even when phasor features use a calibration dye.</td>
-</tr>
-<tr class="even">
-<td>Raw or pre-fitted FLIM with <code>Lifetime fit free</code> selected and calibration method set to <code>IRF</code></td>
-<td><a href="#fit-free-calibration">Fit-free IRF calibration</a> estimates the shift by cross-correlation. If raw lifetime fitting is also selected, its fitted shift is reused.</td>
-</tr>
-</tbody>
-</table>
-<p>The app evaluates these conditions separately for each channel. Estimate and confirm shifts for the channels that meet them. Each required channel appears in its own initially open <strong>shift calibration</strong> expander, which can be collapsed after inspection. Then continue to <a href="./numerical_feature_extraction.html#feature-extraction">Numerical Feature Extraction</a>.</p>
-<p>A calibration dye is a <strong>Fluorescence Lifetime Standard</strong>: its reference-based phasor calibration runs during <a href="./lifetime_fit_free.html#fit-free-standard-calibration">fit-free feature extraction</a>. It does not trigger this IRF shift stage. A workflow with only intensity-only channels also proceeds directly to extraction. <a href="./qpi.html#background-correction">QPI background correction</a> has its own per-channel calibration in the same Numerical workflow.</p>
+<p>A channel needs an IRF shift when it uses raw <code>Lifetime fit</code> (<a href="#fit-calibration">fit calibration</a>) or <code>Lifetime fit free</code> with the <code>IRF</code> calibration method (<a href="#fit-free-calibration">fit-free IRF calibration</a>). See <a href="./numerical_feature_extraction.html#calibration-interface">which channels need calibration</a> for the full list. Each such channel gets its own <strong>shift calibration</strong> expander.</p>
 </section>
 <section id="input" class="level2" data-number="6.2">
 <h2 data-number="6.2" class="anchored" data-anchor-id="input"><span class="header-section-number">6.2</span> Input</h2>
-<p>Open <strong>Data Extraction → Numerical</strong>, select the source folder, and review its <a href="./fov_metadata.html">file and acquisition checks</a>. Click <strong>Start calibration</strong>. The app automatically saves the metadata, then presents the calibration controls. For FLIM channels, review the fitting options and click <strong>Optimize for Shifts</strong>; this button reads <strong>Calibrate channels</strong> when QPI background correction is also required.</p>
+<p>Open <strong>Data Extraction → Numerical</strong>, select the source folder, and review its <a href="./fov_metadata.html">file and acquisition checks</a>. Click <strong>Start calibration</strong>, review the fitting options, and click <strong>Optimize for Shifts</strong>. See <a href="./numerical_feature_extraction.html#calibration-interface">Calibration interface</a> for workflows that also need QPI background correction.</p>
 </section>
 <section id="fit-calibration" class="level2" data-number="6.3">
 <h2 data-number="6.3" class="anchored" data-anchor-id="fit-calibration"><span class="header-section-number">6.3</span> Fit Calibration</h2>
-<p>The IRF can shift relative to the measured decay between experiments. For a <strong>raw FLIM channel with <code>Lifetime fit</code> selected</strong>, estimate and confirm its IRF shift before reconvolution fitting. Pre-fitted lifetime values are read directly and do not enter this fitting-based shift search.</p>
+<p>The IRF can shift relative to the measured decay between experiments. For a <strong>raw FLIM channel with <code>Lifetime fit</code> selected</strong>, estimate and confirm its IRF shift before reconvolution fitting.</p>
 <p>It is performed in two steps:</p>
 <ol type="1">
 <li>Gather the high signal-to-noise ratio (SNR) decay curves</li>
 <li>For each curve, try the shifts in the search range in steps of 0.1 time bin (every whole bin first, then every 0.1 bin around the best ones), perform reconvolution fitting at each, and keep the shift whose fit has the lowest cost. The shift search range is centered on the initial shift guess and extends <span class="math inline">\(\pm 2 \times \text{FWHM}\)</span> of the IRF in both directions, where FWHM is the full width at half maximum of the IRF measured in time bins. This focused search window keeps the search away from distant, worse matches when <a href="#time-gates">time gates</a> are restrictive.</li>
 </ol>
 <p>The distribution of the shift values is displayed as an interactive scatter plot. When clicking on a point, the corresponding decay curve with the fitted curve and the key statistics are displayed for diagnostics. Based on the distribution or using certain prior knowledge, users can specify the shift value applied to all fields of view (if <code>Fix the Shift</code> is selected, see <a href="#fitting-options">fitting options</a>), or use the fov-specific shift value found by the fitting (if <code>Fix the Shift</code> is deselected).</p>
-<p>The app moves the IRF in steps of 0.1 time bin, so every shift found by the search is a multiple of 0.1. A second decimal typed into the shift box is dropped: 2.69 is applied as 2.6. With an even number of curves the suggested median can fall half-way between two steps, such as 2.65, which is applied as 2.6.</p>
+<p>Shifts are applied in the same 0.1-bin steps. A second decimal typed into the shift box is dropped: 2.69 is applied as 2.6. With an even number of curves the suggested median can fall half-way between two steps, such as 2.65, which is applied as 2.6.</p>
 <div id="irf-shift">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -657,7 +637,7 @@ I(\mathbf{t})=\sum_{i=1}^{n} A_i\, e^{-\mathbf{t}/\tau_i}, \qquad \tau_i&gt;0
 \quad \text{where }\Delta t=\frac{T}{N}.
 \]</span></p>
 <p>It supports <span class="math inline">\(n=1,2,3\)</span> components.</p>
-<p>Additionally, the constant offset parameter (<span class="math inline">\(Z\)</span>) that represents a time-independent background (i.e., room light) is also optimized<span class="citation" data-cites="warren2013"><sup><a href="#ref-warren2013" role="doc-biblioref">1</a></sup></span>.</p>
+<p>Additionally, the constant offset parameter (<span class="math inline">\(Z\)</span>) that represents a time-independent background (e.g., room light) is also optimized<span class="citation" data-cites="warren2013"><sup><a href="#ref-warren2013" role="doc-biblioref">1</a></sup></span>.</p>
 <p><span class="math display">\[
 \hat{y}(t) = \bigl[I(t) + Z\bigr] \circledast \text{IRF}(t)
 \]</span></p>
@@ -683,19 +663,6 @@ I(\mathbf{t})=\sum_{i=1}^{n} A_i\, e^{-\mathbf{t}/\tau_i}, \qquad \tau_i&gt;0
 <section id="fixed-lifetimes" class="level4">
 <h4 class="anchored" data-anchor-id="fixed-lifetimes">Fixed Lifetimes</h4>
 <p>While finding the optimal amplitudes <span class="math inline">\(A_i\)</span> and lifetimes <span class="math inline">\(\tau_i\)</span> (when <a href="#number-of-components">number of components</a> is greater than 1), users can optionally assign fixed values to specific <span class="math inline">\(\tau_i\)</span> components during the interactive fitting phase. These explicit constraints remain constant (are not treated as free parameters) while minimizing the cost metric, making the optimization more robust when the true lifetime state is known. The default fixed lifetime values can be initialized in the <a href="./data_extraction_config.html#fixed-lifetimes">Data Extraction Configuration</a>.</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Fixed lifetimes apply only to channels that FLIM Playground fits. For <a href="./data_extraction_config.html#three-d4d-pixel-pre-fit">pre-fit</a> inputs (SPCImage <code>.asc</code>), whose lifetimes are read rather than fit, the fixed-lifetime controls are not shown.</p>
-</div>
-</div>
 </section>
 <section id="time-gates" class="level4">
 <h4 class="anchored" data-anchor-id="time-gates">Time Gates</h4>
@@ -705,7 +672,7 @@ Note
 <li>Select a point in the <a href="#irf-shift">shift distribution</a> to inspect its measured and fitted decay. Expand the decay plot if needed, then hover over measured points to read their bin numbers.</li>
 <li>Change <strong>NADH Start (T1)</strong> from <code>0</code> to <code>20</code> and <strong>NADH End (T2)</strong> from <code>256</code> to <code>240</code>. This example fits bins <code>20–239</code>, trimming both ends while retaining the decay peak. Choose the limits from the decay in your own dataset.</li>
 <li>Click <strong>Optimize for Shifts</strong> and select <code>Mosaic16</code> again to inspect the updated fit. The plot still displays the full decay; only bins inside the gates contribute to the fitting objective and reported fit statistics.</li>
-<li>When satisfied, click <strong>Confirm calibration for each channel</strong>. Confirmation automatically updates the metadata file with the gates and shifts.</li>
+<li>When satisfied, <a href="#confirm-calibration">confirm the calibration</a>.</li>
 </ol>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -761,7 +728,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>If both <code>Lifetime fit</code> and <code>Lifetime fit free</code> are selected for a <strong>raw FLIM channel</strong>, the optimized IRF shift from <a href="#fit-calibration">fit calibration</a> is reused for IRF-based phasor extraction. For pre-fitted FLIM, the existing fitted values do not trigger reconvolution fitting; IRF-based phasor extraction uses the cross-correlation shift described above.</p>
+<p>If both <code>Lifetime fit</code> and <code>Lifetime fit free</code> are selected for a <strong>raw FLIM channel</strong>, the optimized IRF shift from <a href="#fit-calibration">fit calibration</a> is reused for IRF-based phasor extraction instead.</p>
 </div>
 </div>
 <p>The confirmed shifts are used during <a href="./lifetime_fit_free.html#irf">IRF-based phasor extraction</a>, after <a href="./lifetime_fit_free.html#preprocessing">offset subtraction</a>.</p>
@@ -770,7 +737,7 @@ Note
 <section id="confirm-calibration" class="level2" data-number="6.5">
 <h2 data-number="6.5" class="anchored" data-anchor-id="confirm-calibration"><span class="header-section-number">6.5</span> Confirm Calibration</h2>
 <p>Once satisfied with the <a href="#fitting-options">fitting options</a>, time gates, and shift values for every required channel, click <strong>Confirm calibration for each channel</strong> below the channel expanders. The same control confirms QPI background settings when that calibration is included.</p>
-<p>After confirmation, the app automatically updates the existing metadata file with the shifts, time gates, fitting options, component counts, and fixed lifetimes. A metadata-save error must be resolved with <strong>Retry saving metadata</strong> before extraction can run. Continue to the <a href="./numerical_feature_extraction.html#feature-extraction">Numerical workflow</a> for extraction and automatic saving.</p>
+<p>Confirmation records the shifts, time gates, fitting options, component counts, and fixed lifetimes in the <a href="./fov_metadata.html#result-preview-and-automatic-save">metadata file</a>. Continue to the <a href="./numerical_feature_extraction.html#feature-extraction">Numerical workflow</a> for extraction and automatic saving.</p>
 
 
 <div id="refs" class="references csl-bib-body" data-entry-spacing="0" data-line-spacing="2" role="list">

@@ -537,7 +537,7 @@ ul.task-list li input[type="checkbox"] {
 <figcaption>The column editor as it opens for iris.csv.</figcaption>
 </figure>
 </div>
-<p>For your own data, use column names on the first row and one observation per row. The uploader accepts CSV, TSV/TXT with tab, semicolon, or pipe separators, Excel <code>.xlsx</code>/<code>.xlsm</code>, and OpenDocument <code>.ods</code>. Put a spreadsheet’s table on its <strong>first sheet</strong>.</p>
+<p>For your own data, see the accepted <a href="./data_analysis.html#input">file formats and requirements</a>.</p>
 </section>
 <section id="id-config" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="id-config">2. Review column roles</h2>
@@ -553,7 +553,7 @@ ul.task-list li input[type="checkbox"] {
 <figcaption>The six Iris columns with flower_id assigned as Row ID.</figcaption>
 </figure>
 </div>
-<p>Use each column’s <strong>Role</strong> dropdown to change its use. For example, a numeric treatment code can be Categorical so it appears in filters. Changing a column away from Numerical removes its feature-group assignment.</p>
+<p>Use each column’s <strong>Role</strong> dropdown to change its use. Changing a column away from Numerical removes its feature-group assignment.</p>
 <p>To change several columns at once, use <strong>Bulk Column Role Assignment</strong>: tick their rows, choose a role beside <strong>Ticked columns are</strong>, and click the button that names the change, such as <strong>Make 2 Categorical</strong> or <strong>Ignore 2</strong>. <strong>Select all</strong> ticks every row except the Row ID, which shows a lock instead of a tick box; change it with its own Role dropdown.</p>
 <section id="check-flagged-guesses" class="level3 unnumbered">
 <h3 class="unnumbered anchored" data-anchor-id="check-flagged-guesses">Check flagged guesses</h3>
@@ -570,11 +570,8 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <p>Other flags catch text columns with too many distinct values for a useful filter, and numbers stored as text, such as decimal commas, units, or placeholders like <code>below LOD</code>. Their fix is <strong>Ignore</strong>, or correct the file and upload it again. Applying a fix clears its flag; columns from a saved profile are never flagged.</p>
 <div id="identifiers-config">
-<p>A <strong>Row ID is optional</strong>. Automatic suggestions use exact identifier names from extraction profiles, such as <code>cell_id</code>; you can assign another column manually. Only one column can be Row ID, and its values must be nonmissing and unique. Assigning a new ID returns the previous ID column to Numerical or Categorical according to its values.</p>
+<p>Automatic <strong>Row ID</strong> suggestions use exact identifier names from extraction profiles, such as <code>cell_id</code>; you can assign another column manually. Assigning a new ID returns the previous ID column to Numerical or Categorical according to its values.</p>
 <p>With no assigned ID, the app adds <strong>Row number</strong>, populated with <code>1</code> through the number of input rows. If that header already exists, it uses <code>Row number.1</code>, then <code>.2</code>, and so on. These labels follow input row order, so use your own identifier when identity must remain stable across reordered files. For Iris, change <code>flower_id</code> to <strong>Ignore</strong> to use generated row numbers.</p>
-</div>
-<div id="categorical-feature-config">
-<p>At least one <strong>Numerical</strong> column must contain usable numbers. Field-of-view columns such as <code>image_name</code> use the <strong>Categorical</strong> role in every upload. Categories are stored as text; whole-number labels use <code>1</code> rather than <code>1.0</code>, and missing values become <code>N/A</code>.</p>
 </div>
 </section>
 </section>
@@ -672,7 +669,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="reuse-and-manage-saved-profiles" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="reuse-and-manage-saved-profiles">6. Reuse and manage saved profiles</h2>
-<p>Automatic profile matching requires exactly one match to the <strong>complete header set</strong>, including columns marked Ignore. Case, spaces, and punctuation matter; column order does not. Otherwise, the editor opens with guessed roles and groups. A matched profile still opens the editor if a column needs attention, such as an assigned ID with repeated values.</p>
+<p>Automatic profile matching requires exactly one match to the <strong>complete header set</strong>, including columns marked Ignore. Case, spaces, and punctuation matter; column order does not. A matched profile still opens the editor if a column needs attention, such as an assigned ID with repeated values.</p>
 <p>Inside the editor, <strong>Apply a saved profile (optional)</strong> lists related profiles with <strong>shared</strong>, <strong>missing</strong>, and <strong>new</strong> column counts. Applying one replaces the current draft and keeps the editor open. It preserves saved roles and groups for present columns and guesses new ones. Saving back to that profile records new columns and removes absent ones.</p>
 <p>Expand <strong>Manage saved profiles</strong> below the action buttons to rename (<strong>✏️</strong>) or delete (<strong>🗑️</strong>) any saved profile. These changes take effect immediately; Cancel only discards column and group edits. Deleting the profile supplying the draft resets it to the guessed roles.</p>
 <p>You can store <strong>20 profiles</strong>. Because the online demo is shared, profiles saved there last only until you close the tab. At the limit, replace an existing profile or delete one before saving another.</p>

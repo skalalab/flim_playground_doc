@@ -612,9 +612,7 @@ div.csl-indent {
 </figure>
 </div></li>
 </ol>
-<ul>
-<li>prefer a video walkthrough? See the <a href="data_analysis_demo.mp4">Data Analysis demo</a>.</li>
-</ul>
+<p>Prefer a video walkthrough? See the <a href="data_analysis_demo.mp4">Data Analysis demo</a>.</p>
 </section>
 <section id="try-data-extraction-locally" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="try-data-extraction-locally"><span class="header-section-number">1.2</span> Try Data Extraction locally</h2>
@@ -683,22 +681,22 @@ div.csl-indent {
 </tbody>
 </table>
 <p>The app reads the image dimensions and timing from the SDT files: <code>512 × 512</code> pixels, <code>256</code> time bins, and a <code>12.5</code> ns decay period. See <a href="./data_extraction_config.html#sec-data-extraction-config">configuration</a> when adapting this setup to your own inputs.</p></li>
-<li><p><strong>Check the folder.</strong> Open <strong>Data Extraction → Numerical</strong> and enter the full path to the <code>3d_decay_1channel</code> folder. Confirm that <code>Mosaic01</code>–<code>Mosaic25</code> report <strong>All files found</strong>, review any channel assignment and the metadata preview, then click <strong>Start calibration</strong>. The app automatically saves the metadata in the source folder. See the <a href="./fov_metadata.html#sec-fov-metadata">FOV Metadata reference</a> if a file is missing or duplicated.</p></li>
+<li><p><strong>Check the folder.</strong> Open <strong>Data Extraction → Numerical</strong> and enter the full path to the <code>3d_decay_1channel</code> folder. Confirm that <code>Mosaic01</code>–<code>Mosaic25</code> report <strong>All files found</strong>, review any channel assignment and the metadata preview, then click <strong>Start calibration</strong>. See the <a href="./fov_metadata.html#sec-fov-metadata">FOV Metadata reference</a> if a file is missing or duplicated.</p></li>
 <li><p><strong>Calibrate and extract.</strong> Continue in <strong>Numerical</strong>. Keep <strong>MLE</strong>, two components, <strong>Fix the Shift</strong> selected, and the initial <strong>Start (T1) = 0</strong>, <strong>End (T2) = 256</strong> gates. Click <strong>Optimize for Shifts</strong>, then inspect the NADH channel expander. Select <code>Mosaic16</code> in the shift plot to inspect its decay and fitted curve.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="extraction_ui_shots/irf_shift.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Inspect Mosaic16 in the 25-FOV shift distribution before starting cell-level extraction. The fit is not so good now."><img src="extraction_ui_shots/irf_shift.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="The Mosaic example's 25 NADH shift estimates, with Mosaic16 selected beside its measured and fitted decay, fit statistics, and editable common shift."></a></p>
+<p><a href="extraction_ui_shots/irf_shift.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Inspect Mosaic16 in the 25-FOV shift distribution before starting cell-level extraction. The fit is not yet good."><img src="extraction_ui_shots/irf_shift.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="The Mosaic example's 25 NADH shift estimates, with Mosaic16 selected beside its measured and fitted decay, fit statistics, and editable common shift."></a></p>
 </figure>
 </div>
-<figcaption>Inspect Mosaic16 in the 25-FOV shift distribution before starting cell-level extraction. The fit is not so good now.</figcaption>
+<figcaption>Inspect Mosaic16 in the 25-FOV shift distribution before starting cell-level extraction. The fit is not yet good.</figcaption>
 </figure>
 </div>
-<p>Review the shifts and <a href="./irf_calibration.html#time-gates">adjust the time gates</a>. Click <strong>Confirm calibration for each channel</strong>, then click <strong>Start extraction</strong>. Confirmation automatically records the calibration, and the app saves the cell-feature CSV in the source folder; see <a href="./numerical_feature_extraction.html#save-results">Save Results</a>.</p></li>
+<p>Review the shifts and <a href="./irf_calibration.html#time-gates">adjust the time gates</a>. Click <strong>Confirm calibration for each channel</strong>, then click <strong>Start extraction</strong>. The app saves the cell-feature CSV in the source folder; see <a href="./numerical_feature_extraction.html#save-results">Save Results</a>.</p></li>
 <li><p>For experiments whose FOV names encode labels such as treatment, follow <a href="./categorical_feature_extraction.html#sec-categorical-feature-extraction">Categorical Feature Extraction</a> before analysis. Then use the <strong>Data Analysis</strong> section to visualize and model the extracted features.</p></li>
 </ol>
-<p>For a multi-channel, multi-modal, multi-experiment example, see the <a href="data_extraction_demo.mp4">Data Extraction demo</a></p>
+<p>For a multi-channel, multi-modal, multi-experiment example, see the <a href="data_extraction_demo.mp4">Data Extraction demo</a>.</p>
 </section>
 <section id="installation" class="level2" data-number="1.3">
 <h2 data-number="1.3" class="anchored" data-anchor-id="installation"><span class="header-section-number">1.3</span> Installation</h2>
@@ -738,7 +736,7 @@ div.csl-indent {
 </section>
 <section id="introduction" class="level2" data-number="1.4">
 <h2 data-number="1.4" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1.4</span> Introduction</h2>
-<p>Fluorescence lifetime imaging microscopy (FLIM) measures the time it takes for a fluorescent molecule to emit light (return to the ground state) after being excited by a pulse of light (enter the excited state). It is sensitive to changes in fluorophore microenvironment including, pH, temperature, and conformational changes due to protein-binding and the presence of quenchers<span class="citation" data-cites="datta2020"><sup><a href="#ref-datta2020" role="doc-biblioref">1</a></sup></span>. Coupled with modern automated cell-segmentation methods<span class="citation" data-cites="stringer2021"><sup><a href="#ref-stringer2021" role="doc-biblioref">2</a></sup></span>, FLIM enables single-cell analyses that can reveal biological heterogeneity.</p>
+<p>Fluorescence lifetime imaging microscopy (FLIM) measures the time it takes for a fluorescent molecule to emit light (return to the ground state) after being excited by a pulse of light (enter the excited state). It is sensitive to changes in fluorophore microenvironment, including pH, temperature, and conformational changes due to protein-binding and the presence of quenchers<span class="citation" data-cites="datta2020"><sup><a href="#ref-datta2020" role="doc-biblioref">1</a></sup></span>. Coupled with modern automated cell-segmentation methods<span class="citation" data-cites="stringer2021"><sup><a href="#ref-stringer2021" role="doc-biblioref">2</a></sup></span>, FLIM enables single-cell analyses that can reveal biological heterogeneity.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -795,7 +793,7 @@ div.csl-indent {
 <li>Different treatments, time points, cell lines, etc., and combinations thereof</li>
 </ul></li>
 </ul>
-<p>An integrated framework should take into account all data levels <span style="color: #1f77b4;">■</span> <span style="color: #ff7f0e;">■</span> <span style="color: #2ca02c;">■</span> <span style="color: #d62728;">■</span> <span style="color: #9467bd;">■</span> (•) while maintaining the flexibility to handle various input types (◦). <strong>It should provide a level of abstraction to address fragmentation from data levels and input types</strong>.</p>
+<p>An integrated framework should take into account all data levels <span style="color: #1f77b4;">■</span> <span style="color: #ff7f0e;">■</span> <span style="color: #2ca02c;">■</span> <span style="color: #d62728;">■</span> <span style="color: #9467bd;">■</span> (the top-level items above) while handling the input types listed under each. <strong>It should provide a level of abstraction to address fragmentation from data levels and input types</strong>.</p>
 <p>Additionally, the use of FLIM is rapidly evolving, and new methods are being developed all the time. An integrated framework should allow users to choose among alternative methods seamlessly, be the backbone of iterative explorations integral to research, and be ready to incorporate new methods: <strong>The provided level of abstraction should address fragmentation from extraction and analysis methods</strong>.</p>
 <p>Finally, many of the existing tools, including GUI-based software, are not cross-platform, which limits their accessibility. The <a href="#installation">Installation</a> addresses this last challenge.</p>
 <p>A closer parallel to FLIM Playground’s integrated approach is the combination of <a href="https://cellprofiler.org/">CellProfiler</a><span class="citation" data-cites="cellprofiler4"><sup><a href="#ref-cellprofiler4" role="doc-biblioref">7</a></sup></span>, which extracts per-object morphological and texture features, and <a href="https://cellprofileranalyst.org/">CellProfiler Analyst</a><span class="citation" data-cites="cpa21"><sup><a href="#ref-cpa21" role="doc-biblioref">8</a></sup></span>, which ingests these outputs or other feature tables for visualization and statistical analysis. However, FLIM Playground stands apart in that it can extract lifetime features from time-resolved data, alongside morphological and texture features from intensity images. Its general Data Analysis section incorporates FLIM-specific methods (e.g., <a href="phasor_analysis.html">phasor analysis</a>) and provides statistical models that address additional analysis aspects such as data heterogeneity, in addition to training machine learning classifiers.</p>
@@ -813,8 +811,8 @@ div.csl-indent {
 <li><span style="color: #4880D4;">Categorical features</span>: group rows, for example by <code>treatment</code></li>
 <li><span style="color: #D3AE4A;">Numerical features</span>: quantify the differences/similarities between data groups</li>
 </ul>
-<p><strong>Science, from the data perspective, is about closing the conceptual categorical gaps with quantitative measurements.</strong></p>
-<p>At <a href="#data-levels">data levels</a>, the data are processed to extract the feature classes in <a href="data_extraction.html">Data Extraction</a>, and the classes are used in the <a href="data_analysis.html">Data Analysis</a> section. Any analysis upload can also mark columns <strong>Ignore</strong>; field-of-view labels use the <strong>Categorical</strong> role. See <a href="./data_analysis.html#column-roles">column roles</a>.</p>
+<p><strong>From the data perspective, research often uses numerical measurements to tell categorical groups apart.</strong></p>
+<p>At <a href="#data-levels">data levels</a>, the data are processed to extract the feature classes in <a href="data_extraction.html">Data Extraction</a>, and the classes are used in the <a href="data_analysis.html">Data Analysis</a> section, where each column gets a <a href="./data_analysis.html#column-roles">role</a>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><a href="table1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-7"><img src="table1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></a></p>
@@ -831,7 +829,7 @@ div.csl-indent {
 </div>
 <section id="data-extraction" class="level4">
 <h4 class="anchored" data-anchor-id="data-extraction">Data Extraction</h4>
-<p><a href="data_extraction.html">Data Extraction</a> extracts single-cell features from the raw data. It adopts a <a href="./data_extraction_config.html#sec-data-extraction-config">framework</a> that offers channel-level flexibility in input types and extraction methods without incurring too much overhead for users. The diagram below the Design heading summarizes conceptual components, following the <a href="#feature-classes">feature classes</a>. In the current interface, metadata preparation, calibration, and numerical extraction run together under <strong>Numerical</strong>; <strong>Categorical</strong> combines and labels the resulting tables:</p>
+<p><a href="data_extraction.html">Data Extraction</a> extracts single-cell features from the raw data. It adopts a <a href="./data_extraction_config.html#sec-data-extraction-config">framework</a> that offers channel-level flexibility in input types and extraction methods without incurring too much overhead for users. The diagram below the Design heading summarizes conceptual components, following the <a href="#feature-classes">feature classes</a>. In the app, metadata preparation, calibration, and numerical extraction run together under <strong>Numerical</strong>; <strong>Categorical</strong> combines and labels the resulting tables:</p>
 <ul>
 <li><a href="data_extraction_config.html">Data Extraction Configuration (A)</a>: sets input types and extraction methods (extractors).</li>
 <li><a href="fov_metadata.html">Metadata organization (B)</a>, within Numerical: records the field of view <span style="color: #C94146;">identifiers</span> and their configurations</li>

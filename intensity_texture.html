@@ -572,7 +572,7 @@ Note
 <p>For a <a href="./data_extraction_config.html#two-d-decay">2D decay</a> channel there is no intensity image or ROI mask, so <a href="#granularity">Granularity</a>, <a href="#radial-distribution">Radial Distribution</a>, and <a href="#mass-displacement">Mass Displacement</a> cannot be computed. Selecting <code>Intensity Texture</code> for such a channel therefore yields only <code>intensity_sum</code>, defined here as the sum of the cell’s decay curve (its total photon count across all time bins). The output column is <code>Intensity texture_{channel}: intensity_sum</code>.</p>
 </div>
 </div>
-<p>In the final dataset, feature names are prefixed by the combination of the feature extractor name (i.e.&nbsp;<code>Intensity texture</code>) and the channel name, allowing <a href="data_analysis.html">Data Analysis</a> to group the features. For example, <code>Intensity texture_nadh: granularity_1</code> means the percentage of intensity removed when bright objects of 1-pixel radius are removed in the NAD(P)H channel.</p>
+<p>Columns follow the <a href="./numerical_feature_extraction.html#save-results">naming rule</a>: for example, <code>Intensity texture_nadh: granularity_1</code> is the percentage of intensity contributed by bright objects of 1-pixel radius in the NAD(P)H channel.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">

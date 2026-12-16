@@ -512,18 +512,17 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#shared-interface-components" id="toc-shared-interface-components" class="nav-link active" data-scroll-target="#shared-interface-components"><span class="header-section-number">22.1</span> Shared Interface Components</a></li>
-  <li><a href="#method-specific-components" id="toc-method-specific-components" class="nav-link" data-scroll-target="#method-specific-components"><span class="header-section-number">22.2</span> Method-specific Components</a>
+  <li><a href="#method-specific-components" id="toc-method-specific-components" class="nav-link active" data-scroll-target="#method-specific-components"><span class="header-section-number">22.1</span> Method-specific Components</a>
   <ul class="collapse">
-  <li><a href="#classifier-hyperparameters" id="toc-classifier-hyperparameters" class="nav-link" data-scroll-target="#classifier-hyperparameters"><span class="header-section-number">22.2.1</span> Classifier Hyperparameters</a></li>
-  <li><a href="#class-imbalance-handling" id="toc-class-imbalance-handling" class="nav-link" data-scroll-target="#class-imbalance-handling"><span class="header-section-number">22.2.2</span> Class Imbalance Handling</a></li>
-  <li><a href="#split-by-column" id="toc-split-by-column" class="nav-link" data-scroll-target="#split-by-column"><span class="header-section-number">22.2.3</span> Split train/test by a column</a></li>
-  <li><a href="#confusion-matrix" id="toc-confusion-matrix" class="nav-link" data-scroll-target="#confusion-matrix"><span class="header-section-number">22.2.4</span> Confusion Matrix</a></li>
-  <li><a href="#performance-metrics" id="toc-performance-metrics" class="nav-link" data-scroll-target="#performance-metrics"><span class="header-section-number">22.2.5</span> Performance Metrics</a></li>
-  <li><a href="#roc-curve" id="toc-roc-curve" class="nav-link" data-scroll-target="#roc-curve"><span class="header-section-number">22.2.6</span> ROC Curve</a></li>
-  <li><a href="#feature-importance" id="toc-feature-importance" class="nav-link" data-scroll-target="#feature-importance"><span class="header-section-number">22.2.7</span> Feature Importance</a></li>
+  <li><a href="#classifier-hyperparameters" id="toc-classifier-hyperparameters" class="nav-link" data-scroll-target="#classifier-hyperparameters"><span class="header-section-number">22.1.1</span> Classifier Hyperparameters</a></li>
+  <li><a href="#class-imbalance-handling" id="toc-class-imbalance-handling" class="nav-link" data-scroll-target="#class-imbalance-handling"><span class="header-section-number">22.1.2</span> Class Imbalance Handling</a></li>
+  <li><a href="#split-by-column" id="toc-split-by-column" class="nav-link" data-scroll-target="#split-by-column"><span class="header-section-number">22.1.3</span> Split train/test by a column</a></li>
+  <li><a href="#confusion-matrix" id="toc-confusion-matrix" class="nav-link" data-scroll-target="#confusion-matrix"><span class="header-section-number">22.1.4</span> Confusion Matrix</a></li>
+  <li><a href="#performance-metrics" id="toc-performance-metrics" class="nav-link" data-scroll-target="#performance-metrics"><span class="header-section-number">22.1.5</span> Performance Metrics</a></li>
+  <li><a href="#roc-curve" id="toc-roc-curve" class="nav-link" data-scroll-target="#roc-curve"><span class="header-section-number">22.1.6</span> ROC Curve</a></li>
+  <li><a href="#feature-importance" id="toc-feature-importance" class="nav-link" data-scroll-target="#feature-importance"><span class="header-section-number">22.1.7</span> Feature Importance</a></li>
   </ul></li>
-  <li><a href="#export-the-analysis" id="toc-export-the-analysis" class="nav-link" data-scroll-target="#export-the-analysis"><span class="header-section-number">22.3</span> Export the analysis</a></li>
+  <li><a href="#export-the-analysis" id="toc-export-the-analysis" class="nav-link" data-scroll-target="#export-the-analysis"><span class="header-section-number">22.2</span> Export the analysis</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/skalalab/flim_playground_doc/edit/main/classification.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/skalalab/flim_playground_doc/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -564,9 +563,9 @@ window.Quarto = {
 </div>
 <p>An overview of the pipeline:</p>
 <ul>
-<li>Choose one or more numerical features on the left.</li>
+<li>Choose one or more <a href="./data_analysis.html#multivariate-analysis">numerical features</a> on the left.</li>
 <li>Choose the classifier and its <a href="#classifier-hyperparameters">hyperparameters</a> on the left.</li>
-<li>Filter the dataset.</li>
+<li><a href="./data_analysis.html#filter-widgets">Filter</a> the dataset.</li>
 <li>Choose categorical features to form classes, then the classes to be classified.</li>
 <li>Choose how to <a href="#split-by-column">split</a> training and test data.</li>
 <li>Choose how to handle <a href="#class-imbalance-handling">class imbalance</a>.</li>
@@ -574,16 +573,8 @@ window.Quarto = {
 <li>Compare the results using the metrics that matter for your classification task, then <a href="#export-the-analysis">export the analysis</a> to reproduce it.</li>
 </ul>
 <p>SVM and Logistic Regression standardize features with a z-score within their training pipeline; test observations use that training-fitted transformation. Random Forest and Gradient Boosting use the original feature scale. Classification does not automatically remove rows with missing selected measurements, so a classifier that cannot accept them reports an error. Clean those measurements or use the <a href="./data_analysis.html#numerical-filters">numerical filters</a> to select complete observations.</p>
-<section id="shared-interface-components" class="level2" data-number="22.1">
-<h2 data-number="22.1" class="anchored" data-anchor-id="shared-interface-components"><span class="header-section-number">22.1</span> Shared Interface Components</h2>
-<ul>
-<li>On the left, users can use the <a href="./data_analysis.html#multivariate-analysis">selection widgets</a> to select numerical features for the classifier. Multiple features can be selected from each feature group.</li>
-<li>On the top right, users can use the <a href="./data_analysis.html#filter-widgets">filters</a> to subset the data to find the groups of interest.</li>
-<li>Font-size controls appear between the performance metric tables and the ROC/confusion-matrix plots. They use the shared <a href="./data_analysis.html#plotting-configuration-widgets">plot styling settings</a>.</li>
-</ul>
-</section>
-<section id="method-specific-components" class="level2" data-number="22.2">
-<h2 data-number="22.2" class="anchored" data-anchor-id="method-specific-components"><span class="header-section-number">22.2</span> Method-specific Components</h2>
+<section id="method-specific-components" class="level2" data-number="22.1">
+<h2 data-number="22.1" class="anchored" data-anchor-id="method-specific-components"><span class="header-section-number">22.1</span> Method-specific Components</h2>
 <ul>
 <li>Choose a <strong>Classifier</strong> on the left. Available classifiers are:
 <ul>
@@ -592,12 +583,12 @@ window.Quarto = {
 <li>Support Vector Machine (<code>SVM</code>)</li>
 <li><a href="https://mlu-explain.github.io/logistic-regression/"><code>Logistic Regression</code></a></li>
 </ul></li>
-<li><strong>Classify by</strong> forms target classes from one or more categorical columns. With multiple columns, each distinct combination becomes a class, with values joined by <code>::</code> (for example <code>ctrl::day1</code>), so values that contain underscores cannot merge two classes. Classification requires at least one categorical column with two distinct values after filtering. A <a href="./data_analysis.html#create-categorical-features">created categorical feature</a> split from a Numerical column is refused in <strong>Classify by</strong> while that column is among the selected features, because the column would predict its own ranges.</li>
+<li><strong>Classify by</strong> forms target classes from one or more categorical columns. With multiple columns, each distinct combination becomes a class, with values joined by <code>::</code> (for example <code>ctrl::day1</code>). Classification requires at least one categorical column with two distinct values after filtering. A <a href="./data_analysis.html#create-categorical-features">created categorical feature</a> split from a Numerical column is refused in <strong>Classify by</strong> while that column is among the selected features, because the column would predict its own ranges.</li>
 <li><strong>Select a way to classify</strong> chooses the classes included in a run. With two classes, the app offers their binary comparison. With more classes, it offers combinations of two or more classes, including the full multiclass problem, and a <code>class VS the rest</code> option for each class. A one-versus-rest choice combines all other classes into <code>the rest</code>. If the number of combinations is too large, the app asks you to narrow the categories or filters.</li>
 <li><strong>Split train/test by</strong>: <code>None (random rows)</code> holds out a random share of rows, with <strong>Train size</strong> (0.5–0.9, default 0.7) setting the training share; a column holds out each of its values in turn (<a href="#split-by-column">details</a>).</li>
 </ul>
 <p>The random <a href="https://mlu-explain.github.io/train-test-validation/">train-test split</a> is stratified to preserve class proportions. The app does not create a separate validation set for choosing model hyperparameters; those are set with the classifier’s controls. Optional <a href="#threshold-tuning">threshold tuning</a> uses cross-validation within the training data.</p>
-<div class="callout callout-style-default callout-warning callout-titled">
+<div id="random-split-warning" class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -641,8 +632,8 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<section id="classifier-hyperparameters" class="level3" data-number="22.2.1">
-<h3 data-number="22.2.1" class="anchored" data-anchor-id="classifier-hyperparameters"><span class="header-section-number">22.2.1</span> Classifier Hyperparameters</h3>
+<section id="classifier-hyperparameters" class="level3" data-number="22.1.1">
+<h3 data-number="22.1.1" class="anchored" data-anchor-id="classifier-hyperparameters"><span class="header-section-number">22.1.1</span> Classifier Hyperparameters</h3>
 <p>The two main hyperparameters appear beside the classifier; open <strong>Advanced Classifier Hyperparameters</strong> for the rest. The tables below describe parameters using three roles:</p>
 <ul>
 <li><code>Model-Form/Capacity</code>: defines the hypothesis family or expressive power.</li>
@@ -707,7 +698,7 @@ window.Quarto = {
 <tr class="odd">
 <td><code>max_features</code></td>
 <td>Regularization</td>
-<td>Fewer features per split increase tree diversity and reduce variance/overfitting.</td>
+<td>Fewer features per split increase tree diversity and can reduce variance/overfitting.</td>
 <td>Medium-High</td>
 </tr>
 </tbody>
@@ -767,7 +758,7 @@ window.Quarto = {
 <tr class="even">
 <td><code>subsample</code></td>
 <td>Regularization</td>
-<td><code>&lt; 1.0</code> introduces stochastic boosting, reducing variance and overfitting risk.</td>
+<td><code>&lt; 1.0</code> introduces stochastic boosting, which can reduce variance and overfitting risk.</td>
 <td>High</td>
 </tr>
 </tbody>
@@ -962,8 +953,8 @@ window.Quarto = {
 </div>
 </section>
 </section>
-<section id="class-imbalance-handling" class="level3" data-number="22.2.2">
-<h3 data-number="22.2.2" class="anchored" data-anchor-id="class-imbalance-handling"><span class="header-section-number">22.2.2</span> Class Imbalance Handling</h3>
+<section id="class-imbalance-handling" class="level3" data-number="22.1.2">
+<h3 data-number="22.1.2" class="anchored" data-anchor-id="class-imbalance-handling"><span class="header-section-number">22.1.2</span> Class Imbalance Handling</h3>
 <p>Class imbalance occurs when some classes have far fewer observations than others, which can bias a classifier toward the majority class. The app offers three ways to address it under the <strong>Class imbalance</strong> expander, all applied only to training rows to prevent data leakage.</p>
 <ul>
 <li><strong>Sampling methods</strong>:
@@ -996,7 +987,7 @@ window.Quarto = {
 </div>
 <div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><strong>K-fold cross-validation for the probability model</strong>: Stratified <a href="https://mlu-explain.github.io/cross-validation/">k-fold cross-validation</a> (k=5) divides the training data into k subsets; after a <a href="#split-by-column">split by a column</a>, each group stays in one subset. Each fold resamples only its k-1 training subsets, so oversampled copies cannot inflate validation scores, trains a probability model on them, and predicts the remaining subset. Together, the folds provide one validation prediction for each training row. The held-out test set is not used to choose thresholds.</p>
+<p><strong>K-fold cross-validation for the probability model</strong>: Stratified <a href="https://mlu-explain.github.io/cross-validation/">k-fold cross-validation</a> (k=5) divides the training data into k subsets; after a <a href="#split-by-column">split by a column</a>, each group stays in one subset. Each fold trains a probability model on k-1 subsets and predicts the remaining one. Resampling is applied only to those k-1 training subsets, so oversampled copies cannot inflate validation scores. Together, the folds provide one validation prediction for each training row. The held-out test set is not used to choose thresholds.</p>
 <p><strong>Threshold optimization</strong>: A single threshold optimization procedure is performed once using all cross-validation folds. For binary classification, a single threshold parameter <span class="math inline">\(\theta \in [0, 1]\)</span> is optimized, where class 1 is predicted when <span class="math inline">\(P(\text{class } 1 \mid x) \geq \theta\)</span>, and class 0 otherwise. For multi-class problems, a threshold vector <span class="math inline">\(\theta = [\theta_1, \theta_2, \ldots, \theta_k]\)</span> is optimized simultaneously for all <span class="math inline">\(k\)</span> classes, where thresholds are applied through a normalized probability scheme: predictions are made by selecting the class with the highest normalized probability <span class="math inline">\(P(\text{class } i \mid x) / (\theta_i + \epsilon)\)</span>, where <span class="math inline">\(\epsilon = 10^{-10}\)</span> prevents division by zero.</p>
 <p>Each candidate threshold or threshold vector is applied to every fold’s validation probabilities. The app scores the resulting labels using the chosen metric, averages the scores across folds, and minimizes the negative mean score with the Nelder-Mead simplex algorithm.</p>
 <p>Finally, the app trains the probability model on the entire training set and applies the optimized thresholds to its test-set probabilities to produce the final predictions.</p>
@@ -1021,9 +1012,9 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="split-by-column" class="level3" data-number="22.2.3">
-<h3 data-number="22.2.3" class="anchored" data-anchor-id="split-by-column"><span class="header-section-number">22.2.3</span> Split train/test by a column</h3>
-<p>Cells from one patient or dish share biology and acquisition conditions, so a random split can score well just by recognizing patients. Choose a column such as <code>patient_id</code> in <strong>Split train/test by</strong> (second tab of the <a href="#split-controls">controls figure</a>) to keep each value entirely in training or in testing, so the score estimates performance on a new patient.</p>
+<section id="split-by-column" class="level3" data-number="22.1.3">
+<h3 data-number="22.1.3" class="anchored" data-anchor-id="split-by-column"><span class="header-section-number">22.1.3</span> Split train/test by a column</h3>
+<p>To avoid the <a href="#random-split-warning">row-level leak</a> described above, choose a column such as <code>patient_id</code> in <strong>Split train/test by</strong> (second tab of the <a href="#split-controls">controls figure</a>) to keep each value entirely in training or in testing, so the score estimates performance on a new patient.</p>
 <p>The example uses <a href="analysis_ui_shots/patients.csv">patients.csv</a>, a synthetic table of 2,605 cells from 10 patients, each with control and treated cells. Classifying <code>treatment</code> from all six features with the default Random Forest, balanced accuracy drops from 0.7759 (random rows) to 0.7018 ± 0.0658 (each patient held out).</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="split">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">None (random rows)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">patient_id</a></li></ul>
@@ -1058,7 +1049,9 @@ window.Quarto = {
 <li>Only columns in which every value contains every class are listed.</li>
 <li><strong>Folds</strong> (default: one per value) replaces the train size; lower it to hold out several values at a time.</li>
 <li>Threshold tuning needs at least two training groups per fold.</li>
-<li><strong>Overall Metrics</strong> shows mean ± SD across folds. Per-Class Metrics and the plots pool the held-out predictions: each row is predicted once, by the model of the fold that held it out. The pooled ROC curve’s AUC (0.78 here) is computed over all rows together and can differ from the mean of the folds’ AUCs (0.8218). Feature importance is the mean across the folds’ models.</li>
+<li><strong>Overall Metrics</strong> shows mean ± SD across folds.</li>
+<li><strong>Per-Class Metrics</strong> and the plots pool the held-out predictions: each row is predicted once, by the model of the fold that held it out. So the pooled ROC curve’s AUC (0.78 here) can differ from the mean of the folds’ AUCs (0.8218).</li>
+<li><strong>Feature importance</strong> is the mean across the folds’ models.</li>
 <li><strong>Results by <em>column</em></strong> lists each value’s scores, exposing a group the average hides: here P07 scores 0.5549 against a mean of 0.7018.</li>
 <li><strong>Fold to plot</strong> redraws the plots from one fold’s held-out rows, model, and threshold; the tables stay as they are. For P07, the model trained on the other nine patients calls 100 of its 125 treated cells control.</li>
 </ul>
@@ -1092,8 +1085,8 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="confusion-matrix" class="level3" data-number="22.2.4">
-<h3 data-number="22.2.4" class="anchored" data-anchor-id="confusion-matrix"><span class="header-section-number">22.2.4</span> Confusion Matrix</h3>
+<section id="confusion-matrix" class="level3" data-number="22.1.4">
+<h3 data-number="22.1.4" class="anchored" data-anchor-id="confusion-matrix"><span class="header-section-number">22.1.4</span> Confusion Matrix</h3>
 <p>FLIM Playground evaluates the trained classifier on the held-out test set using its default decision rule or the tuned probability thresholds. The resulting predicted labels are summarized with <code>sklearn.metrics.confusion_matrix</code>. In the binary case, it is represented as:</p>
 <table class="caption-top table">
 <colgroup>
@@ -1122,13 +1115,10 @@ window.Quarto = {
 </tbody>
 </table>
 </section>
-<section id="performance-metrics" class="level3" data-number="22.2.5">
-<h3 data-number="22.2.5" class="anchored" data-anchor-id="performance-metrics"><span class="header-section-number">22.2.5</span> Performance Metrics</h3>
+<section id="performance-metrics" class="level3" data-number="22.1.5">
+<h3 data-number="22.1.5" class="anchored" data-anchor-id="performance-metrics"><span class="header-section-number">22.1.5</span> Performance Metrics</h3>
 <p>The <strong>Overall Metrics</strong> table reports balanced accuracy (listed first, because accuracy flatters a classifier that favors the largest class), accuracy, <a href="#roc-curve">AUC</a>, and <strong>N (Train / Test)</strong>. <strong>Per-Class Metrics</strong> reports each class’s test-set support and the measures below, with an unweighted average across classes. Recall is highlighted when threshold tuning uses Balanced Accuracy, and F1 Score is highlighted when it uses F1 Score. Both tables are pictured under <a href="#split-by-column">Split train/test by a column</a>, for a random split and for a split by patient.</p>
-<p>Overall accuracy is the number of correct predictions divided by the number of test observations: the sum of the confusion matrix’s diagonal divided by the sum of all its entries. Balanced accuracy is the unweighted mean of the classes’ recalls; with more than two classes, AUC is the mean of the one-versus-rest AUCs. For binary classification, this is:</p>
-<ul>
-<li>Accuracy: <span class="math inline">\(\frac{TP + TN}{TP + FP + TN + FN}\)</span></li>
-</ul>
+<p>Overall accuracy is the number of correct predictions divided by the number of test observations: the sum of the confusion matrix’s diagonal divided by the sum of all its entries, or <span class="math inline">\(\frac{TP + TN}{TP + FP + TN + FN}\)</span> for binary classification. Balanced accuracy is the unweighted mean of the classes’ recalls. With more than two classes, AUC is the mean of the one-versus-rest AUCs.</p>
 <p>Other metrics are calculated for each class based on the confusion matrix:</p>
 <ul>
 <li>Precision: <span class="math inline">\(\frac{TP}{TP + FP}\)</span></li>
@@ -1143,7 +1133,7 @@ window.Quarto = {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Performance Metrics Example
+<span class="screen-reader-only">Tip</span>Further reading
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -1151,13 +1141,13 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="roc-curve" class="level3" data-number="22.2.6">
-<h3 data-number="22.2.6" class="anchored" data-anchor-id="roc-curve"><span class="header-section-number">22.2.6</span> ROC Curve</h3>
+<section id="roc-curve" class="level3" data-number="22.1.6">
+<h3 data-number="22.1.6" class="anchored" data-anchor-id="roc-curve"><span class="header-section-number">22.1.6</span> ROC Curve</h3>
 <p>The Receiver Operating Characteristic (ROC) curve shows how true-positive and false-positive rates change as the probability threshold varies. The confusion matrix summarizes one decision rule; the ROC curve lets you explore the trade-offs across thresholds.</p>
 <p>At a threshold above the highest predicted probability, every observation is classified as negative, so the false-positive rate <span class="math inline">\(\text{FPR} = \frac{\text{FP}}{\text{FP} + \text{TN}}\)</span> and true-positive rate <span class="math inline">\(\text{TPR} = \frac{\text{TP}}{\text{TP} + \text{FN}}\)</span> are both 0. At a threshold of 0, every observation is classified as positive, giving the endpoint (1, 1).</p>
 <p>The area under the ROC curve (AUC) is the probability that a randomly chosen positive observation receives a higher score than a randomly chosen negative observation, with tied scores contributing one-half.</p>
 <p>The ROC curve displays the operating point (FPR, TPR) associated with the confusion matrix on the right.</p>
-<p>In a binary problem, the curve’s legend names the class treated as positive. Read the displayed threshold in terms of that class’s probability; the app converts it to match the class shown on the curve.</p>
+<p>In a binary problem, the curve’s legend names the class treated as positive, and the displayed threshold is a probability of that class.</p>
 <p>See this <a href="https://mlu-explain.github.io/roc-auc/">visual explanation of ROC curves and AUC</a>.</p>
 <section id="multi-class-roc-curve" class="level4">
 <h4 class="anchored" data-anchor-id="multi-class-roc-curve">Multi-class ROC Curve</h4>
@@ -1184,8 +1174,8 @@ window.Quarto = {
 </div>
 </section>
 </section>
-<section id="feature-importance" class="level3" data-number="22.2.7">
-<h3 data-number="22.2.7" class="anchored" data-anchor-id="feature-importance"><span class="header-section-number">22.2.7</span> Feature Importance</h3>
+<section id="feature-importance" class="level3" data-number="22.1.7">
+<h3 data-number="22.1.7" class="anchored" data-anchor-id="feature-importance"><span class="header-section-number">22.1.7</span> Feature Importance</h3>
 <p><code>Random Forest</code> and <code>Gradient Boosting</code> classifiers provide feature importance scores.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1199,8 +1189,8 @@ window.Quarto = {
 </div>
 </section>
 </section>
-<section id="export-the-analysis" class="level2" data-number="22.3">
-<h2 data-number="22.3" class="anchored" data-anchor-id="export-the-analysis"><span class="header-section-number">22.3</span> Export the analysis</h2>
+<section id="export-the-analysis" class="level2" data-number="22.2">
+<h2 data-number="22.2" class="anchored" data-anchor-id="export-the-analysis"><span class="header-section-number">22.2</span> Export the analysis</h2>
 <p>Click <strong>Export the entire analysis as a Python script</strong> below the results to retain the selected features, filters, target classes, classifier, hyperparameters, split settings, sampling, class weights, threshold tuning, and font sizes. The script runs the classification workflow from the original input table, prints the metric tables, and saves <code>roc_curve.svg</code> and <code>confusion_matrix.svg</code>. Random Forest and Gradient Boosting also save <code>feature_importance.svg</code>.</p>
 <p>Follow the <a href="./data_analysis.html#export-workflow-as-python-script">shared script workflow</a> to run it or change its settings. The script repeats the app’s split (<code>GROUP_BY</code>, <code>N_FOLDS</code>) and classification decisions.</p>
 

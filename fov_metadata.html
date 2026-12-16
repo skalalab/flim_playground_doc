@@ -553,7 +553,12 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li>File name to search = FOV name + configured file suffix</li>
 </ul>
-<p>Calibration files are shared across FOVs and are searched for by suffix alone, independently of the FOV name. For example, the same <code>standard.ptu</code> or <code>irf.ptu</code> will be used for every FOV in the folder. Files matching configured IRF or fluorescence lifetime standard suffixes are excluded from FOV discovery, even when they share the sample’s <code>.ptu</code> extension. This also applies to configured references for an inactive calibration method; those files are excluded if present but are not required.</p>
+<p>Calibration files (IRF and fluorescence lifetime standard) are shared across FOVs:</p>
+<ul>
+<li>They are found by suffix alone, so the same <code>irf.ptu</code> or <code>standard.ptu</code> is used for every FOV in the folder.</li>
+<li>They are left out of FOV discovery, even when they share the sample’s <code>.ptu</code> extension.</li>
+<li>A reference for the calibration method you did not choose is also kept out of the FOV list if present, but it is not required.</li>
+</ul>
 <p>Each FOV card reports whether the required inputs were found:</p>
 <ul>
 <li><strong>Missing:</strong> no file matches the expected FOV name plus suffix, or no calibration file matches its suffix.</li>
@@ -580,15 +585,14 @@ Tip
 <section id="channel-assignment" class="level4">
 <h4 class="anchored" data-anchor-id="channel-assignment">Channel Assignment</h4>
 <p>For a 4D decay array, FLIM Playground lists the non-empty acquisition channels for each configured channel name. If only one is available, it is assigned automatically; otherwise, select the intended channel.</p>
-<p>The app also checks dimensions across FOVs and channels within each imaging modality. FLIM, intensity-only, and QPI modalities can have different spatial grids, provided each image matches its own mask; corresponding cells are joined by label.</p>
+<p>The app also checks dimensions across FOVs and channels within each imaging modality; see <a href="./data_extraction_config.html#mask">ROI Mask</a> for how images, masks, and modalities must match.</p>
 <p>Intensity-only and QPI TIFFs can hold several channels too. They are assigned the same way. Channels that are empty in every field of view are not offered, and a field of view whose channels are all empty is rejected. Z-stacks, time series, complex-valued images and files with more than one axis besides the image channels are rejected.</p>
 <p>When several channels are available, a preview below the dropdown shows one thumbnail per candidate from the first FOV, with a ✅ on the selected channel. Check that it looks like the fluorophore you expect.</p>
-<p>The metadata records the standard’s file path, known lifetime, and time axis. For a PTU standard, the app supplies the time axis automatically from the integrated reference curve.</p>
 </section>
 </section>
 <section id="result-preview-and-automatic-save" class="level3" data-number="5.2.3">
 <h3 data-number="5.2.3" class="anchored" data-anchor-id="result-preview-and-automatic-save"><span class="header-section-number">5.2.3</span> Result preview and automatic save</h3>
-<p>When at least one FOV has valid inputs and the applicable acquisition and reference checks pass, inspect the metadata preview. Click <strong>Start calibration</strong> if any selected channel needs IRF shift or QPI background calibration; otherwise click <strong>Start extraction</strong> to begin extracting immediately. Both actions automatically save the metadata in the source folder.</p>
+<p>When at least one FOV has valid inputs and the applicable acquisition and reference checks pass, inspect the metadata preview, then click the <a href="./numerical_feature_extraction.html#calibration-interface">next button</a>: <strong>Start calibration</strong> or <strong>Start extraction</strong>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
@@ -603,12 +607,13 @@ Tip
 <ul>
 <li><code>image_name</code>: each FOV’s name, when <code>image_name</code> is the configured <a href="./data_extraction_config.html#fov-identifier">FOV identifier</a>.</li>
 <li><code>nadh_Mask</code>, <code>nadh_Decay</code>, <code>nadh_IRF</code>, <code>fad_Mask</code>, <code>fad_Decay</code>, <code>fad_IRF</code>: the <a href="#fov-file-paths">file paths</a> of the mask, decay, and IRF files for the <code>nadh</code> and <code>fad</code> channels.</li>
-<li><code>nadh_input_type</code>, <code>nadh_imaging_modality</code>, <code>fad_input_type</code>, <code>fad_imaging_modality</code>: the <a href="./data_extraction_config.html#imaging-modality">imaging modality</a> and the corresponding input type for each channel. These are two distinct values. For a channel whose modality is <code>FLIM</code>, the input type is one of the <a href="./data_extraction_config.html#decay-types">decay types</a>; for a channel whose modality is <code>Intensity-only</code>, the input type is <code>Intensity (2D)</code>; for <code>QPI</code>, it is <code>QPI (2D)</code>. Channels that share the same imaging modality share the same input type.</li>
+<li><code>nadh_input_type</code>, <code>nadh_imaging_modality</code>, <code>fad_input_type</code>, <code>fad_imaging_modality</code>: each channel’s <a href="./data_extraction_config.html#imaging-modality">imaging modality</a> and its input type, recorded separately. The input type is one of the <a href="./data_extraction_config.html#decay-types">decay types</a> for <code>FLIM</code>, <code>Intensity (2D)</code> for <code>Intensity-only</code>, and <code>QPI (2D)</code> for <code>QPI</code>, so channels with the same modality share it.</li>
 <li><code>nadh_Lifetime fit free</code>, <code>nadh_Intensity morphology</code>, <code>nadh_Lifetime fit</code>, <code>fad_Intensity morphology</code>, <code>fad_Intensity texture</code>, <code>fad_Lifetime fit</code>: <a href="./data_extraction_config.html#feature-extractor">feature extractors</a> for each channel.</li>
 <li><code>nadh_channel</code>, <code>duration</code>, <code>fad_channel</code>, <code>time_bins</code>, <code>laser_rate</code>: the <a href="#metadata-decay-info">recorded decay info</a> for each channel and information shared by all channels.</li>
 </ul>
 <p>For <a href="./qpi.html">QPI</a> channels, the record also includes the OPD-image and mask paths, the <a href="./qpi.html#foreground-mask">foreground mask</a> path when one is given, physical constants (<code>pixel_size_um</code>, <code>opd_unit</code>, and <code>alpha_um3_per_pg</code> with the channel prefix), and the confirmed background recipe. The pixel size is the one worked out from the effective magnification. Spatial dimensions are recorded separately for each modality.</p>
-<p>Preparation writes <code>fov_metadata_&lt;timestamp&gt;.csv</code> into the source folder. Confirming calibration automatically updates the same file. A failed metadata write shows <strong>Retry saving metadata</strong> and prevents feature extraction until saving succeeds. This CSV records the run for bookkeeping and troubleshooting; new runs begin from the source folder in <a href="./numerical_feature_extraction.html#sec-numerical-feature-extraction">Numerical</a>.</p>
+<p>With <a href="./lifetime_fit_free.html#fit-free-standard-calibration">fluorescence lifetime standard</a> calibration, the record also includes the standard’s file path, known lifetime, and time axis. For a PTU standard, the app takes the time axis from the integrated reference curve.</p>
+<p>Preparation writes <code>fov_metadata_&lt;timestamp&gt;.csv</code> into the source folder. Confirming calibration automatically updates the same file. A failed metadata write shows <strong>Retry saving metadata</strong> and prevents feature extraction until saving succeeds. This CSV records the run for bookkeeping and troubleshooting; the app does not read it back, and a new run starts from the source folder.</p>
 
 
 </section>

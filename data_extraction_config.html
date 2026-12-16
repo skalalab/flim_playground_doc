@@ -656,7 +656,7 @@ Note
 </tr>
 </tbody>
 </table>
-<p>Step 1 refuses an intensity-only or QPI image that holds only 0 and 1, since that is a thresholded mask picked by mistake. Intensity-only images also cannot have negative values; QPI images can, because path differences are signed.</p>
+<p>Source preparation in <a href="./numerical_feature_extraction.html">Numerical</a> refuses an intensity-only or QPI image that holds only 0 and 1, since that is a thresholded mask picked by mistake. Intensity-only images also cannot have negative values; QPI images can, because path differences are signed.</p>
 <section id="decay-types" class="level4">
 <h4 class="anchored" data-anchor-id="decay-types">FLIM input format</h4>
 <p><a id="flim-input-requirements"></a></p>
@@ -702,7 +702,7 @@ Note
 <li><code>.asc</code>: a 2D spatial array containing one lifetime feature value per pixel, such as <code>t1</code>.</li>
 <li>Additional component and fraction files are inferred from the <code>t1</code> filename by replacing <code>t1</code> with <code>t2</code>, <code>t3</code>, <code>a1[%]</code>, and so on.</li>
 </ul>
-<p>The mask is required for cell aggregation. Fixed-lifetime controls are not shown because the lifetimes are read from the pre-fit files.</p>
+<p>The mask is required for cell aggregation. The channel’s <code>Decay</code> suffix is still required unless <code>Lifetime fit</code> is its only extractor; <code>Lifetime fit free</code>, for example, computes phasors from the raw decay. Because the lifetimes are read from the pre-fit files, these channels skip IRF shift calibration for fitting, and their fixed-lifetime controls are not shown.</p>
 </div>
 </div>
 </div>
@@ -728,7 +728,7 @@ Note
 <tr class="even">
 <td>Phasor coordinates and fit-free lifetimes</td>
 <td><a href="./lifetime_fit_free.html">Lifetime fit free</a></td>
-<td>FLIM decay</td>
+<td>FLIM decay, including the raw decay of a pixel pre-fit channel</td>
 </tr>
 <tr class="odd">
 <td>Cell shape measurements</td>
@@ -758,10 +758,10 @@ Lifetime fit settings
 </summary>
 <p><a id="number-of-components"></a></p>
 <p>When <code>Lifetime fit</code> is selected, choose the number of lifetime components to fit.</p>
-<p>Raw FLIM inputs also require an IRF and a confirmed <a href="./irf_calibration.html#fit-calibration">IRF shift calibration</a> before fitting. Pixel pre-fit inputs do not require this fitting-based calibration because their lifetime values are already provided.</p>
+<p>Raw FLIM inputs also require an IRF and a confirmed <a href="./irf_calibration.html#fit-calibration">IRF shift calibration</a> before fitting.</p>
 <p>Provide one IRF per channel in <code>.txt</code>, <code>.csv</code>, or <code>.ptu</code> format. A <code>.txt</code> or <code>.csv</code> IRF is either one column (IRF values) or two columns (time bin, IRF value), with one row per time bin of the decay data.</p>
 <p><a id="fixed-lifetimes"></a></p>
-<p>When the number of components is greater than one, open <code>Advanced: fixed lifetimes</code> to set known component lifetimes in nanoseconds. Set a component to <code>0</code> to leave it free for optimization. These values become defaults for the <a href="./irf_calibration.html#fixed-lifetimes">interactive fitting phase</a> and are unavailable for pixel pre-fit inputs.</p>
+<p>When the number of components is greater than one, open <code>Advanced: fixed lifetimes</code> to set known component lifetimes in nanoseconds. Set a component to <code>0</code> to leave it free for optimization. These values become defaults for the <a href="./irf_calibration.html#fixed-lifetimes">interactive fitting phase</a>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
@@ -798,7 +798,7 @@ QPI settings
 <p><span class="math display">\[
 \text{pixel size} = \text{sensor pixel} \times \frac{\text{camera frame width}}{\text{wavefront width}} \div \text{effective magnification}
 \]</span></p>
-<p>The other constants are in the <strong>Advanced: QPI constants</strong> expander, which shows this sum with the numbers entered, such as <code>5.5 µm × (2048 ÷ 680) ÷ 60 = 0.2761 µm</code>. It stays closed unless a saved value differs from its default. The defaults suit the <a href="https://github.com/skalalab/flim_playground/tree/main/example_data/Data_Extraction#flim_qpi"><code>flim_qpi</code> example data</a>; check them for another instrument.</p>
+<p>The other constants are in the <strong>Advanced: QPI constants</strong> expander, which shows this calculation with the numbers entered, such as <code>5.5 µm × (2048 ÷ 680) ÷ 60 = 0.2761 µm</code>. It stays closed unless a saved value differs from its default. The defaults suit the <a href="https://github.com/skalalab/flim_playground/tree/main/example_data/Data_Extraction#flim_qpi"><code>flim_qpi</code> example data</a>; check them for another instrument.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -816,7 +816,7 @@ QPI settings
 <tr class="odd">
 <td><strong>OPD unit in file</strong></td>
 <td><code>m</code></td>
-<td>Unit of the pixel values in the wavefront image: <code>m</code>, <code>µm</code>, or <code>nm</code>. A cell adds about a hundred nanometres of path, so values around 1e-7 are m, around 0.1 are µm, and around 100 are nm. The file must already contain optical path difference, rather than an unconverted phase angle.</td>
+<td>Unit of the pixel values in the wavefront image: <code>m</code>, <code>µm</code>, or <code>nm</code>. A cell adds about a hundred nanometers of path, so values around 1e-7 are m, around 0.1 are µm, and around 100 are nm. The file must already contain optical path difference, rather than an unconverted phase angle.</td>
 </tr>
 <tr class="even">
 <td><strong>α (µm³/pg)</strong></td>
@@ -840,7 +840,7 @@ QPI settings
 </tr>
 </tbody>
 </table>
-<p>A profile saved when the pixel size was typed in keeps that pixel size and reopens at the matching magnification. Entering <code>60</code> gives 0.2761 µm, so dry masses come out about 0.8% larger than with a typed <code>0.275</code>.</p>
+<p>A profile from an older version, where the pixel size was typed in, opens with the magnification that gives that same pixel size: about <code>60.24</code> for a typed <code>0.275</code> µm. Entering the true magnification changes the pixel size: <code>60</code> gives 0.2761 µm, so dry masses come out about 0.8% larger.</p>
 <p>Selecting <code>Dry-mass statistics</code> or <code>Spatial texture</code> also requires a confirmed <a href="./qpi.html#background-correction">background correction</a>, and adds <strong>Foreground mask (optional)</strong> to the channel’s suffixes for the <a href="./qpi.html#foreground-mask">foreground mask</a> that correction can use. The QPI channel’s image and mask suffixes are set in <a href="#file-suffix">File Suffix</a>, and the mask requirements are described in <a href="#mask">ROI Mask</a>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -856,11 +856,11 @@ QPI settings
 </section>
 <section id="mask" class="level3" data-number="3.2.4">
 <h3 data-number="3.2.4" class="anchored" data-anchor-id="mask"><span class="header-section-number">3.2.4</span> ROI Mask</h3>
-<p>All image-based channels require a cell-level ROI mask: FLIM (3D/4D decay or pixel pre-fit), intensity-only, and QPI. Channels can share a mask or use different masks; when masks differ, the integer label for the same cell must match across them. Each image must match its own mask dimensions.</p>
+<p>All image-based channels require a cell-level ROI mask: FLIM (3D/4D decay or pixel pre-fit), intensity-only, and QPI. Channels can share a mask or use different masks; when masks differ, the integer label for the same cell must match across them, because cells are joined across channels by FOV name and label. Each image must match its own mask dimensions; different modalities, such as FLIM and QPI, may have different image sizes.</p>
 <ul>
 <li><code>.tiff</code>/<code>.tif</code>: a 2D array with background labeled <code>0</code> and each cell ROI labeled with a unique positive integer. The label becomes part of the <a href="#cell-identifier">cell identifier</a>.</li>
 </ul>
-<p>Step 1 refuses 1-bit masks, whose cells cannot be told apart, and fractional or negative labels, so a wrong mask fails before extraction.</p>
+<p>Source preparation in Numerical refuses 1-bit masks, whose cells cannot be told apart, and fractional or negative labels, so these mask errors fail before extraction. A mask of only 0 and 1 saved as integers is accepted, but its objects are treated as one cell.</p>
 <p>Every pixel carrying the same integer forms one cell, even when those pixels are in separate regions. If one label covers two cells, their pixels are treated as one cell for feature extraction; relabel the mask when they should be measured separately.</p>
 </section>
 <section id="file-suffix" class="level3" data-number="3.2.5">

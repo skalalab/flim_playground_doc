@@ -512,7 +512,7 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#shared-interface-components" id="toc-shared-interface-components" class="nav-link active" data-scroll-target="#shared-interface-components"><span class="header-section-number">16.1</span> Shared Interface Components</a></li>
+  <li><a href="#shared-interface-components" id="toc-shared-interface-components" class="nav-link active" data-scroll-target="#shared-interface-components"><span class="header-section-number">16.1</span> Controls</a></li>
   <li><a href="#plot-options" id="toc-plot-options" class="nav-link" data-scroll-target="#plot-options"><span class="header-section-number">16.2</span> Plot Options</a></li>
   <li><a href="#collapse-by" id="toc-collapse-by" class="nav-link" data-scroll-target="#collapse-by"><span class="header-section-number">16.3</span> Collapse by</a>
   <ul class="collapse">
@@ -584,14 +584,9 @@ Note
 </div>
 </div>
 <section id="shared-interface-components" class="level2" data-number="16.1">
-<h2 data-number="16.1" class="anchored" data-anchor-id="shared-interface-components"><span class="header-section-number">16.1</span> Shared Interface Components</h2>
-<ul>
-<li>On the left, users can use the <a href="./data_analysis.html#univariate-analysis">selection widgets</a> to select the numerical feature to be compared. Exactly one feature can be selected from all feature groups.</li>
-<li>On the top right, users can use the <a href="./data_analysis.html#filter-widgets">filters</a> to subset the data to find the groups of interest.</li>
-<li>Below the filters, choose <a href="#separate-by"><code>Separate by</code></a>, <code>Color by</code> (or <code>Group by</code> in Subcolor mode), and <a href="#collapse-by"><code>Collapse by</code></a>. The <strong>Opacity | Subcolor | Shape</strong> selector shares one column picker: choose a mode, then its categorical column. Only that point encoding is applied.</li>
-<li>If <code>Color by</code> or <code>Separate by</code> uses a <a href="./data_analysis.html#create-categorical-features">created categorical feature</a> split from the plotted feature, a warning says that its groups differ in that feature by construction.</li>
-<li>On the bottom right, users can change the plot style using the <a href="./data_analysis.html#plotting-configuration-widgets">plot styling widgets</a>.</li>
-</ul>
+<h2 data-number="16.1" class="anchored" data-anchor-id="shared-interface-components"><span class="header-section-number">16.1</span> Controls</h2>
+<p>Select one <a href="./data_analysis.html#univariate-analysis">numerical feature</a>. Below the <a href="./data_analysis.html#filter-widgets">filters</a>, choose <a href="#separate-by"><code>Separate by</code></a>, <code>Color by</code> (<code>Group by</code> in <a href="#subcolor-by">Subcolor</a> mode), <a href="#collapse-by"><code>Collapse by</code></a>, and a <a href="./data_analysis.html#opacity-and-shape-by">point encoding</a>: Opacity, Subcolor, or Shape.</p>
+<p>If <code>Color by</code> or <code>Separate by</code> uses a <a href="./data_analysis.html#create-categorical-features">created categorical feature</a> split from the plotted feature, a warning says that its groups differ in that feature by construction.</p>
 </section>
 <section id="plot-options" class="level2" data-number="16.2">
 <h2 data-number="16.2" class="anchored" data-anchor-id="plot-options"><span class="header-section-number">16.2</span> Plot Options</h2>
@@ -653,20 +648,23 @@ Note
 <section id="subcolor-by" class="level2" data-number="16.5">
 <h2 data-number="16.5" class="anchored" data-anchor-id="subcolor-by"><span class="header-section-number">16.5</span> Subcolor by</h2>
 <p><code>Color by</code> gives one color per x-axis group, which leaves no way to ask where the points <em>within</em> a group came from. If each treatment pools three donors, a shift between treatments may be a real effect, or it may be one donor sitting away from the other two. <code>Subcolor by</code> answers that.</p>
-<p>Select <strong>Subcolor</strong> in the <strong>Opacity | Subcolor | Shape</strong> selector, then choose a categorical column in the picker below it. <code>Color by</code> is relabeled <code>Group by</code>: it continues to define the x-axis groups, while the subcolor column supplies point colors. Switching to Opacity or Shape keeps the selected column when it remains available, but applies only the new encoding. Clear the column to turn the encoding off.</p>
+<p>Select <strong>Subcolor</strong> in the <strong>Opacity | Subcolor | Shape</strong> selector, then choose a categorical column in the picker below it. <code>Color by</code> is relabeled <code>Group by</code>: it continues to define the x-axis groups, while the subcolor column supplies point colors.</p>
 <p>Only the paint changes: x positions, tick labels, the <a href="#plot-options">boxplot and mean connector</a>, <a href="#effect-size">effect sizes</a>, <a href="#statistical-test">statistical tests</a>, and <a href="#comparison-widget">comparison pairs</a> all stay on the <code>Group by</code> groups. The color map is <strong>global</strong>, one color per value across the whole figure, so a donor appearing under three treatments is the same color in all three, gets a single legend entry, and toggles everywhere at once. With the <a href="./data_analysis.html#plotting-configuration-widgets">group count toggle</a> on, its <code>n</code> is likewise the figure-wide count.</p>
 <p>The picker offers categorical features with more than one category after <a href="./data_analysis.html#filter-widgets">filtering</a>, except the <a href="#separate-by"><code>Separate by</code></a> feature, and is disabled while <code>Group by</code> is empty. A grouping column can also supply the point encoding. To give each collapsed category a consistent color across treatments, choose the same categorical column in <code>Collapse by</code> and Subcolor. Missing values form an <code>N/A</code> level with a color of its own rather than being dropped.</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
 <span class="screen-reader-only">Note</span>How the subcolors are chosen
 </div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Subcolors are generated rather than sliced out of the <a href="./data_analysis.html#plotting-configuration-widgets">colormap</a>: cyclic palettes put their first and last entries at neighboring hues, and qualitative ones such as <code>tab10</code> repeat once you ask for more colors than they hold. The colormap’s first color seeds a palette of exactly the size needed, built in <a href="https://en.wikipedia.org/wiki/Oklab_color_space">OKLCH</a> so the members read as a family — hue confined to an arc around the seed, lightness stepping outward for separation. Candidates are scored composited over the background at the opacity points are drawn with, since two semi-transparent colors that differ in RGB can look the same on screen. The result is deterministic, so the <a href="./data_analysis.html#export-workflow-as-python-script">exported script</a> matches the app.</p>
+</div>
 </div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -696,7 +694,7 @@ Important
 <figcaption>Drag the groups into the desired x-axis order, then confirm the change.</figcaption>
 </figure>
 </div>
-<p>The order is applied <strong>before</strong> <a href="#comparison-widget">comparison pairs</a> are formed, and each pair runs left to right, so the leftmost member is the one <a href="#glasss-delta">Glass’s Delta</a> treats as the control. Reordering is how you tell FLIM Playground which group that is.</p>
+<p>The order is applied <strong>before</strong> <a href="#comparison-widget">comparison pairs</a> are formed, so reordering is how you choose the <a href="#glasss-delta">control group for Glass’s Delta</a>.</p>
 <ul>
 <li>It reorders the <code>Color by</code> / <code>Group by</code> groups only. <a href="#separate-by"><code>Separate by</code></a> sections keep their default order, and one group order is shared by every section.</li>
 <li>It is stored per (numerical feature, <code>Color by</code>, <code>Separate by</code>) combination. Groups you did not move keep their relative order, and groups that turn up later are appended rather than resetting your arrangement.</li>
@@ -705,7 +703,7 @@ Important
 </section>
 <section id="comparison-widget" class="level2" data-number="16.7">
 <h2 data-number="16.7" class="anchored" data-anchor-id="comparison-widget"><span class="header-section-number">16.7</span> Comparison Widget</h2>
-<p>The comparison widget forms pairs from the x-axis groups defined by <a href="./data_analysis.html#color-by">Color by</a> — labeled <code>Group by</code> when <a href="#subcolor-by"><code>Subcolor by</code></a> is on. Pairs run left to right after any <a href="#reorder-x-axis-groups">custom x-axis order</a> is applied. Five groups produce <span class="math inline">\(\binom{5}{2} = 10\)</span> pairs, so the number of comparisons grows quickly. Use two widgets to keep the comparisons of interest:</p>
+<p>The comparison widget forms pairs from the x-axis groups defined by <a href="./data_analysis.html#color-by">Color by</a> — labeled <code>Group by</code> when <a href="#subcolor-by"><code>Subcolor by</code></a> is on. Five groups produce <span class="math inline">\(\binom{5}{2} = 10\)</span> pairs, so the number of comparisons grows quickly. Use two widgets to keep the comparisons of interest:</p>
 <ul>
 <li><p>A selection widget shows all possible pairs by default; deselect those you do not need.</p></li>
 <li><p>A threshold widget filters out comparisons whose effect size falls below the threshold.</p></li>
@@ -742,7 +740,7 @@ Important
 </section>
 <section id="effect-size" class="level2" data-number="16.8">
 <h2 data-number="16.8" class="anchored" data-anchor-id="effect-size"><span class="header-section-number">16.8</span> Effect Size</h2>
-<p>Complementary to statistical tests, which address “is there a difference?”, effect size metrics answer “how large is the difference?”, enabling cross-study comparison. FLIM Playground offers two effect size calculation methods, Glass’s Delta and Absolute Cohen’s d, each can be in mean or median form.</p>
+<p>Complementary to statistical tests, which address “is there a difference?”, effect size metrics answer “how large is the difference?”, enabling cross-study comparison. FLIM Playground offers two effect size calculation methods, Glass’s Delta and Absolute Cohen’s d, each in a mean or median form.</p>
 <section id="glasss-delta" class="level3" data-number="16.8.1">
 <h3 data-number="16.8.1" class="anchored" data-anchor-id="glasss-delta"><span class="header-section-number">16.8.1</span> Glass’s Delta</h3>
 <p>Mean (<span class="math inline">\(\bar{X}\)</span>) form: <span class="math display">\[
@@ -773,7 +771,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><span class="math inline">\(\operatorname{MAD}\)</span> stands for <a href="https://en.wikipedia.org/wiki/Median_absolute_deviation">median absolute deviation</a>. It is scaled by <span class="math inline">\(C = 1 / \Phi^{-1}(0.75) \approx 1.4826\)</span> to be asymptotically consistent with the standard deviation under normality. The app uses <code>scipy.stats.median_abs_deviation</code> with <code>scale="normal"</code> to apply this multiplier. <strong>The median forms of Glass’s Delta and Absolute Cohen’s d are not reported in the literature.</strong></p>
+<p><span class="math inline">\(\operatorname{MAD}\)</span> stands for <a href="https://en.wikipedia.org/wiki/Median_absolute_deviation">median absolute deviation</a>. It is scaled by <span class="math inline">\(C = 1 / \Phi^{-1}(0.75) \approx 1.4826\)</span> to be asymptotically consistent with the standard deviation under normality. The app uses <code>scipy.stats.median_abs_deviation</code> with <code>scale="normal"</code> to apply this multiplier. <strong>To our knowledge, the median forms of Glass’s Delta and Absolute Cohen’s d are not standard in the literature.</strong></p>
 </div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -817,7 +815,7 @@ s_{\tilde{p}}
 <h2 data-number="16.9" class="anchored" data-anchor-id="statistical-test"><span class="header-section-number">16.9</span> Statistical Test</h2>
 <p>Statistical tests are performed on the selected comparison pairs that meet the effect size threshold (if users choose to calculate effect sizes). The statistical tests supported are:</p>
 <ul>
-<li>Independent t-test (student’s t-test, for equal variances)</li>
+<li>Independent t-test (Student’s t-test, for equal variances)</li>
 <li>Welch’s t-test (for unequal variances)</li>
 </ul>
 <p>FLIM Playground uses <code>scipy.stats.ttest_ind</code> to perform the independent t-test and <code>scipy.stats.ttest_ind</code> with <code>equal_var=False</code> to perform the Welch’s t-test.</p>

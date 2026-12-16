@@ -544,7 +544,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td>FLIM with <code>Lifetime fit free</code> and <code>IRF</code> calibration</td>
-<td><a href="./irf_calibration.html#fit-free-calibration">IRF shift</a>; a raw lifetime fit supplies its fitted shift when both extractors are selected</td>
+<td><a href="./irf_calibration.html#fit-free-calibration">IRF shift</a></td>
 </tr>
 <tr class="odd">
 <td>QPI with <code>Dry-mass statistics</code> or <code>Spatial texture</code></td>
@@ -554,7 +554,7 @@ ul.task-list li input[type="checkbox"] {
 </table>
 <p>For FLIM shift calibration, review the left-hand settings and click <strong>Optimize for Shifts</strong>. In a workflow that also requires QPI correction, this button is <strong>Calibrate channels</strong>. QPI-only background calibration opens directly after <strong>Start calibration</strong>.</p>
 <p>Fluorescence lifetime standard calibration is applied during <a href="./lifetime_fit_free.html#fit-free-standard-calibration">phasor extraction</a>. It does not require an interactive IRF shift unless that channel also performs raw lifetime fitting. A QPI channel selecting only morphology does not require background calibration.</p>
-<p>When every required channel is ready, click <strong>Confirm calibration for each channel</strong>. Confirmation automatically updates the same metadata record with the chosen settings.</p>
+<p>When every required channel is ready, click <strong>Confirm calibration for each channel</strong>.</p>
 </section>
 </section>
 <section id="feature-extraction" class="level2" data-number="4.3">
@@ -588,6 +588,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="save-results" class="level2" data-number="4.4">
 <h2 data-number="4.4" class="anchored" data-anchor-id="save-results"><span class="header-section-number">4.4</span> Save Results</h2>
 <p>The completed table is automatically written as <code>single_cell_features_&lt;timestamp&gt;.csv</code> in the source folder. The page shows a preview and the saved path.</p>
+<p>Most feature columns are named <code>&lt;extractor&gt;_&lt;channel&gt;: &lt;feature&gt;</code>, for example <code>Lifetime fit_nadh: tm</code>. Data Analysis uses that prefix to put each extractor and channel in its own <a href="./data_analysis_config.html#feature-group-management">feature group</a>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
@@ -598,7 +599,7 @@ ul.task-list li input[type="checkbox"] {
 <figcaption>Inspect the extracted table and its automatically saved CSV path.</figcaption>
 </figure>
 </div>
-<p>If saving the features fails, correct the reported problem and click <strong>Retry exporting features</strong>. This saves the calculated table without rerunning extraction. The <a href="./fov_metadata.html#result-preview-and-automatic-save">metadata CSV</a> records the input files, extraction settings, and confirmed calibration; new runs begin from a source folder.</p>
+<p>If saving the features fails, correct the reported problem and click <strong>Retry exporting features</strong>. This saves the calculated table without rerunning extraction.</p>
 
 
 </section>

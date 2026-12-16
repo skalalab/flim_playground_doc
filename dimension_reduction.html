@@ -483,7 +483,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#shared-interface-components" id="toc-shared-interface-components" class="nav-link active" data-scroll-target="#shared-interface-components"><span class="header-section-number">20.1</span> Shared Interface Components</a></li>
+  <li><a href="#controls" id="toc-controls" class="nav-link active" data-scroll-target="#controls"><span class="header-section-number">20.1</span> Controls</a></li>
   <li><a href="#separate-by" id="toc-separate-by" class="nav-link" data-scroll-target="#separate-by"><span class="header-section-number">20.2</span> Separate by</a></li>
   <li><a href="#hyperparameter-widget" id="toc-hyperparameter-widget" class="nav-link" data-scroll-target="#hyperparameter-widget"><span class="header-section-number">20.3</span> Hyperparameter Widget</a>
   <ul class="collapse">
@@ -520,7 +520,7 @@ ul.task-list li input[type="checkbox"] {
 <p>To represent and visualize high-dimensional data in a meaningful way and help users interpret the data, dimension reduction methods project the data into a lower-dimensional space. Three popular dimension reduction methods are often used: UMAP, PCA, and t-SNE.</p>
 <p>Principal Component Analysis (PCA) is a linear dimension reduction method that projects the data onto the directions of the largest variance. It is fast, deterministic, and easier to interpret (the percentage of variance explained by each principal component is reported on the axis labels), but it is limited by the linear nature of the projection. For a detailed discussion of PCA, please refer to <a href="https://github.com/skalalab/dimension_reduction/blob/main/pca.ipynb">this post</a>.</p>
 <p>Uniform Manifold Approximation and Projection (UMAP) and t-Distributed Stochastic Neighbor Embedding (t-SNE) are non-linear dimension reduction methods that can capture more complex patterns in the data. They are more flexible and can handle non-linear relationships between features, but they are more computationally expensive, less interpretable, not deterministic (FLIM Playground uses the random seed <code>42</code> to make them reproducible, unless UMAP runs in <a href="#umap">parallel</a>), and dependent on the hyperparameters. Here is a <a href="https://pair-code.github.io/understanding-umap/">post</a> that explains how UMAP and t-SNE work at a high level and the meaning of some of the hyperparameters.</p>
-<p>Select at least two numerical features. The app removes rows missing any selected feature, standardizes each feature to a z-score, and fits one two-dimensional embedding to the remaining filtered observations.</p>
+<p>Select at least two <a href="./data_analysis.html#multivariate-analysis">numerical features</a>. The app removes rows missing any selected feature, standardizes each feature to a z-score, and fits one two-dimensional embedding to the remaining filtered observations.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
@@ -531,15 +531,9 @@ ul.task-list li input[type="checkbox"] {
 <figcaption>UMAP of the <code>0-control</code> and <code>IAA</code> treatments, colored by <code>cell_line</code>, with <code>Separate by</code> left empty.</figcaption>
 </figure>
 </div>
-<section id="shared-interface-components" class="level2" data-number="20.1">
-<h2 data-number="20.1" class="anchored" data-anchor-id="shared-interface-components"><span class="header-section-number">20.1</span> Shared Interface Components</h2>
-<ul>
-<li>On the left, users can use the <a href="./data_analysis.html#multivariate-analysis">selection widgets</a> to select multiple numerical features from each feature group.<br>
-</li>
-<li>On the top right, users can use the <a href="./data_analysis.html#filter-widgets">filters</a> to subset the data to find the groups of interest.</li>
-<li>Below the filters, use <code>Color by</code>, <code>Opacity by</code>, and <code>Shape by</code> to encode categorical features, and <a href="#separate-by"><code>Separate by</code></a> to add category highlight maps.</li>
-<li>On the bottom right, users can change the plot style using the <a href="./data_analysis.html#plotting-configuration-widgets">plot styling widgets</a>.</li>
-</ul>
+<section id="controls" class="level2" data-number="20.1">
+<h2 data-number="20.1" class="anchored" data-anchor-id="controls"><span class="header-section-number">20.1</span> Controls</h2>
+<p>Below the <a href="./data_analysis.html#filter-widgets">filters</a>, use <code>Color by</code>, <code>Opacity by</code>, and <code>Shape by</code> to encode categorical features, and <a href="#separate-by"><code>Separate by</code></a> to add category highlight maps.</p>
 </section>
 <section id="separate-by" class="level2" data-number="20.2">
 <h2 data-number="20.2" class="anchored" data-anchor-id="separate-by"><span class="header-section-number">20.2</span> Separate by</h2>

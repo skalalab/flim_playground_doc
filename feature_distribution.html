@@ -512,7 +512,7 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#shared-interface-components" id="toc-shared-interface-components" class="nav-link active" data-scroll-target="#shared-interface-components"><span class="header-section-number">18.1</span> Shared Interface Components</a></li>
+  <li><a href="#controls" id="toc-controls" class="nav-link active" data-scroll-target="#controls"><span class="header-section-number">18.1</span> Controls</a></li>
   <li><a href="#log-scale-axes" id="toc-log-scale-axes" class="nav-link" data-scroll-target="#log-scale-axes"><span class="header-section-number">18.2</span> Log-scale Axes</a></li>
   <li><a href="#separate-by" id="toc-separate-by" class="nav-link" data-scroll-target="#separate-by"><span class="header-section-number">18.3</span> Separate by</a></li>
   <li><a href="#collapse-by" id="toc-collapse-by" class="nav-link" data-scroll-target="#collapse-by"><span class="header-section-number">18.4</span> Collapse by</a></li>
@@ -550,14 +550,9 @@ window.Quarto = {
 
 
 <p>This method visualizes the distribution of two numerical features on a scatter plot. It helps reveal patterns such as correlations, clusters, trends, or outliers.</p>
-<section id="shared-interface-components" class="level2" data-number="18.1">
-<h2 data-number="18.1" class="anchored" data-anchor-id="shared-interface-components"><span class="header-section-number">18.1</span> Shared Interface Components</h2>
-<ul>
-<li>On the left, users can use the <a href="./data_analysis.html#bivariate-analysis">selection widgets</a> to select the two numerical features on the x-axis and y-axis.</li>
-<li>On the top right, users can use the <a href="./data_analysis.html#filter-widgets">filters</a> to subset the data to find the groups of interest.</li>
-<li>Below the filters, choose <code>Color by</code>, <a href="#separate-by"><code>Separate by</code></a>, and <a href="#collapse-by"><code>Collapse by</code></a>. The <strong>Opacity | Shape</strong> selector shares one categorical column picker; only the selected encoding is applied. These point encodings preserve the groups used for marginal distributions, correlation, regression, and GMM fitting.</li>
-<li>On the bottom right, users can change the plot style using the <a href="./data_analysis.html#plotting-configuration-widgets">plot styling widgets</a>.</li>
-</ul>
+<section id="controls" class="level2" data-number="18.1">
+<h2 data-number="18.1" class="anchored" data-anchor-id="controls"><span class="header-section-number">18.1</span> Controls</h2>
+<p>Select an <a href="./data_analysis.html#bivariate-analysis">X and a Y feature</a>. Below the <a href="./data_analysis.html#filter-widgets">filters</a>, choose <code>Color by</code>, <a href="#separate-by"><code>Separate by</code></a>, <a href="#collapse-by"><code>Collapse by</code></a>, and a <a href="./data_analysis.html#opacity-and-shape-by">point encoding</a>: Opacity or Shape.</p>
 </section>
 <section id="log-scale-axes" class="level2" data-number="18.2">
 <h2 data-number="18.2" class="anchored" data-anchor-id="log-scale-axes"><span class="header-section-number">18.2</span> Log-scale Axes</h2>
@@ -622,7 +617,6 @@ window.Quarto = {
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Each ellipse represents a subcomponent of the GMM.</p>
 <ul>
 <li><p>Center of the ellipse is the mean of the subcomponent (<span class="math inline">\(\mu_x, \mu_y\)</span>).</p></li>
 <li><p>The ellipse is rotated by <span class="math inline">\(\theta = \arctan2\!\left(v_{1y}, v_{1x} \right)\)</span>, where <span class="math inline">\(\mathbf{v}_1 = \begin{bmatrix} v_{1x} \\ v_{1y} \end{bmatrix}\)</span> is the first eigenvector of the covariance matrix, so that the major axis of the ellipse is aligned with the eigenvector corresponding to the largest eigenvalue.</p></li>
@@ -631,7 +625,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>The plot shows ellipses for each fitted component in every separation category and color group. Each category’s ellipses and regression line are drawn in its own panel, while the shared overview shows the points and legend. Click a category panel to promote its fits into the main plot.</p>
+<p>Each category’s ellipses and regression line are drawn in its own panel, while the shared overview shows the points and legend. Click a category panel to promote its fits into the main plot.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
@@ -656,7 +650,7 @@ Tip
 <p>Use the chart’s <strong>Fullscreen</strong> control to inspect a tall plot with both marginal distributions visible.</p>
 </div>
 </div>
-<p>Tables below the plot report each component’s <strong>X (mean ± SD)</strong>, <strong>Y (mean ± SD)</strong>, and <strong>Weight</strong>. These describe the fitted Gaussian components using soft membership probabilities. They can differ from the mean, SD, and fraction of observations assigned to each component by the hard assignment rule.</p>
+<p>Tables below the plot report each component’s <strong>X (mean ± SD)</strong>, <strong>Y (mean ± SD)</strong>, and <strong>Weight</strong>. As in the <a href="./feature_histogram.html#fit-gaussian-mixture-models">1D GMM</a>, these are fitted values and can differ from statistics of the rows assigned to each component.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
@@ -681,14 +675,12 @@ Tip
 <figcaption>The download adds the named GMM assignment column to the analyzed data.</figcaption>
 </figure>
 </div>
-<p>Default labels are <code>{color_group}_group1</code>, <code>{color_group}_group2</code>, and so on. With <code>Separate by</code>, they include the category as <code>{category}::{color_group}_group1</code>, or <code>{category}_group1</code> if <code>Color by</code> is empty. Giving several components the same name combines their exported labels without changing the fit. The <a href="./feature_histogram.html#export-labeled-data">naming rules</a> are shared with the 1D GMM.</p>
-<p>The CSV includes all analyzed categories, even when one panel is promoted. It contains rows passing the filters with both selected measurements present, plus the label column; after collapse each row represents one averaged group. Selected measurements retain any logarithmic transformation used in the analysis. Unassigned rows have empty labels, and a download is offered when at least one group has generated labels.</p>
-<p>On reupload, review the label column and assign it <strong>Categorical</strong> to use it for filtering and grouping. The <a href="./data_analysis.html#export-workflow-as-python-script">exported Python script</a> records the fit, category layout, any promoted panel, collapse, and naming settings. Set <code>SAVE_DERIVED_DATA = True</code> in the script to also write the labeled CSV.</p>
+<p>The CSV includes all analyzed categories, even when one panel is promoted, and only rows with both selected measurements present. Default labels, naming, the CSV’s contents, and reupload otherwise work as in the <a href="./feature_histogram.html#export-labeled-data">1D GMM export</a>.</p>
 </section>
 </section>
 <section id="correlation-coefficient" class="level2" data-number="18.7">
 <h2 data-number="18.7" class="anchored" data-anchor-id="correlation-coefficient"><span class="header-section-number">18.7</span> Correlation coefficient</h2>
-<p><strong>Pearson’s correlation coefficient <span class="math inline">\(r\)</span> and its p-value appear below the plot for each separation category and color group</strong>. The coefficient ranges from <span class="math inline">\(-1\)</span> to <span class="math inline">\(1\)</span>: its sign gives the direction of a linear association, and values near zero indicate a weak linear association.</p>
+<p>Pearson’s correlation coefficient <span class="math inline">\(r\)</span> and its p-value appear below the plot for each separation category and color group. The coefficient ranges from <span class="math inline">\(-1\)</span> to <span class="math inline">\(1\)</span>: its sign gives the direction of a linear association, and values near zero indicate a weak linear association.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
