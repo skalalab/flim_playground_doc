@@ -1,8 +1,8 @@
 # Lifetime Features (Fit-Free) {#sec-lifetime-fit-free}
 
-Phasor analysis provides a fast, model-free view of lifetimes by transforming fluorescence decays into phasor coordinates through a Fourier transform. This approach is considered "fit-free" because it does not require iterative curve fitting or predefined decay models—each decay is mapped directly to a point on the [phasor plot](#sec-phasor-analysis). It has the nice property that mono-exponential decays fall on the universal semicircle while mixtures lie inside as linear combinations, so clusters reveal distinct species and their fractional contributions. FLIM Playground currently extracts cell-level phasor features: `G(1st)`, `S(1st)`, `Tau_phase`, `Tau_mod`, `G(2nd)`, and `S(2nd)`. (Datasets extracted before this feature was renamed use `Tau_m`, which Data Analysis still recognizes.)
+Phasor analysis provides a fast, model-free view of lifetimes by transforming fluorescence decays into phasor coordinates through a Fourier transform. This approach is considered "fit-free" because it does not require iterative curve fitting or predefined decay models—each decay is mapped directly to a point on the [phasor plot](#sec-phasor-analysis). It has the nice property that mono-exponential decays fall on the universal semicircle while mixtures lie inside as linear combinations, so clusters reveal distinct species and their fractional contributions. FLIM Playground currently extracts cell-level phasor features: `G(1st)`, `S(1st)`, `Tau_phase`, `Tau_mod`, `G(2nd)`, and `S(2nd)`. Data Analysis also recognizes `Tau_m`, the name `Tau_mod` has in older datasets.
 
-Fit-free features in the final dataset are prefixed by the combination of the feature extractor name (i.e. `Lifetime fit free`) and the channel name, allowing [Data Analysis](#sec-data-analysis) to group the features. For example, `Lifetime fit free_nadh: G(1st)` means the $g$ coordinate for this cell in the NAD(P)H channel.
+Columns follow the [naming rule](numerical_feature_extraction.qmd#save-results): for example, `Lifetime fit free_nadh: G(1st)` is the cell's $g$ coordinate in the NAD(P)H channel.
 
 ## Preprocessing
 
@@ -13,12 +13,18 @@ Two preprocessing steps are then applied, and they are independent of each other
 - **Offset subtraction** <a id="offset-subtraction"></a> works the same way for every FLIM input type and every [calibration method](data_extraction_config.qmd#calibration-method). The [Fit free background subtraction method](data_extraction_config.qmd#fit-free-background) setting chooses how the offset is estimated from each cell's own decay curve, or turns it off:
   - `Tail mean` (default): the mean of the last 10% of the time bins is subtracted.
   - `Pre-rise median`: the median of the bins before the rise, stopping 5 bins short of the peak, is subtracted. When the peak is in the first 10 bins, the last 30 bins are used instead. The estimate is never below zero. FLIMKit estimates background the same way.
-  - `No correction`: the curve is used as given.
+  - `No correction`: the curve is used as given. Use it for decays already offset-removed.
 
   Bins that go negative after subtraction are kept. In bins with little fluorescence, noise scatters around zero; setting the negative values to zero would add counts there and bias the phasor.
 
-  Both estimates assume the bins they read hold only background. At 80 MHz, fluorescence with lifetimes beyond about 2 ns has not died out when the next pulse arrives, so it is still in the tail and before the rise, and either estimate removes some of it. `Pre-rise median` subtracts nothing from low-count decays whose early bins are mostly zero, and when few bins precede the rise its region can include the rising edge, which makes the estimate too high. A curve left with no positive total gives empty phasor values. Use `No correction` for decays already offset-removed. The IRF and the fluorescence lifetime standard are used without offset subtraction. This per-cell baseline is unrelated to the `offset` parameter fitted during [lifetime fitting](lifetime_fit.qmd).
-- **IRF shifting** is applied only when the chosen calibration method is IRF shift calibration. The IRF is shifted using the shift values as described in the [Shift IRF step](irf_calibration.qmd#shift-irf). Under fluorescence lifetime standard calibration, no IRF shift is applied.
+  Limits of the two estimates:
+
+  - Both assume the bins they read hold only background. At 80 MHz, fluorescence with lifetimes beyond about 2 ns has not died out when the next pulse arrives, so either estimate removes some of it.
+  - `Pre-rise median` subtracts nothing from low-count decays whose early bins are mostly zero. When few bins precede the rise, its region can include the rising edge, which makes the estimate too high.
+  - A curve left with no positive total gives empty phasor values.
+
+  The IRF and the fluorescence lifetime standard are used without offset subtraction. This per-cell baseline is unrelated to the `offset` parameter fitted during [lifetime fitting](lifetime_fit.qmd).
+- **IRF shifting** is applied only when the chosen calibration method is IRF shift calibration. The IRF is shifted using the shift values as described in the [Shift IRF step](irf_calibration.qmd#shift-irf).
 
 ## Calibration method
 
@@ -26,7 +32,7 @@ In [Home → Configuration](data_extraction_config.qmd#calibration-method), choo
 
 ### IRF
 
-Provide an IRF for each channel that uses this method, then complete [fit-free IRF calibration](irf_calibration.qmd#fit-free-calibration). The app shifts the IRF using the selected shift values and calculates its first- and second-harmonic phasors. It divides each cell's raw phasor by the shifted IRF phasor at the same harmonic.
+Provide an IRF for each channel that uses this method, then complete [fit-free IRF calibration](irf_calibration.qmd#fit-free-calibration).
 
 ### Fluorescence lifetime standard {#fit-free-standard-calibration}
 
@@ -35,10 +41,6 @@ Provide an IRF for each channel that uses this method, then complete [fit-free I
 ```
 
 Provide a calibration dye with a known lifetime, enter that lifetime in **nanoseconds**, and set each channel's standard-file suffix. This method does not apply an IRF shift to the phasor calculation.
-
-The app calculates the standard's measured phasor separately at each harmonic. PhasorPy's [`lifetime.phasor_calibrate`](https://www.phasorpy.org/docs/stable/api/lifetime/#phasorpy.lifetime.phasor_calibrate) uses those measurements and the known lifetime to correct each cell's phasor at the matching harmonic.
-
-Selecting raw `Lifetime fit` as well still requires [IRF shift calibration for fitting](irf_calibration.qmd#fit-calibration); the standard only calibrates the phasor features.
 
 ## Phasor features
 
@@ -117,7 +119,7 @@ g_2nd, s_2nd = lifetime.phasor_calibrate(
 )
 ```
 
-The laser rate is entered in **MHz** in [Numerical source settings](fov_metadata.qmd#metadata-decay-info) or [Configuration](data_extraction_config.qmd#laser-frequency), then stored internally as `laser_rate` in **GHz**. PhasorPy expects **MHz**, so both calls multiply the stored value by 1000: an entered `80` MHz is stored as `0.08` GHz and passed to PhasorPy as `80` MHz. The `reference_dye_lifetime` remains in **nanoseconds**. Using `harmonic=2` calibrates the second-harmonic coordinates at twice the laser frequency.
+The [laser rate](data_extraction_config.qmd#laser-frequency) you enter in MHz is stored as `laser_rate` in **GHz**, so both calls pass `laser_rate * 1000` to PhasorPy, which expects MHz. `reference_dye_lifetime` is in **nanoseconds**, and `harmonic=2` calibrates at twice the laser frequency.
 
 ### Step 3: phasor-derived lifetime
 

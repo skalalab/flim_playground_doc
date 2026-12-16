@@ -4,7 +4,7 @@ Data Analysis lets you explore a table of measurements with interactive plots, s
 
 ## General Workflow
 
-1. [Upload your table](#input), check the guessed column roles, and click **Use for this upload**. A saved profile that matches the headers exactly skips this check.
+1. [Upload your table](#input), check the guessed column roles, and click **Use for this upload**.
 2. Choose an analysis type and method on the left, then select its [numerical features](#numerical-selection-widgets).
 3. Use the [categorical and numerical filters](#filter-widgets) to select the observations to analyze. Later controls operate on this filtered dataset. To filter or group by something the table has no column for, such as treatments merged by pathway or a lifetime cut into ranges, first [create a categorical feature](#create-categorical-features).
 4. Choose [groups and visual encodings](#visual-channels-widgets). In Feature Comparison, 2D Feature Distribution and Hierarchical Clustering, **Collapse by** can replace individual observations with one mean per category within each analysis group; in Phasor Plot it draws those means over the observations.
@@ -32,9 +32,9 @@ The same uploader handles extraction results and tables from other sources, in b
 
 Tables too large for memory are refused rather than crashing the app (desktop: up to 2 GB and half the free memory; online demo: up to 5,000,000 cells). The online demo keeps uploads in memory only while in use, never on disk; use it for non-sensitive data.
 
-A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose **Use for this upload** or save a reusable profile. To change them later, click **✏️ Column roles** below the upload summary. See the [configuration walkthrough](data_analysis_config.qmd).
+After upload, the [column editor](data_analysis_config.qmd) opens to check the guessed roles and groups, unless a saved profile already matches. To change them later, click **✏️ Column roles** below the upload summary.
 
-A table sent from Data Extraction by [Continue to Data Analysis](categorical_feature_extraction.qmd#continue-to-data-analysis) is loaded without an upload, and the page names it below the empty uploader. Its column editor is skipped when no guess is flagged and no column is set to Ignore. Upload a table to replace it.
+A table sent from Data Extraction by [Continue to Data Analysis](categorical_feature_extraction.qmd#continue-to-data-analysis) is loaded without an upload, and the page names it below the empty uploader. Upload a table to replace it.
 
 ### Requirements
 
@@ -42,14 +42,12 @@ Use a plain table with column headers on the first row, one observation per row,
 
 ### Column roles {#column-roles}
 
-Each column has one role. The app suggests roles after upload; adjust them according to what the values mean.
+Each column has one role. The app suggests roles after upload; adjust them in the [column editor](data_analysis_config.qmd#id-config) according to what the values mean.
 
-- **Row ID** identifies an individual observation in [hover text](#unique-id-hover), such as a cell or flower. This role is optional and can belong to at most one column. Its values must be nonmissing and unique after conversion to text. Without an assigned Row ID, the app creates row numbers from `1` through the number of input rows. See [automatic row numbering and changing identifiers](data_analysis_config.qmd#identifiers-config).
+- **Row ID** identifies an individual observation in [hover text](#unique-id-hover), such as a cell or flower. This role is optional and can belong to at most one column. Its values must be nonmissing and unique after conversion to text. See [automatic row numbering and changing identifiers](data_analysis_config.qmd#identifiers-config).
 - **Categorical** supplies labels for [filters](#categorical-filters) and visual grouping, such as species, treatment, day, or patient. Numeric codes can be categorical when they represent labels rather than quantities. Field-of-view labels such as `image_name` also use this role. Categories are stored as text. If every nonmissing value in a numeric category column is a whole number, labels use `1` rather than `1.0`; missing values become `N/A`. After upload, you can [create more categorical features](#create-categorical-features) from existing columns.
-- **Numerical** supplies measurements for plotting and analysis, such as length, intensity, or lifetime. At least one column with this role must contain usable numbers. Numerical columns can be organized into [feature groups](data_analysis_config.qmd#feature-group-management), each providing a dropdown in the feature pickers.
+- **Numerical** supplies measurements for plotting and analysis, such as length, intensity, or lifetime. Numerical columns can be organized into [feature groups](data_analysis_config.qmd#feature-group-management), each providing a dropdown in the feature pickers.
 - **Ignore** excludes a column from analysis while recording its header in the profile, so future uploads can still be matched to the complete table structure.
-
-Use the column's **Role** dropdown to change how it is used, then click **Use for this upload** or save the profile. For example, assigning Categorical to a numeric treatment code makes it available as a category filter. Changing a Numerical column to another role removes its feature-group assignment. See the [column-review walkthrough](data_analysis_config.qmd#id-config).
 
 ::: {.callout-tip #feature-recognition}
 If a **numerical feature** is missing from the feature pickers, including `Uncategorized Features`, first check that its Role is Numerical in the column review. Then inspect its values for stray text such as `--`. If non-numeric values account for **1% or less** of the column's non-empty values, the app converts the column to numeric, replaces those cells with NaN, and reports their count. Above that threshold, the column remains text and cannot be used as a numerical feature until those values are cleaned, even if most values are numbers.
@@ -98,7 +96,17 @@ A categorical feature can be built from columns the table already has, without e
 
 ![The redox ratio cut at 0.88 into two ranges, renamed 1 low and 2 high.](analysis_ui_shots/create_categorical_split.png){width=100% fig-align=center fig-alt="Create from A numerical feature. The name is redox_level, the feature is Derived: redox_ratio with min 0.4695, median 0.8775 and max 0.9646, and Split at holds 0.88. The boxes for <= 0.88 and > 0.88 are renamed 1 low and 2 high, above a note on how ranges are ordered and merged. The preview reads 2 values: 1 low (7,323 rows), 2 high (6,778 rows)."}
 
-Below the fields, a line previews the values the feature will have and how many rows each holds. **Create** adds the feature and closes the form; the arrow beside it closes the form and keeps what you typed. Opening **✏️ Column roles** clears a half-filled form; features already created are kept. Once a feature exists, the download icon beside **➕ Categorical feature** saves the uploaded table, every row, with the created features added as columns, as a CSV. Create refuses a name the table or another created feature already uses, a group or range named `All`, `Except:`, or `the rest`, which have their own meaning in the app, and a feature that gives every row the same value.
+Below the fields, a line previews the values the feature will have and how many rows each holds.
+
+- **Create** adds the feature and closes the form; the arrow beside it closes the form and keeps what you typed.
+- Opening **✏️ Column roles** clears a half-filled form; features already created are kept.
+- Once a feature exists, the download icon beside **➕ Categorical feature** saves the uploaded table as a CSV, every row, with the created features added as columns.
+
+**Create** refuses:
+
+- a name the table or another created feature already uses;
+- a group or range named `All`, `Except:`, or `the rest`, which have their own meaning in the app;
+- a feature that gives every row the same value.
 
 The new feature works like a Categorical column of the file: it gets a [filter](#categorical-filters) and can be chosen in `Color by`, `Separate by`, `Collapse by`, the point encodings, and [`Classify by`](classification.qmd#method-specific-components).
 
@@ -108,7 +116,7 @@ Open the form again to see the features you created, each with its definition an
 
 Created features belong to the current upload. They are not saved to a profile, and another upload starts without them. If you [edit the column roles](data_analysis_config.qmd) so a source column is no longer Categorical, or no longer Numerical for a split, the feature is removed with a notice. The [exported script](#export-workflow-as-python-script) recreates them.
 
-A feature split from a Numerical column describes that column. [Feature Comparison](feature_comparison.qmd#shared-interface-components) warns when its groups were split from the plotted feature, and [Classification](classification.qmd#method-specific-components) refuses it in `Classify by` while its source column is among the selected features.
+Groups split from a Numerical column differ in that column by construction, so using them to compare or predict that column can be circular. [Feature Comparison](feature_comparison.qmd#shared-interface-components) warns when its groups were split from the plotted feature, and [Classification](classification.qmd#method-specific-components) refuses it in `Classify by` while its source column is among the selected features.
 
 ### Filter Widgets
 
@@ -119,9 +127,13 @@ Use categorical filters to select observations by treatment, day, or other label
 
 Use `Except:` when it is easier to name the categories to leave out. For example, select `Except:` and one value in an `image_name` filter to keep every other field of view. The exclusion is evaluated against the current data, so categories added by widening another filter are included unless you excluded them explicitly.
 
-The filters work as a set rather than in sequence: each one offers only the categories that still have data under everything else you have selected. That means you can approach a subset from whichever direction is natural — narrowing `treatment` first and then `day` leaves you the same options as doing it the other way around — and no combination is out of reach because of the order the categorical features happen to be listed in your configuration.
+The filters work as a set: each one offers only the categories that still have data under everything else you have selected.
+
+::: {.callout-note collapse="true" title="How the filters work together"}
+You can approach a subset from whichever direction is natural — narrowing `treatment` first and then `day` leaves you the same options as doing it the other way around — and no combination is out of reach because of the order the categorical features happen to be listed in your configuration.
 
 One consequence is worth knowing about. Tightening one filter can deselect a choice you made elsewhere. Say you have fields of view picked out under `image_name` and then narrow `cell_line` to `Panc1`: every MCF7 field of view among them is left with no rows. Rather than hand you an empty plot, FLIM Playground deselects those fields of view and tells you which selection ruled them out.
+:::
 
 #### Numerical Filters
 
@@ -157,7 +169,7 @@ Visual encodings map categories to color, opacity, or marker shape, making patte
 
 #### Color by
 
-Choose one or more categorical features in `Color by`. Each distinct combination receives a color; combined labels use `::` between categories. In Feature Comparison, these groups also define the x-axis positions. When its [`Subcolor`](feature_comparison.qmd#subcolor-by) mode is selected, `Color by` becomes `Group by`: it still defines the comparisons, while the selected subcolor column supplies point colors.
+Choose one or more categorical features in `Color by`. Each distinct combination receives a color; combined labels use `::` between categories. In Feature Comparison, these groups also define the x-axis positions. In its [`Subcolor`](feature_comparison.qmd#subcolor-by) mode, `Color by` is renamed `Group by`.
 
 Leave the grouping picker empty to analyze all filtered observations as one group. In Classification, [`Classify by`](classification.qmd#method-specific-components) defines the labels the classifier learns instead.
 
@@ -208,7 +220,15 @@ With `Collapse by`, the hover identifies the category and the number of observat
 
 Under **Plot Styling**, adjust `Point Size` for point plots, `Axis Label Font Size`, `Legend Font Size`, and `Color Map` when color groups are present. Available palettes include `tab10`, `tab20`, `colorblind`, `Set1`–`Set3`, `Pastel1`, `Pastel2`, `Accent`, `viridis`, `plasma`, `inferno`, `magma`, and `cividis`.
 
-`Show group counts (n) in legend` adds counts where supported. Counts refer to the points used in the analysis: individual observations, or category means when `Collapse by` is active. Phasor Plot always counts observations, because its means are drawn over them. When `Separate by` is active, Phasor counts only points from the selected separation category, while 2D Feature Distribution keeps one shared legend whose counts come from the full filtered table. Histogram panels report their own group counts; Dimension Reduction's shared legend reports counts for the full embedding; Hierarchical Clustering counts the heatmap columns in each category of each label bar.
+`Show group counts (n) in legend` adds counts where supported. Counts refer to the points used in the analysis: individual observations, or category means when `Collapse by` is active. Some methods count differently:
+
+| Method | What the legend counts |
+| --- | --- |
+| Phasor Plot | Always observations, because its means are drawn over them; with `Separate by`, only those in the selected category |
+| 2D Feature Distribution with `Separate by` | The full filtered table, in one shared legend |
+| Feature Histogram | Each panel's own groups |
+| Dimension Reduction | The full embedding, in one shared legend |
+| Hierarchical Clustering | Heatmap columns in each category of each label bar |
 
 Classification places its font-size controls between the metric tables and the ROC/confusion-matrix plots.
 

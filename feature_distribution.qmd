@@ -2,12 +2,9 @@
 
 This method visualizes the distribution of two numerical features on a scatter plot. It helps reveal patterns such as correlations, clusters, trends, or outliers.
 
-## Shared Interface Components
+## Controls
 
-- On the left, users can use the [selection widgets](data_analysis.qmd#bivariate-analysis) to select the two numerical features on the x-axis and y-axis. 
-- On the top right, users can use the [filters](data_analysis.qmd#filter-widgets) to subset the data to find the groups of interest. 
-- Below the filters, choose `Color by`, [`Separate by`](#separate-by), and [`Collapse by`](#collapse-by). The **Opacity | Shape** selector shares one categorical column picker; only the selected encoding is applied. These point encodings preserve the groups used for marginal distributions, correlation, regression, and GMM fitting.
-- On the bottom right, users can change the plot style using the [plot styling widgets](data_analysis.qmd#plotting-configuration-widgets). 
+Select an [X and a Y feature](data_analysis.qmd#bivariate-analysis). Below the [filters](data_analysis.qmd#filter-widgets), choose `Color by`, [`Separate by`](#separate-by), [`Collapse by`](#collapse-by), and a [point encoding](data_analysis.qmd#opacity-and-shape-by): Opacity or Shape.
 
 ## Log-scale Axes
 
@@ -54,8 +51,6 @@ Each subcomponent is shown by an ellipse that captures approximately 95% of its 
 ::: {.callout-note collapse="true"}
 # How ellipses are drawn
 
-Each ellipse represents a subcomponent of the GMM. 
-
 - Center of the ellipse is the mean of the subcomponent ($\mu_x, \mu_y$).
 
 - The ellipse is rotated by $\theta = \arctan2\!\left(v_{1y}, v_{1x} \right)$, where $\mathbf{v}_1 = \begin{bmatrix} v_{1x} \\ v_{1y} \end{bmatrix}$ is the first eigenvector of the covariance matrix, so that the major axis of the ellipse is aligned with the eigenvector corresponding to the largest eigenvalue. 
@@ -63,7 +58,7 @@ Each ellipse represents a subcomponent of the GMM.
 - The semi-axis lengths are $r\sqrt{\lambda_1}$ and $r\sqrt{\lambda_2}$, where $\lambda_1$ and $\lambda_2$ are the covariance eigenvalues (variances along the principal axes) scaled by $r = \sqrt{\chi^2_{\,\mathrm{df}=2,\,p=0.95}}$ (Mahalanobis distance) that captures approximately 95% of the points in the subcomponent. 
 :::
 
-The plot shows ellipses for each fitted component in every separation category and color group. Each category's ellipses and regression line are drawn in its own panel, while the shared overview shows the points and legend. Click a category panel to promote its fits into the main plot.
+Each category's ellipses and regression line are drawn in its own panel, while the shared overview shows the points and legend. Click a category panel to promote its fits into the main plot.
 
 ![The full-screen plot displays marginal densities, fitted GMM ellipses, and regression lines together.](analysis_ui_shots/feature_distribution_components.png){width=100% fig-align=center fig-alt="Two-feature scatter plot colored by cell line with density curves along the top and right margins, component ellipses, and fitted regression lines."}
 
@@ -73,7 +68,7 @@ Click a legend group to hide or show its points and associated curves. This can 
 Use the chart's **Fullscreen** control to inspect a tall plot with both marginal distributions visible.
 :::
 
-Tables below the plot report each component's **X (mean ± SD)**, **Y (mean ± SD)**, and **Weight**. These describe the fitted Gaussian components using soft membership probabilities. They can differ from the mean, SD, and fraction of observations assigned to each component by the hard assignment rule.
+Tables below the plot report each component's **X (mean ± SD)**, **Y (mean ± SD)**, and **Weight**. As in the [1D GMM](feature_histogram.qmd#fit-gaussian-mixture-models), these are fitted values and can differ from statistics of the rows assigned to each component.
 
 ![Results below the plot report correlation and regression summaries together with editable GMM component tables.](analysis_ui_shots/2d_gmm_table.png){width=100% fig-align=center fig-alt="Bivariate result summaries and GMM tables showing each component's name, X and Y means and standard deviations, and weight."}
 
@@ -85,15 +80,11 @@ Double-click a subpopulation's **Name** in the component table to rename it, and
 
 ![The download adds the named GMM assignment column to the analyzed data.](analysis_ui_shots/2d_gmm_download.png){width=100% fig-align=center fig-alt="Exported column name field and Download 2D GMM data button below the bivariate results."}
 
-Default labels are `{color_group}_group1`, `{color_group}_group2`, and so on. With `Separate by`, they include the category as `{category}::{color_group}_group1`, or `{category}_group1` if `Color by` is empty. Giving several components the same name combines their exported labels without changing the fit. The [naming rules](feature_histogram.qmd#export-labeled-data) are shared with the 1D GMM.
-
-The CSV includes all analyzed categories, even when one panel is promoted. It contains rows passing the filters with both selected measurements present, plus the label column; after collapse each row represents one averaged group. Selected measurements retain any logarithmic transformation used in the analysis. Unassigned rows have empty labels, and a download is offered when at least one group has generated labels.
-
-On reupload, review the label column and assign it **Categorical** to use it for filtering and grouping. The [exported Python script](data_analysis.qmd#export-workflow-as-python-script) records the fit, category layout, any promoted panel, collapse, and naming settings. Set `SAVE_DERIVED_DATA = True` in the script to also write the labeled CSV.
+The CSV includes all analyzed categories, even when one panel is promoted, and only rows with both selected measurements present. Default labels, naming, the CSV's contents, and reupload otherwise work as in the [1D GMM export](feature_histogram.qmd#export-labeled-data).
 
 ## Correlation coefficient
 
-**Pearson's correlation coefficient $r$ and its p-value appear below the plot for each separation category and color group**. The coefficient ranges from $-1$ to $1$: its sign gives the direction of a linear association, and values near zero indicate a weak linear association.
+Pearson's correlation coefficient $r$ and its p-value appear below the plot for each separation category and color group. The coefficient ranges from $-1$ to $1$: its sign gives the direction of a linear association, and values near zero indicate a weak linear association.
 
 ![The output reports Pearson r and its p-value separately from the regression statistics.](analysis_ui_shots/distribution_correlation.png){width=100% fig-align=center fig-alt="Panc1 has Pearson r 0.08 with p 0.0212, and MCF7 has Pearson r 0.17 with p 7.96e-13; regression R squared, slope, and intercept appear alongside each correlation result."}
 

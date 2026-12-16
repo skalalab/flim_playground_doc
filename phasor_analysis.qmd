@@ -8,11 +8,9 @@ After a dataset is loaded, **Phasor Plot is hidden from the Bivariate method sel
 
 ![The complete Phasor Plot screen, with cell-line selection and treatment colors.](analysis_ui_shots/phasor_analysis.png){width=100% fig-align=center fig-alt="Full Phasor Plot interface with dataset upload, NADH channel and first harmonic, filters, Separate by cell_line, Color by treatment, the selected cell-line category, and the phasor chart."}
 
-## Shared Interface Components
+## Controls
 
-- On the top right, users can use the [filters](data_analysis.qmd#filter-widgets) to subset the data to find the groups of interest. 
-- Below the filters, choose `Color by`, [`Separate by`](#separate-by), and [`Collapse by`](#collapse-by). The **Opacity | Shape** selector shares one categorical column picker; only the selected encoding is applied. `Separate by` adds a category selector above the plot.
-- On the bottom right, users can change the plot style using the [plot styling widgets](data_analysis.qmd#plotting-configuration-widgets). 
+Select a [channel and harmonic](#select-phasor-coordinate). Below the [filters](data_analysis.qmd#filter-widgets), choose `Color by`, [`Separate by`](#separate-by), [`Collapse by`](#collapse-by), and a [point encoding](data_analysis.qmd#opacity-and-shape-by): Opacity or Shape.
 
 ## Select Phasor Coordinate 
 

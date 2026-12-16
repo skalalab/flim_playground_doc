@@ -16,6 +16,8 @@ book:
 
 bibliography: references.bib
 csl: https://www.zotero.org/styles/nature
+filters:
+  - color-span.lua
 
 format:
   html:

@@ -18,14 +18,14 @@ After the folder is scanned, the next button reflects whether the selected extra
 | Channel and selected extractor | Calibration to review |
 |---|---|
 | Raw FLIM with `Lifetime fit` | [Reconvolution fitting and IRF shift](irf_calibration.qmd#fit-calibration), including fitting options and time gates |
-| FLIM with `Lifetime fit free` and `IRF` calibration | [IRF shift](irf_calibration.qmd#fit-free-calibration); a raw lifetime fit supplies its fitted shift when both extractors are selected |
+| FLIM with `Lifetime fit free` and `IRF` calibration | [IRF shift](irf_calibration.qmd#fit-free-calibration) |
 | QPI with `Dry-mass statistics` or `Spatial texture` | [Background correction](qpi.qmd#background-correction) for that channel |
 
 For FLIM shift calibration, review the left-hand settings and click **Optimize for Shifts**. In a workflow that also requires QPI correction, this button is **Calibrate channels**. QPI-only background calibration opens directly after **Start calibration**.
 
 Fluorescence lifetime standard calibration is applied during [phasor extraction](lifetime_fit_free.qmd#fit-free-standard-calibration). It does not require an interactive IRF shift unless that channel also performs raw lifetime fitting. A QPI channel selecting only morphology does not require background calibration.
 
-When every required channel is ready, click **Confirm calibration for each channel**. Confirmation automatically updates the same metadata record with the chosen settings.
+When every required channel is ready, click **Confirm calibration for each channel**.
 
 ## Feature Extraction
 
@@ -47,6 +47,8 @@ Cells with missing feature values (`NaN`) remain in the exported table; the app 
 
 The completed table is automatically written as `single_cell_features_<timestamp>.csv` in the source folder. The page shows a preview and the saved path.
 
+Most feature columns are named `<extractor>_<channel>: <feature>`, for example `Lifetime fit_nadh: tm`. Data Analysis uses that prefix to put each extractor and channel in its own [feature group](data_analysis_config.qmd#feature-group-management).
+
 ![Inspect the extracted table and its automatically saved CSV path.](extraction_ui_shots/feature_export.png){width=100% fig-align=center fig-alt="Completed numerical extraction with a cell-feature table preview and a successful export message showing the local CSV path."}
 
-If saving the features fails, correct the reported problem and click **Retry exporting features**. This saves the calculated table without rerunning extraction. The [metadata CSV](fov_metadata.qmd#result-preview-and-automatic-save) records the input files, extraction settings, and confirmed calibration; new runs begin from a source folder.
+If saving the features fails, correct the reported problem and click **Retry exporting features**. This saves the calculated table without rerunning extraction.

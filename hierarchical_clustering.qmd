@@ -11,11 +11,9 @@ It answers two questions without naming groups in advance: which cells (or condi
 
 ![Hierarchical Clustering of 14,101 cells in `inhibitors.csv` on the NAD(P)H and FAD lifetime fits and the redox ratio, with `cell_line` and `treatment` as label bars.](analysis_ui_shots/hierarchical_clustering.png){width=100% fig-align=center fig-alt="Hierarchical Clustering interface. The left column has the feature pickers, with the Lifetime fit_nadh and Lifetime fit_fad groups and redox_ratio selected, and the Distance (Euclidean) and Linkage (Ward) radios. On the right, below the filters and Color by set to cell_line and treatment, a cell tree sits above a heatmap of nine features, with a feature tree on its right, cell_line and treatment bars underneath, and a Z score color bar above the legend."}
 
-## Shared Interface Components
-- On the left, use the [selection widgets](data_analysis.qmd#multivariate-analysis) to select two or more numerical features; several can come from one feature group. Under them, choose the [**Distance**](#hc-step-3) and the [**Linkage**](#hc-step-4).
-- On the top right, use the [filters](data_analysis.qmd#filter-widgets) to subset the data.
-- Below the filters, choose `Color by` columns for the [label bars](#hc-step-6) and, optionally, [`Collapse by`](#hc-step-1) to cluster category means instead of single observations. Hierarchical Clustering has no `Separate by`, `Opacity by` or `Shape by`.
-- On the bottom right, the [plot styling widgets](data_analysis.qmd#plotting-configuration-widgets) set the font sizes, the color map of the label bars, and group counts in the legend.
+## Controls
+
+Select two or more [numerical features](data_analysis.qmd#multivariate-analysis); several can come from one feature group. Under them, choose the [**Distance**](#hc-step-3) and the [**Linkage**](#hc-step-4). Below the [filters](data_analysis.qmd#filter-widgets), choose `Color by` columns for the [label bars](#hc-step-6) and, optionally, [`Collapse by`](#hc-step-1) to cluster category means instead of single observations. Hierarchical Clustering has no `Separate by`, `Opacity by` or `Shape by`. [Plot Styling](data_analysis.qmd#plotting-configuration-widgets) sets the font sizes, the label bars' color map, and legend counts.
 
 ## How it works, step by step
 
@@ -64,7 +62,7 @@ For cell 1, NAD(P)H τ~m~ becomes $(850 - 932.5) / 85.0 = -0.97$. The whole tabl
 
 : Z-scores of the toy table. These are the colors of the heatmap. {#tbl-hc-z}
 
-Each feature now counts equally. Software that divides by $n$ instead gives the same trees.
+Each feature now has the same scale. Software that divides by $n$ instead gives the same trees.
 
 ### Step 3: Measure the distance between every pair of cells {#hc-step-3}
 
@@ -184,7 +182,7 @@ The **feature tree** on the right clusters the features with the same linkage, c
 - cell area joins them at 2.57;
 - NAD(P)H τ~m~ joins last, at 3.74, although its correlation with FAD τ~m~ is −0.999.
 
-Mirror images lie far apart, because the tree groups features that rise together. The heatmap rows follow the feature tree's order.
+Features that move in opposite directions, like these two, lie far apart, because the tree groups features that rise together. The heatmap rows follow the feature tree's order.
 
 ### Step 6: Read the tree against the labels {#hc-step-6}
 
@@ -194,7 +192,7 @@ In the toy table, the top split separates {1, 2} from {3, 4}. The `treatment` ba
 
 The app draws the whole tree and does not cut it into clusters. To read groups, choose a height: cutting the toy's Ward tree between 2.34 and 4.19 gives {1, 2} and {3, 4}, while cutting between 0.99 and 2.34 gives three groups, {1, 2}, {3} and {4}.
 
-Clustering returns a tree for any table, even random noise, and gives no p-value. When a branch lines up with a label, confirm that the labeled groups differ with [effect sizes](feature_comparison.qmd#effect-size) or a [classifier](classification.qmd). Groups read off the tree itself always differ in the features that built them.
+Clustering returns a tree for any table, even random noise, and gives no p-value. When a branch lines up with a label, confirm that the labeled groups differ with [effect sizes](feature_comparison.qmd#effect-size) or a [classifier](classification.qmd).
 
 ## When the app refuses
 

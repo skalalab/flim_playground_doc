@@ -14,6 +14,6 @@ $e = \frac{c}{a}, \quad e \in [0,1)$, where $a$ is the semi-major axis length, $
 - `circularity`: describes how close the ROI is to a perfect circle. It is calculated as $\text{circularity} = \frac{4 \pi A_{\text{ROI}}}{P_{\text{ROI}}^2}$, where $A_{\text{ROI}}$ is the area of the region and $P_{\text{ROI}}$ is its perimeter. In continuous geometry, values lie in $(0,1]$, with $1$ for a perfect circle. The pixel-based perimeter estimate used here can produce values above $1$, and exported values are not clipped. If the estimated perimeter is zero, the app reports $0$.
 
 
-Output columns use the prefix `Intensity morphology_<channel>: `, for example `Intensity morphology_nadh: area` for cell area in the NAD(P)H channel. See [feature grouping in Data Analysis](data_analysis.qmd#numerical-selection-widgets).
+The shape features follow the [naming rule](numerical_feature_extraction.qmd#save-results): for example, `Intensity morphology_nadh: area` is the cell area in the NAD(P)H channel.
 
 The extractor also exports `<channel>_centroid_x` and `<channel>_centroid_y` as uncategorized numerical columns. If several channels request morphology from the same mask file, morphology is exported once under the first such channel.

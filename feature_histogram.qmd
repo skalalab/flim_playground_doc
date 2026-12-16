@@ -5,17 +5,14 @@ Feature histograms give an instant readout of each group’s center, spread, ske
 ![Histogram mode shows group counts and skewness alongside shared bin-width and GMM controls.](analysis_ui_shots/feature_histogram.png){ width=100% fig-align=center fig-alt="Feature Histogram page with a selected numerical feature, treatment groups, histogram count curves, legend counts and skewness, and controls for Log X, Gaussian mixture modeling, and Bin Width."}
 :::
 
-## Shared Interface Components
+## Controls
 
-- On the left, users can use the [selection widgets](data_analysis.qmd#univariate-analysis) to select the numerical feature to see the histogram/GMM distribution. Exactly one feature can be selected from all feature groups. 
-- On the top right, users can use the [filters](data_analysis.qmd#filter-widgets) to subset the data to find the groups of interest. 
-- Below the filters, use `Color by` to define groups and [`Separate by`](#separate-by) to place categories in separate panels. Both histogram and GMM modes analyze individual observations within each category and color group.
-- On the bottom right, users can change the plot style using the [plot styling widgets](data_analysis.qmd#plotting-configuration-widgets). 
+Select one [numerical feature](data_analysis.qmd#univariate-analysis). Below the [filters](data_analysis.qmd#filter-widgets), use `Color by` to define groups and [`Separate by`](#separate-by) to place categories in separate panels.
 
 ## Histogram Mode
 Select **Apply Gaussian Mixture Model** to switch from histogram mode to [GMM mode](#gaussian-mixture-model-mode). Clear it to return to the histogram.
 
-A **Log X** checkbox next to the mode switch transforms the selected feature with $\log_{10}(x + 10^{-6})$ before computing either analysis. Histogram bins and skewness then describe transformed values; the GMM components, model selection, [classification](#classification) thresholds, and [H-index](#heterogeneity-index) are also computed in log space. If zero or negative values are present, the app reports an error and keeps the original scale.
+A **Log X** checkbox next to the mode switch transforms the selected feature with $\log_{10}(x + 10^{-6})$ before computing either analysis. Histogram bins and skewness then describe transformed values; the GMM components, model selection, [subpopulation](#assign-subpopulations) thresholds, and [H-index](#heterogeneity-index) are also computed in log space. If zero or negative values are present, the app reports an error and keeps the original scale.
 
 Histogram mode plots observation counts for each group. Use **Bin Width** to adjust the shared bins. The default uses NumPy's automatic choice between the Sturges and Freedman–Diaconis estimators (see [NumPy's bin estimators](https://numpy.org/devdocs/reference/generated/numpy.histogram_bin_edges.html#numpy.histogram_bin_edges)). Widths are capped at one-third of the data range and adjusted in steps of $1/50$ of the range. The app keeps separate width choices for each feature's raw and logarithmic scales. A constant or very small dataset may have a single bin and no width control.
 
@@ -64,7 +61,7 @@ H =\sum_{i=1}^{k}\bigl(-w_i \log w_i\bigr)\,d_i, \qquad d_i \;=\;
 \frac{\lvert\mu_i - \bar{\mu}\rvert}{\sigma}
 $$
 
-### Classification
+### Assign subpopulations
 
 For fits with more than one component, the app assigns each observation to one subpopulation using [hard assignment](#hard-assignment) by default. Select **Use intersection as threshold** to use [intersection thresholding](#intersection-thresholding) instead. Components are numbered in ascending order of their fitted means under either rule. A one-component fit has H-index 0 and leaves its rows unassigned, as do groups with insufficient data or no valid fit.
 
@@ -80,7 +77,7 @@ Default values look like `0.5hr_group1` and `0.5hr_group2`. With `Separate by`, 
 
 The CSV contains the analyzed observations after filtering and removal of missing values in the selected feature. It retains their available columns, including the analyzed values when **Log X** is enabled, plus the new label column. Unassigned rows have an empty label. The download is available when at least one group has generated labels.
 
-On reupload, the label column follows the normal [column-role review](data_analysis_config.qmd#id-config); its name has no special reserved role. Assign it **Categorical** to use its labels in filters and grouping. The [exported Python script](data_analysis.qmd#export-workflow-as-python-script) retains the naming choices; set `SAVE_DERIVED_DATA = True` in the script to also save the labeled CSV.
+On reupload, the label column follows the normal [column-role review](data_analysis_config.qmd#id-config); its name has no special reserved role. Assign it **Categorical** to use its labels in filters and grouping. The [exported Python script](data_analysis.qmd#export-workflow-as-python-script) can also write the labeled CSV.
 
 #### Intersection thresholding
 - Once the GMM is estimated, thresholds can be obtained by locating the intersection points of adjacent component densities:

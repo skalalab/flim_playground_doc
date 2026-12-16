@@ -12,7 +12,7 @@ Open **Data Extraction → Categorical** in a [local installation](index.qmd#ins
 Enter the full path to the folder containing your saved [numerical feature CSV files](numerical_feature_extraction.qmd#save-results). The folder is scanned recursively for CSV files. Each usable dataset must contain the configured [cell and FOV identifiers](data_extraction_config.qmd#identifiers). Cell identifiers must be nonmissing and unique within the file and across the accepted files; a file containing overlapping identifiers is skipped. If no file is usable, an error says why, such as no CSV files or none with both identifiers; warnings above it explain other skipped files.
 
 :::{.callout-important #fov-id-categorical}
-**The FOV identifier uniquely identifies a field of view and is assumed to contain all information necessary to extract the categorical features (e.g., treatment, time point, etc.), by including segments separated by a certain delimiter (e.g., `_`). Categorical features are assigned from individual segments or their combinations.** Example: The FOV `Panc1_Cyanide_dish1` denotes that it comes from the Panc1 cell line, under the Cyanide treatment, in the 1st dish.
+**The FOV identifier uniquely identifies a field of view and is assumed to contain all the information needed for the categorical features**, such as treatment and time point, as segments separated by a delimiter such as `_`. Categorical features are assigned from individual segments or their combinations. Example: The FOV `Panc1_Cyanide_dish1` denotes that it comes from the Panc1 cell line, under the Cyanide treatment, in the 1st dish.
 :::
 
 [Categorical feature assignment](#assigning-categorical-features) is available only when all FOV names have the same number of segments.
@@ -33,7 +33,7 @@ Click `Confirm category mapping & export the combined dataset` to save the merge
 
 ## Continue to Data Analysis
 
-After the export, click **Continue to Data Analysis** to open [Data Analysis](data_analysis.qmd) with the combined table already loaded. The [column editor](data_analysis_config.qmd) is skipped when nothing in the table needs checking: no guess is flagged and no column is set to Ignore. Otherwise it opens with guessed roles and groups; check them and click **Use for this upload**.
+After the export, click **Continue to Data Analysis** to open [Data Analysis](data_analysis.qmd) with the combined table already loaded. The [column editor](data_analysis_config.qmd) opens only if something in the table needs checking.
 
 The button belongs to the export just made. If you change the folder, delimiter, or mapping, export again to continue with the new table.
 

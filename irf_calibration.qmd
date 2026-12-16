@@ -4,24 +4,15 @@ The instrument response function (IRF) describes the detection system's response
 
 ## When this stage is needed {#calibration}
 
-**An IRF shift is required when at least one channel meets either of these conditions:**
-
-| Channel input and selected extractor | How its shift is determined |
-|---|---|
-| Raw FLIM with `Lifetime fit` selected | [Fit calibration](#fit-calibration) optimizes the shift during reconvolution fitting. This is required even when phasor features use a calibration dye. |
-| Raw or pre-fitted FLIM with `Lifetime fit free` selected and calibration method set to `IRF` | [Fit-free IRF calibration](#fit-free-calibration) estimates the shift by cross-correlation. If raw lifetime fitting is also selected, its fitted shift is reused. |
-
-The app evaluates these conditions separately for each channel. Estimate and confirm shifts for the channels that meet them. Each required channel appears in its own initially open **shift calibration** expander, which can be collapsed after inspection. Then continue to [Numerical Feature Extraction](numerical_feature_extraction.qmd#feature-extraction).
-
-A calibration dye is a **Fluorescence Lifetime Standard**: its reference-based phasor calibration runs during [fit-free feature extraction](lifetime_fit_free.qmd#fit-free-standard-calibration). It does not trigger this IRF shift stage. A workflow with only intensity-only channels also proceeds directly to extraction. [QPI background correction](qpi.qmd#background-correction) has its own per-channel calibration in the same Numerical workflow.
+A channel needs an IRF shift when it uses raw `Lifetime fit` ([fit calibration](#fit-calibration)) or `Lifetime fit free` with the `IRF` calibration method ([fit-free IRF calibration](#fit-free-calibration)). See [which channels need calibration](numerical_feature_extraction.qmd#calibration-interface) for the full list. Each such channel gets its own **shift calibration** expander.
 
 ## Input
 
-Open **Data Extraction → Numerical**, select the source folder, and review its [file and acquisition checks](fov_metadata.qmd). Click **Start calibration**. The app automatically saves the metadata, then presents the calibration controls. For FLIM channels, review the fitting options and click **Optimize for Shifts**; this button reads **Calibrate channels** when QPI background correction is also required.
+Open **Data Extraction → Numerical**, select the source folder, and review its [file and acquisition checks](fov_metadata.qmd). Click **Start calibration**, review the fitting options, and click **Optimize for Shifts**. See [Calibration interface](numerical_feature_extraction.qmd#calibration-interface) for workflows that also need QPI background correction.
 
 ## Fit Calibration
 
-The IRF can shift relative to the measured decay between experiments. For a **raw FLIM channel with `Lifetime fit` selected**, estimate and confirm its IRF shift before reconvolution fitting. Pre-fitted lifetime values are read directly and do not enter this fitting-based shift search.
+The IRF can shift relative to the measured decay between experiments. For a **raw FLIM channel with `Lifetime fit` selected**, estimate and confirm its IRF shift before reconvolution fitting.
 
 It is performed in two steps:
 
@@ -30,7 +21,7 @@ It is performed in two steps:
 
 The distribution of the shift values is displayed as an interactive scatter plot. When clicking on a point, the corresponding decay curve with the fitted curve and the key statistics are displayed for diagnostics. Based on the distribution or using certain prior knowledge, users can specify the shift value applied to all fields of view (if `Fix the Shift` is selected, see [fitting options](#fitting-options)), or use the fov-specific shift value found by the fitting (if `Fix the Shift` is deselected).
 
-The app moves the IRF in steps of 0.1 time bin, so every shift found by the search is a multiple of 0.1. A second decimal typed into the shift box is dropped: 2.69 is applied as 2.6. With an even number of curves the suggested median can fall half-way between two steps, such as 2.65, which is applied as 2.6.
+Shifts are applied in the same 0.1-bin steps. A second decimal typed into the shift box is dropped: 2.69 is applied as 2.6. With an even number of curves the suggested median can fall half-way between two steps, such as 2.65, which is applied as 2.6.
 
 ::: {#irf-shift}
 ![Shift calibration using the `3d_decay_1channel` example: 25 NADH fields of view, with `Mosaic16` selected and the full 0–256 time gate.](extraction_ui_shots/irf_shift.png){width=100% fig-align=center fig-alt="Twenty-five NADH shift estimates, with Mosaic16 selected beside its measured decay, red fitted curve, fit statistics, and editable common shift."}
@@ -73,7 +64,7 @@ $$
 
 It supports $n=1,2,3$ components.
 
-Additionally, the constant offset parameter ($Z$) that represents a time-independent background (i.e., room light) is also optimized [@warren2013].
+Additionally, the constant offset parameter ($Z$) that represents a time-independent background (e.g., room light) is also optimized [@warren2013].
 
 $$
 \hat{y}(t) = \bigl[I(t) + Z\bigr] \circledast \text{IRF}(t)
@@ -95,10 +86,6 @@ where $*$ denotes linear convolution and the subscript $(0:N)$ denotes truncatin
 
 While finding the optimal amplitudes $A_i$ and lifetimes $\tau_i$ (when [number of components](#number-of-components) is greater than 1), users can optionally assign fixed values to specific $\tau_i$ components during the interactive fitting phase. These explicit constraints remain constant (are not treated as free parameters) while minimizing the cost metric, making the optimization more robust when the true lifetime state is known. The default fixed lifetime values can be initialized in the [Data Extraction Configuration](data_extraction_config.qmd#fixed-lifetimes).
 
-::: {.callout-note}
-Fixed lifetimes apply only to channels that FLIM Playground fits. For [pre-fit](data_extraction_config.qmd#three-d4d-pixel-pre-fit) inputs (SPCImage `.asc`), whose lifetimes are read rather than fit, the fixed-lifetime controls are not shown.
-:::
-
 #### Time Gates
 Detector dead time can make some bins at the beginning or end of a decay unreliable. Set **Start (T1)** and **End (T2)** independently for each fitted channel to choose the bins included in its fitting objective. T1 is included and T2 is excluded: the default `0–256` uses bins `0–255` of a 256-bin decay.
 
@@ -107,7 +94,7 @@ To adjust the gates in the `3d_decay_1channel` example:
 1. Select a point in the [shift distribution](#irf-shift) to inspect its measured and fitted decay. Expand the decay plot if needed, then hover over measured points to read their bin numbers.
 2. Change **NADH Start (T1)** from `0` to `20` and **NADH End (T2)** from `256` to `240`. This example fits bins `20–239`, trimming both ends while retaining the decay peak. Choose the limits from the decay in your own dataset.
 3. Click **Optimize for Shifts** and select `Mosaic16` again to inspect the updated fit. The plot still displays the full decay; only bins inside the gates contribute to the fitting objective and reported fit statistics.
-4. When satisfied, click **Confirm calibration for each channel**. Confirmation automatically updates the metadata file with the gates and shifts.
+4. When satisfied, [confirm the calibration](#confirm-calibration).
 
 ![Change the NADH gates to T1 = 20 and T2 = 240, then optimize the shifts.](extraction_ui_shots/time_gate_choose.png){width=65% fig-align=center fig-alt="NADH fitting controls show two components, Start T1 set to 20, End T2 set to 240, Fix the Shift, and Optimize for Shifts."}
 
@@ -142,7 +129,7 @@ This shift calibration applies to channels with `Lifetime fit free` selected and
 For the same [high-SNR curves](#gather-high-snr-decay-curves) used in fit calibration, the app selects the shift that maximizes cross-correlation with the IRF. The [shift plot](#irf-shift) shows these values without fitted-curve diagnostics. With `Fix the Shift` selected, set one shift for all FOVs. Otherwise, image inputs use each FOV's shift, and 2D inputs use the median sampled shift within each FOV.
 
 ::: {.callout-note}
-If both `Lifetime fit` and `Lifetime fit free` are selected for a **raw FLIM channel**, the optimized IRF shift from [fit calibration](#fit-calibration) is reused for IRF-based phasor extraction. For pre-fitted FLIM, the existing fitted values do not trigger reconvolution fitting; IRF-based phasor extraction uses the cross-correlation shift described above.
+If both `Lifetime fit` and `Lifetime fit free` are selected for a **raw FLIM channel**, the optimized IRF shift from [fit calibration](#fit-calibration) is reused for IRF-based phasor extraction instead.
 :::
 
 The confirmed shifts are used during [IRF-based phasor extraction](lifetime_fit_free.qmd#irf), after [offset subtraction](lifetime_fit_free.qmd#preprocessing).
@@ -151,4 +138,4 @@ The confirmed shifts are used during [IRF-based phasor extraction](lifetime_fit_
 
 Once satisfied with the [fitting options](#fitting-options), time gates, and shift values for every required channel, click **Confirm calibration for each channel** below the channel expanders. The same control confirms QPI background settings when that calibration is included.
 
-After confirmation, the app automatically updates the existing metadata file with the shifts, time gates, fitting options, component counts, and fixed lifetimes. A metadata-save error must be resolved with **Retry saving metadata** before extraction can run. Continue to the [Numerical workflow](numerical_feature_extraction.qmd#feature-extraction) for extraction and automatic saving.
+Confirmation records the shifts, time gates, fitting options, component counts, and fixed lifetimes in the [metadata file](fov_metadata.qmd#result-preview-and-automatic-save). Continue to the [Numerical workflow](numerical_feature_extraction.qmd#feature-extraction) for extraction and automatic saving.

@@ -9,13 +9,11 @@ A [Sina plot](https://en.wikipedia.org/wiki/Sina_plot) combines individual point
 The spread is computed per group on the x-axis, so [`Shape by`, `Opacity by`](data_analysis.qmd#opacity-and-shape-by) and [`Subcolor by`](#subcolor-by) change how a point looks, not where it sits.
 :::
 
-## Shared Interface Components 
+## Controls {#shared-interface-components}
 
-- On the left, users can use the [selection widgets](data_analysis.qmd#univariate-analysis) to select the numerical feature to be compared. Exactly one feature can be selected from all feature groups. 
-- On the top right, users can use the [filters](data_analysis.qmd#filter-widgets) to subset the data to find the groups of interest. 
-- Below the filters, choose [`Separate by`](#separate-by), `Color by` (or `Group by` in Subcolor mode), and [`Collapse by`](#collapse-by). The **Opacity | Subcolor | Shape** selector shares one column picker: choose a mode, then its categorical column. Only that point encoding is applied.
-- If `Color by` or `Separate by` uses a [created categorical feature](data_analysis.qmd#create-categorical-features) split from the plotted feature, a warning says that its groups differ in that feature by construction.
-- On the bottom right, users can change the plot style using the [plot styling widgets](data_analysis.qmd#plotting-configuration-widgets). 
+Select one [numerical feature](data_analysis.qmd#univariate-analysis). Below the [filters](data_analysis.qmd#filter-widgets), choose [`Separate by`](#separate-by), `Color by` (`Group by` in [Subcolor](#subcolor-by) mode), [`Collapse by`](#collapse-by), and a [point encoding](data_analysis.qmd#opacity-and-shape-by): Opacity, Subcolor, or Shape.
+
+If `Color by` or `Separate by` uses a [created categorical feature](data_analysis.qmd#create-categorical-features) split from the plotted feature, a warning says that its groups differ in that feature by construction.
 
 ## Plot Options
 
@@ -60,13 +58,13 @@ If `Separate by` is left blank and both `cell_line` and `treatment` are selected
 
 `Color by` gives one color per x-axis group, which leaves no way to ask where the points *within* a group came from. If each treatment pools three donors, a shift between treatments may be a real effect, or it may be one donor sitting away from the other two. `Subcolor by` answers that.
 
-Select **Subcolor** in the **Opacity | Subcolor | Shape** selector, then choose a categorical column in the picker below it. `Color by` is relabeled `Group by`: it continues to define the x-axis groups, while the subcolor column supplies point colors. Switching to Opacity or Shape keeps the selected column when it remains available, but applies only the new encoding. Clear the column to turn the encoding off.
+Select **Subcolor** in the **Opacity | Subcolor | Shape** selector, then choose a categorical column in the picker below it. `Color by` is relabeled `Group by`: it continues to define the x-axis groups, while the subcolor column supplies point colors.
 
 Only the paint changes: x positions, tick labels, the [boxplot and mean connector](#plot-options), [effect sizes](#effect-size), [statistical tests](#statistical-test), and [comparison pairs](#comparison-widget) all stay on the `Group by` groups. The color map is **global**, one color per value across the whole figure, so a donor appearing under three treatments is the same color in all three, gets a single legend entry, and toggles everywhere at once. With the [group count toggle](data_analysis.qmd#plotting-configuration-widgets) on, its `n` is likewise the figure-wide count.
 
 The picker offers categorical features with more than one category after [filtering](data_analysis.qmd#filter-widgets), except the [`Separate by`](#separate-by) feature, and is disabled while `Group by` is empty. A grouping column can also supply the point encoding. To give each collapsed category a consistent color across treatments, choose the same categorical column in `Collapse by` and Subcolor. Missing values form an `N/A` level with a color of its own rather than being dropped.
 
-::: {.callout-note}
+::: {.callout-note collapse="true"}
 # How the subcolors are chosen
 Subcolors are generated rather than sliced out of the [colormap](data_analysis.qmd#plotting-configuration-widgets): cyclic palettes put their first and last entries at neighboring hues, and qualitative ones such as `tab10` repeat once you ask for more colors than they hold. The colormap's first color seeds a palette of exactly the size needed, built in [OKLCH](https://en.wikipedia.org/wiki/Oklab_color_space) so the members read as a family — hue confined to an arc around the seed, lightness stepping outward for separation. Candidates are scored composited over the background at the opacity points are drawn with, since two semi-transparent colors that differ in RGB can look the same on screen. The result is deterministic, so the [exported script](data_analysis.qmd#export-workflow-as-python-script) matches the app.
 :::
@@ -81,7 +79,7 @@ Groups are ordered [numeric-alphabetically](data_analysis.qmd#nte-order) by defa
 
 ![Drag the groups into the desired x-axis order, then confirm the change.](analysis_ui_shots/reorder_groups.png){width=100% fig-align=center fig-alt="Reorder X-axis Groups control expanded to show draggable treatment labels and the Confirm Reordering button."}
 
-The order is applied **before** [comparison pairs](#comparison-widget) are formed, and each pair runs left to right, so the leftmost member is the one [Glass's Delta](#glasss-delta) treats as the control. Reordering is how you tell FLIM Playground which group that is.
+The order is applied **before** [comparison pairs](#comparison-widget) are formed, so reordering is how you choose the [control group for Glass's Delta](#glasss-delta).
 
 - It reorders the `Color by` / `Group by` groups only. [`Separate by`](#separate-by) sections keep their default order, and one group order is shared by every section.
 - It is stored per (numerical feature, `Color by`, `Separate by`) combination. Groups you did not move keep their relative order, and groups that turn up later are appended rather than resetting your arrangement.
@@ -89,7 +87,7 @@ The order is applied **before** [comparison pairs](#comparison-widget) are forme
 
 ## Comparison Widget
 
-The comparison widget forms pairs from the x-axis groups defined by [Color by](data_analysis.qmd#color-by) — labeled `Group by` when [`Subcolor by`](#subcolor-by) is on. Pairs run left to right after any [custom x-axis order](#reorder-x-axis-groups) is applied. Five groups produce $\binom{5}{2} = 10$ pairs, so the number of comparisons grows quickly. Use two widgets to keep the comparisons of interest:
+The comparison widget forms pairs from the x-axis groups defined by [Color by](data_analysis.qmd#color-by) — labeled `Group by` when [`Subcolor by`](#subcolor-by) is on. Five groups produce $\binom{5}{2} = 10$ pairs, so the number of comparisons grows quickly. Use two widgets to keep the comparisons of interest:
 
 - A selection widget shows all possible pairs by default; deselect those you do not need.
 
@@ -107,7 +105,7 @@ The threshold widget is rendered per effect size method, and the two do not shar
 A pair is kept when the **absolute** effect size is greater than or equal to the threshold, so a large negative [Glass's Delta](#glasss-delta) is not dropped for being negative; 0 keeps every selected pair. Each threshold is remembered per numerical feature. Under [`Separate by`](#separate-by), one threshold and one pair selection govern every section.
 
 ## Effect Size 
-Complementary to statistical tests, which address “is there a difference?”, effect size metrics answer “how large is the difference?”, enabling cross-study comparison. FLIM Playground offers two effect size calculation methods, Glass's Delta and Absolute Cohen's d, each can be in mean or median form.
+Complementary to statistical tests, which address “is there a difference?”, effect size metrics answer “how large is the difference?”, enabling cross-study comparison. FLIM Playground offers two effect size calculation methods, Glass's Delta and Absolute Cohen's d, each in a mean or median form.
 
 ### Glass's Delta
 
@@ -134,7 +132,7 @@ $$
 $$
 
 :::{.callout-note}
-$\operatorname{MAD}$ stands for [median absolute deviation](https://en.wikipedia.org/wiki/Median_absolute_deviation). It is scaled by $C = 1 / \Phi^{-1}(0.75) \approx 1.4826$ to be asymptotically consistent with the standard deviation under normality. The app uses `scipy.stats.median_abs_deviation` with `scale="normal"` to apply this multiplier. **The median forms of Glass's Delta and Absolute Cohen's d are not reported in the literature.**
+$\operatorname{MAD}$ stands for [median absolute deviation](https://en.wikipedia.org/wiki/Median_absolute_deviation). It is scaled by $C = 1 / \Phi^{-1}(0.75) \approx 1.4826$ to be asymptotically consistent with the standard deviation under normality. The app uses `scipy.stats.median_abs_deviation` with `scale="normal"` to apply this multiplier. **To our knowledge, the median forms of Glass's Delta and Absolute Cohen's d are not standard in the literature.**
 :::
 
 ::: {.callout-important}
@@ -170,7 +168,7 @@ $$
 
 Statistical tests are performed on the selected comparison pairs that meet the effect size threshold (if users choose to calculate effect sizes). The statistical tests supported are:
 
-- Independent t-test (student's t-test, for equal variances) 
+- Independent t-test (Student's t-test, for equal variances) 
 - Welch's t-test (for unequal variances)
 
 FLIM Playground uses `scipy.stats.ttest_ind` to perform the independent t-test and `scipy.stats.ttest_ind` with `equal_var=False` to perform the Welch's t-test.

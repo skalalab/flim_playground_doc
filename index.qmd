@@ -40,7 +40,7 @@ Several talks have been given about FLIM Playground:
 
    ![Download a Python script containing the current analysis settings.](analysis_ui_shots/analysis_export.png){width=80% fig-align=center fig-alt="Export the entire analysis as a Python script button below the plot styling controls."}
 
-- prefer a video walkthrough? See the [Data Analysis demo](data_analysis_demo.mp4).
+Prefer a video walkthrough? See the [Data Analysis demo](data_analysis_demo.mp4).
 
 ## Try Data Extraction locally
 
@@ -70,17 +70,17 @@ Use a [local installation](#installation) for Data Extraction so the app can rea
 
    The app reads the image dimensions and timing from the SDT files: `512 × 512` pixels, `256` time bins, and a `12.5` ns decay period. See [configuration](data_extraction_config.qmd#sec-data-extraction-config) when adapting this setup to your own inputs.
 
-3. **Check the folder.** Open **Data Extraction → Numerical** and enter the full path to the `3d_decay_1channel` folder. Confirm that `Mosaic01`–`Mosaic25` report **All files found**, review any channel assignment and the metadata preview, then click **Start calibration**. The app automatically saves the metadata in the source folder. See the [FOV Metadata reference](fov_metadata.qmd#sec-fov-metadata) if a file is missing or duplicated.
+3. **Check the folder.** Open **Data Extraction → Numerical** and enter the full path to the `3d_decay_1channel` folder. Confirm that `Mosaic01`–`Mosaic25` report **All files found**, review any channel assignment and the metadata preview, then click **Start calibration**. See the [FOV Metadata reference](fov_metadata.qmd#sec-fov-metadata) if a file is missing or duplicated.
 
 4. **Calibrate and extract.** Continue in **Numerical**. Keep **MLE**, two components, **Fix the Shift** selected, and the initial **Start (T1) = 0**, **End (T2) = 256** gates. Click **Optimize for Shifts**, then inspect the NADH channel expander. Select `Mosaic16` in the shift plot to inspect its decay and fitted curve.
 
-   ![Inspect Mosaic16 in the 25-FOV shift distribution before starting cell-level extraction. The fit is not so good now.](extraction_ui_shots/irf_shift.png){width=100% fig-align=center fig-alt="The Mosaic example's 25 NADH shift estimates, with Mosaic16 selected beside its measured and fitted decay, fit statistics, and editable common shift."}
+   ![Inspect Mosaic16 in the 25-FOV shift distribution before starting cell-level extraction. The fit is not yet good.](extraction_ui_shots/irf_shift.png){width=100% fig-align=center fig-alt="The Mosaic example's 25 NADH shift estimates, with Mosaic16 selected beside its measured and fitted decay, fit statistics, and editable common shift."}
 
-   Review the shifts and [adjust the time gates](irf_calibration.qmd#time-gates). Click **Confirm calibration for each channel**, then click **Start extraction**. Confirmation automatically records the calibration, and the app saves the cell-feature CSV in the source folder; see [Save Results](numerical_feature_extraction.qmd#save-results).
+   Review the shifts and [adjust the time gates](irf_calibration.qmd#time-gates). Click **Confirm calibration for each channel**, then click **Start extraction**. The app saves the cell-feature CSV in the source folder; see [Save Results](numerical_feature_extraction.qmd#save-results).
 
 5. For experiments whose FOV names encode labels such as treatment, follow [Categorical Feature Extraction](categorical_feature_extraction.qmd#sec-categorical-feature-extraction) before analysis. Then use the **Data Analysis** section to visualize and model the extracted features.
 
-For a multi-channel, multi-modal, multi-experiment example, see the [Data Extraction demo](data_extraction_demo.mp4)
+For a multi-channel, multi-modal, multi-experiment example, see the [Data Extraction demo](data_extraction_demo.mp4).
 
 ## Installation
 
@@ -108,7 +108,7 @@ Click the **power icon** at the far right of the top bar to quit FLIM Playground
 
 ## Introduction
 
-Fluorescence lifetime imaging microscopy (FLIM) measures the time it takes for a fluorescent molecule to emit light (return to the ground state) after being excited by a pulse of light (enter the excited state). It is sensitive to changes in fluorophore microenvironment including, pH, temperature, and conformational changes due to protein-binding and the presence of quenchers [@datta2020]. Coupled with modern automated cell-segmentation methods [@stringer2021], FLIM enables single-cell analyses that can reveal biological heterogeneity.
+Fluorescence lifetime imaging microscopy (FLIM) measures the time it takes for a fluorescent molecule to emit light (return to the ground state) after being excited by a pulse of light (enter the excited state). It is sensitive to changes in fluorophore microenvironment, including pH, temperature, and conformational changes due to protein-binding and the presence of quenchers [@datta2020]. Coupled with modern automated cell-segmentation methods [@stringer2021], FLIM enables single-cell analyses that can reveal biological heterogeneity.
 
 ::: {.callout-note collapse="true"}
 # Instrumentation
@@ -124,45 +124,21 @@ A diverse set of [tools](https://www.phasorpy.org/docs/stable/phasor_approach/#s
 
 However, while some tools offer code-free interfaces, users still need to write custom code—either to prepare data in the proper format as input, or to further process their outputs for downstream analysis. The fragmentation between tools arises because each focuses on only a subset of **data levels**: pixel, cell ROI, channel, field of view, and experiment. 
 
-::: {.content-visible when-format="html"}
-- <span style="color: #1f77b4;">**Pixel**</span>: 
+- [**Pixel**]{color="#1f77b4"}: 
   - A single decay curve encoded in vendor-specific file formats (e.g., Becker & Hickl, PicoQuant, etc.)
-- <span style="color: #ff7f0e;">**Region of Interest (ROI)**</span>
+- [**Region of Interest (ROI)**]{color="#ff7f0e"}
   - Mask with cell labels
-- <span style="color: #2ca02c;">**Channel**</span>
+- [**Channel**]{color="#2ca02c"}
   - Different fluorophores
   - Fluorophore-specific calibration files
   - Masks focusing on different parts of the cell (e.g., whole cell, cytoplasm, nucleus, stain, etc.)
   - Different feature extraction methods (fitting, phasor, morphology, texture)
-- <span style="color: #d62728;">**Field of View (FOV)**</span>
+- [**Field of View (FOV)**]{color="#d62728"}
   - Input decay types (e.g., [2D](data_extraction_config.qmd#two-d-decay), [3/4D](data_extraction_config.qmd#three-d4d-decay), [pixel-level pre-fit lifetime features](data_extraction_config.qmd#three-d4d-pixel-pre-fit))
-- <span style="color: #9467bd;">**Experiment**</span>
+- [**Experiment**]{color="#9467bd"}
   - Different treatments, time points, cell lines, etc., and combinations thereof
-:::
 
-::: {.content-visible when-format="pdf"}
-- \textcolor[HTML]{1f77b4}{\textbf{Pixel}}: 
-  - A single decay curve encoded in vendor-specific file formats (e.g., Becker & Hickl, PicoQuant, etc.)
-- \textcolor[HTML]{ff7f0e}{\textbf{Region of Interest (ROI)}}
-  - Mask with cell labels
-- \textcolor[HTML]{2ca02c}{\textbf{Channel}}
-  - Different fluorophores
-  - Fluorophore-specific calibration files
-  - Masks focusing on different parts of the cell (e.g., whole cell, cytoplasm, nucleus, stain, etc.)
-  - Different feature extraction methods (fitting, phasor, morphology, texture)
-- \textcolor[HTML]{d62728}{\textbf{Field of View (FOV)}}
-  - Input decay types (e.g., [2D](data_extraction_config.qmd#two-d-decay), [3/4D](data_extraction_config.qmd#three-d4d-decay), [pixel-level pre-fit lifetime features](data_extraction_config.qmd#three-d4d-pixel-pre-fit))
-- \textcolor[HTML]{9467bd}{\textbf{Experiment}}
-  - Different treatments, time points, cell lines, etc., and combinations thereof
-:::
-
-::: {.content-visible when-format="html"}
-An integrated framework should take into account all data levels <span style="color: #1f77b4;">■</span> <span style="color: #ff7f0e;">■</span> <span style="color: #2ca02c;">■</span> <span style="color: #d62728;">■</span> <span style="color: #9467bd;">■</span> (•) while maintaining the flexibility to handle various input types (◦). **It should provide a level of abstraction to address fragmentation from data levels and input types**.
-:::
-
-::: {.content-visible when-format="pdf"}
-An integrated framework should take into account all data levels \textcolor[HTML]{1f77b4}{■} \textcolor[HTML]{ff7f0e}{■} \textcolor[HTML]{2ca02c}{■} \textcolor[HTML]{d62728}{■} \textcolor[HTML]{9467bd}{■} (•) while maintaining the flexibility to handle various input types (◦). **It should provide a level of abstraction to address fragmentation from data levels and input types**.
-:::
+An integrated framework should take into account all data levels [■]{color="#1f77b4"} [■]{color="#ff7f0e"} [■]{color="#2ca02c"} [■]{color="#d62728"} [■]{color="#9467bd"} (the top-level items above) while handling the input types listed under each. **It should provide a level of abstraction to address fragmentation from data levels and input types**.
 
 Additionally, the use of FLIM is rapidly evolving, and new methods are being developed all the time. An integrated framework should allow users to choose among alternative methods seamlessly, be the backbone of iterative explorations integral to research, and be ready to incorporate new methods: **The provided level of abstraction should address fragmentation from extraction and analysis methods**.
 
@@ -178,21 +154,13 @@ A closer parallel to FLIM Playground's integrated approach is the combination of
 
 Tabular data columns can be categorized into three feature classes:
 
-::: {.content-visible when-format="html"}
-- <span style="color: #C94146;">Identifiers</span>: an optional row identifier for tracking observations; Data Analysis supplies row numbers when none is assigned
-- <span style="color: #4880D4;">Categorical features</span>: group rows, for example by `treatment`
-- <span style="color: #D3AE4A;">Numerical features</span>: quantify the differences/similarities between data groups
-:::
+- [Identifiers]{color="#C94146"}: an optional row identifier for tracking observations; Data Analysis supplies row numbers when none is assigned
+- [Categorical features]{color="#4880D4"}: group rows, for example by `treatment`
+- [Numerical features]{color="#D3AE4A"}: quantify the differences/similarities between data groups
 
-::: {.content-visible when-format="pdf"}
-- \textcolor[HTML]{C94146}{Identifiers}: an optional row identifier for tracking observations; Data Analysis supplies row numbers when none is assigned
-- \textcolor[HTML]{4880D4}{Categorical features}: group rows, for example by `treatment`
-- \textcolor[HTML]{D3AE4A}{Numerical features}: quantify the differences/similarities between data groups
-:::
+**From the data perspective, research often uses numerical measurements to tell categorical groups apart.**
 
-**Science, from the data perspective, is about closing the conceptual categorical gaps with quantitative measurements.**
-
-At [data levels](#data-levels), the data are processed to extract the feature classes in [Data Extraction](#sec-data-extraction), and the classes are used in the [Data Analysis](#sec-data-analysis) section. Any analysis upload can also mark columns **Ignore**; field-of-view labels use the **Categorical** role. See [column roles](data_analysis.qmd#column-roles).
+At [data levels](#data-levels), the data are processed to extract the feature classes in [Data Extraction](#sec-data-extraction), and the classes are used in the [Data Analysis](#sec-data-analysis) section, where each column gets a [role](data_analysis.qmd#column-roles).
 
 ![](table1.svg){width=100% fig-align=center}
 
@@ -203,12 +171,11 @@ FLIM Playground has two independent sections:
 
 #### Data Extraction
 
-[Data Extraction](#sec-data-extraction) extracts single-cell features from the raw data. It adopts a [framework](data_extraction_config.qmd#sec-data-extraction-config) that offers channel-level flexibility in input types and extraction methods without incurring too much overhead for users. The diagram below the Design heading summarizes conceptual components, following the [feature classes](#feature-classes). In the current interface, metadata preparation, calibration, and numerical extraction run together under **Numerical**; **Categorical** combines and labels the resulting tables:
+[Data Extraction](#sec-data-extraction) extracts single-cell features from the raw data. It adopts a [framework](data_extraction_config.qmd#sec-data-extraction-config) that offers channel-level flexibility in input types and extraction methods without incurring too much overhead for users. The diagram below the Design heading summarizes conceptual components, following the [feature classes](#feature-classes). In the app, metadata preparation, calibration, and numerical extraction run together under **Numerical**; **Categorical** combines and labels the resulting tables:
 
-::: {.content-visible when-format="html"}
 - [Data Extraction Configuration (A)](#sec-data-extraction-config): sets input types and extraction methods (extractors).
-- [Metadata organization (B)](#sec-fov-metadata), within Numerical: records the field of view <span style="color: #C94146;">identifiers</span> and their configurations
-- [Numerical Feature Extraction](#sec-numerical-feature-extraction): extracts single-cell <span style="color: #D3AE4A;">numerical features</span> using the selected extractors.
+- [Metadata organization (B)](#sec-fov-metadata), within Numerical: records the field of view [identifiers]{color="#C94146"} and their configurations
+- [Numerical Feature Extraction](#sec-numerical-feature-extraction): extracts single-cell [numerical features]{color="#D3AE4A"} using the selected extractors.
   - [IRF Calibration (C)](irf_calibration.qmd#sec-irf-calibration): estimate shifts for raw lifetime fitting or IRF-based phasor extraction; [dye-based calibration](lifetime_fit_free.qmd#fit-free-standard-calibration) is applied during phasor extraction
   - Lifetime extractors (D): 
     - [Fitting](#sec-lifetime-fit)
@@ -218,24 +185,7 @@ FLIM Playground has two independent sections:
     - [Texture](#sec-intensity-texture)
   - [QPI dry-mass statistics and spatial texture](qpi.qmd#output-features), with per-channel [background correction](qpi.qmd#background-correction)
   - [Derived features](#sec-derived-feature)
-- [Categorical feature extraction (E)](#sec-categorical-feature-extraction): extracts single-cell <span style="color: #4880D4;">categorical features</span> and combines experiment-level datasets.
-:::
-
-::: {.content-visible when-format="pdf"}
-- [Data Extraction Configuration (A)](#sec-data-extraction-config): sets input types and extraction methods (extractors).
-- [Metadata organization (B)](#sec-fov-metadata), within Numerical: records the field of view \textcolor[HTML]{C94146}{identifiers} and their configurations
-- [Numerical Feature Extraction](#sec-numerical-feature-extraction): extracts single-cell \textcolor[HTML]{D3AE4A}{numerical features} using the selected extractors.
-  - [IRF Calibration (C)](irf_calibration.qmd#sec-irf-calibration): estimate shifts for raw lifetime fitting or IRF-based phasor extraction; [dye-based calibration](lifetime_fit_free.qmd#fit-free-standard-calibration) is applied during phasor extraction
-  - Lifetime extractors (D): 
-    - [Fitting](#sec-lifetime-fit)
-    - [Phasor](#sec-lifetime-fit-free)
-  - Intensity-based extractors (D):
-    - [Morphology](#sec-intensity-morphology)
-    - [Texture](#sec-intensity-texture)
-  - [QPI dry-mass statistics and spatial texture](qpi.qmd#output-features), with per-channel [background correction](qpi.qmd#background-correction)
-  - [Derived features](#sec-derived-feature)
-- [Categorical feature extraction (E)](#sec-categorical-feature-extraction): extracts single-cell \textcolor[HTML]{4880D4}{categorical features} and combines experiment-level datasets.
-:::
+- [Categorical feature extraction (E)](#sec-categorical-feature-extraction): extracts single-cell [categorical features]{color="#4880D4"} and combines experiment-level datasets.
 
 #### Data Analysis
 
@@ -245,7 +195,6 @@ See [Data Analysis (G)](#sec-data-analysis) for how the app handles these featur
 
 Here is the list of analysis methods incorporated into FLIM Playground, grouped by the number of numerical features they take as inputs:
 
-::: {.content-visible when-format="html"}
 - [Univariate analysis](data_analysis.qmd#univariate-analysis)
   - [Feature Comparison](#sec-feature-comparison)
   - [Feature Histogram](#sec-feature-histogram)
@@ -256,20 +205,6 @@ Here is the list of analysis methods incorporated into FLIM Playground, grouped 
   - [Dimension Reduction](#sec-dimension-reduction)
   - [Hierarchical Clustering](#sec-hierarchical-clustering)
   - [Classification](#sec-classification)
-:::
-
-::: {.content-visible when-format="pdf"}
-- [Univariate analysis](data_analysis.qmd#univariate-analysis)
-  - [Feature Comparison](#sec-feature-comparison)
-  - [Feature Histogram](#sec-feature-histogram)
-- [Bivariate analysis](data_analysis.qmd#bivariate-analysis)
-  - [2D Feature Distribution](#sec-feature-distribution)
-  - [Phasor Plot](#sec-phasor-analysis)
-- [Multivariate analysis](data_analysis.qmd#multivariate-analysis)
-  - [Dimension Reduction](#sec-dimension-reduction)
-  - [Hierarchical Clustering](#sec-hierarchical-clustering)
-  - [Classification](#sec-classification)
-:::
 
 Both sections are built in Python and available in the local app on major operating systems, using a browser interface (**H**). The hosted app provides Data Analysis only; Data Extraction uses a local installation to read and save files on your computer.
 
