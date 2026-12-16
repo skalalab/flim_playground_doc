@@ -32,7 +32,7 @@ The same uploader handles extraction results and tables from other sources, in b
 
 Tables too large for memory are refused rather than crashing the app (desktop: up to 2 GB and half the free memory; online demo: up to 5,000,000 cells). The online demo keeps uploads in memory only while in use, never on disk; use it for non-sensitive data.
 
-A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose **Use for this upload** or save a reusable profile. To change them later, click **✏️ Edit column roles** below the upload summary. See the [configuration walkthrough](data_analysis_config.qmd).
+A saved profile whose headers match exactly supplies the column roles and groups, and analysis opens directly. Otherwise, the column editor opens with guessed roles and groups and flags doubtful guesses; choose **Use for this upload** or save a reusable profile. To change them later, click **✏️ Column roles** below the upload summary. See the [configuration walkthrough](data_analysis_config.qmd).
 
 A table sent from Data Extraction by [Continue to Data Analysis](categorical_feature_extraction.qmd#continue-to-data-analysis) is loaded without an upload, and the page names it below the empty uploader. Its column editor is skipped when no guess is flagged and no column is set to Ignore. Upload a table to replace it.
 
@@ -89,7 +89,9 @@ Each feature group has a picker that accepts multiple selections. Choose `All` t
 
 ### Create Categorical Features {#create-categorical-features}
 
-A categorical feature can be built from columns the table already has, without editing the file. Click **➕ Categorical feature**, beside **✏️ Edit column roles** under the upload summary. The form opens above the filters. Choose a source type beside **Create from**, type the feature's name in **Name the new categorical feature**, then fill in the fields for that source:
+![Merging the inhibitors into the two pathways they block, then coloring by the new feature.](analysis_ui_shots/create_categorical.gif){width=100% fig-align=center fig-alt="Animation in Feature Comparison with inhibitors.csv. Clicking Categorical feature opens the form above the filters. The name pathway is typed, treatment is picked in Merge values of, the group glycolysis gets 2DG and IAA, and the group OXPHOS gets Antimycin and Cyanide. Create closes the form, adds a Select pathway(s) filter and a download icon beside the button. Color by is changed from treatment to pathway, and the plot shows 0-control, OXPHOS and glycolysis."}
+
+A categorical feature can be built from columns the table already has, without editing the file. Click **➕ Categorical feature**, beside **✏️ Column roles** under the upload summary. The form opens above the filters. Choose a source type beside **Create from**, type the feature's name in **Name the new categorical feature**, then fill in the fields for that source:
 
 - **Categorical feature(s)**: pick one or more Categorical columns in **Merge values of**. With one column, name at least one group: type a **Group name** and pick its **Values in the group**; values in no group keep their own name. With several columns, each combination of their values becomes a value, joined with `::` as in [Color by](#color-by), and you can group combinations the same way. Two group rows with the same name form one group.
 - **A numerical feature**: pick a Numerical column and type one or more numbers in **Split at (one or more numbers)**, separated by commas, spaces, or semicolons. The form shows the column's minimum, median, and maximum. The numbers cut the values into ranges named like `<= 900`, `> 900, <= 1100`, and `> 1100`: a value equal to a split point goes in the lower range, and a missing value becomes `N/A`. Rename a range in its box. Plots and filters order ranges by name, so start a typed name with a number (`1 low`, `2 high`) to keep its place. Two ranges given the same name are merged.
@@ -106,7 +108,7 @@ A categorical feature can be built from columns the table already has, without e
 
 ::::
 
-Below the fields, a line previews the values the feature will have and how many rows each holds. **Create** adds the feature and closes the form; the arrow beside it closes the form and keeps what you typed. Opening **✏️ Edit column roles** clears a half-filled form; features already created are kept. Create refuses a name the table or another created feature already uses, a group or range named `All`, `Except:`, or `the rest`, which have their own meaning in the app, and a feature that gives every row the same value.
+Below the fields, a line previews the values the feature will have and how many rows each holds. **Create** adds the feature and closes the form; the arrow beside it closes the form and keeps what you typed. Opening **✏️ Column roles** clears a half-filled form; features already created are kept. Once a feature exists, the download icon beside **➕ Categorical feature** saves the uploaded table, every row, with the created features added as columns, as a CSV. Create refuses a name the table or another created feature already uses, a group or range named `All`, `Except:`, or `the rest`, which have their own meaning in the app, and a feature that gives every row the same value.
 
 The new feature works like a Categorical column of the file: it gets a [filter](#categorical-filters) and can be chosen in `Color by`, `Separate by`, `Collapse by`, the point encodings, and [`Classify by`](classification.qmd#method-specific-components).
 
@@ -158,9 +160,9 @@ Visual encodings map categories to color, opacity, or marker shape, making patte
 | 2D Feature Distribution | `Color by`, `Separate by`, `Collapse by` | Choose `Opacity` or `Shape`, then a column |
 | Phasor Plot | `Color by`, `Separate by`, `Collapse by` | Choose `Opacity` or `Shape`, then a column |
 | Dimension Reduction | `Color by`, up to two columns in `Separate by` | Independent `Opacity by` and `Shape by` pickers |
+| Hierarchical Clustering | `Color by` (one label bar per column), `Collapse by` | — |
 | Classification | `Classify by` forms the target classes | — |
 
-| Hierarchical Clustering | `Color by` (one label bar per column), `Collapse by` | — |
 ![Feature Comparison controls for grouping, averaging by category, and point encoding.](analysis_ui_shots/comparison_widget.png){width=100% fig-align=center fig-alt="Feature Comparison controls for Separate by, Color by, Collapse by, and the Opacity, Subcolor, or Shape selector with one shared column picker."}
 
 #### Color by

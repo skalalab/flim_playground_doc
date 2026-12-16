@@ -88,9 +88,9 @@ If the name entered beside **Save profile as** already exists, confirm with **�
 
 Select **sepal_length** from **Flower size** to begin analysis, or from **sepal** if you kept the automatic groups.
 
-If you saved the example as Iris, the summary reads **Iris: 1 Categorical · 4 Numerical**, ending with an emoji that confirms the table loaded; counts omit the optional Row ID. Click **✏️ Edit column roles** below it to reopen the editor. The button beside it, **➕ Categorical feature**, [creates a categorical feature](data_analysis.qmd#create-categorical-features) from the table's columns without changing their roles.
+If you saved the example as Iris, the summary reads **Iris: 1 Categorical · 4 Numerical**, ending with an emoji that confirms the table loaded; counts omit the optional Row ID. Click **✏️ Column roles** below it to reopen the editor. The button beside it, **➕ Categorical feature**, [creates a categorical feature](data_analysis.qmd#create-categorical-features) from the table's columns without changing their roles.
 
-![Reopen the column editor from the button below the summary.](analysis_ui_shots/config_applied.png){width=70% fig-align=center fig-alt="Iris: 1 Categorical · 4 Numerical and an emoji appear above two buttons, Edit column roles and Categorical feature. Below a thin rule, the Flower size picker has sepal_length selected."}
+![Reopen the column editor from the button below the summary.](analysis_ui_shots/config_applied.png){width=70% fig-align=center fig-alt="Iris: 1 Categorical · 4 Numerical and an emoji appear above two buttons, Column roles and Categorical feature. Below a thin rule, the Flower size picker has sepal_length selected."}
 
 Temporary edits show **This upload only**, or **{profile} · edited for this upload** when based on a saved profile. Reopening hides the analysis controls and plots while preserving their settings.
 
