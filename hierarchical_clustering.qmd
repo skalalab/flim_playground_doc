@@ -1,13 +1,13 @@
 # Hierarchical Clustering {#sec-hierarchical-clustering}
 
-Hierarchical clustering arranges observations by how alike they are across many features, and draws the result as a clustered heatmap:
+Hierarchical clustering arranges observations by how alike they are across many features, and draws the result as a clustered heatmap. An observation is an input row, or a category mean when `Collapse by` is used:
 
-- a **cell tree** on top, which records how the cells were merged into groups;
-- a **heatmap** of z-scores, one row per feature and one column per cell, in the order of the tree;
+- an **observation tree** on top, which records how the observations were merged into groups;
+- a **heatmap** of z-scores, one row per feature and one column per observation, in the order of the tree;
 - a **feature tree** on the right, which groups features that rise and fall together;
 - one **label bar** per `Color by` column under the heatmap, drawn after clustering.
 
-It answers two questions without naming groups in advance: which cells (or conditions) look alike, and which features move together. The six steps below work through a four-cell table, small enough to check every number by hand.
+It answers two questions without naming groups in advance: which observations look alike, and which features move together. The six steps below work through a four-cell table, small enough to check every number by hand.
 
 ![Hierarchical Clustering of 14,101 cells in `inhibitors.csv` on the NAD(P)H and FAD lifetime fits and the redox ratio, with `cell_line` and `treatment` as label bars.](analysis_ui_shots/hierarchical_clustering.png){width=100% fig-align=center fig-alt="Hierarchical Clustering interface. The left column has the feature pickers, with the Lifetime fit_nadh and Lifetime fit_fad groups and redox_ratio selected, and the Distance (Euclidean) and Linkage (Ward) radios. On the right, below the filters and Color by set to cell_line and treatment, a cell tree sits above a heatmap of nine features, with a feature tree on its right, cell_line and treatment bars underneath, and a Z score color bar above the legend."}
 
@@ -34,7 +34,7 @@ To follow along in the app, upload [hierarchical_toy.csv](analysis_ui_shots/hier
 
 The numerical features selected on the left are the only input. Categorical columns such as `treatment` and `mouse` take no part in the clustering; they are set aside and drawn as [label bars](#hc-step-6) at the end. Rows missing any selected feature are dropped.
 
-Each row of the table becomes one column of the heatmap. With **Collapse by**, the app first averages every selected feature over the cells that share a value of the chosen column, separately within each `Color by` group, and clusters these means instead. For example, with `Collapse by` set to `image_name` and `Color by` set to `treatment`, the heatmap has one column per image, and the tree compares images.
+Each input row becomes one observation and one column of the heatmap. With **Collapse by**, the app first averages every selected feature over the rows that share a value of the chosen column, separately within each `Color by` group, and clusters these means instead. For example, with `Collapse by` set to `image_name` and `Color by` set to `treatment`, the heatmap has one column per image within each treatment, and the tree compares those image means.
 
 ### Step 2: Z-score each feature {#hc-step-2}
 
@@ -64,7 +64,7 @@ For cell 1, NAD(P)H τ~m~ becomes $(850 - 932.5) / 85.0 = -0.97$. The whole tabl
 
 Each feature now has the same scale. Software that divides by $n$ instead gives the same trees.
 
-### Step 3: Measure the distance between every pair of cells {#hc-step-3}
+### Step 3: Measure the distance between every pair of observations {#hc-step-3}
 
 **Euclidean** distance (the default) is the straight-line distance between two rows of z-scores. For cells 1 and 2, the differences are −0.24, 0.24, −0.35 and 0.86, so
 
@@ -87,13 +87,13 @@ Cells 1 and 2 are the closest pair, and cells 1 and 3 the farthest.
 
 #### The Distance option: Euclidean or Correlation
 
-**Correlation** z-scores twice: first each feature, as for Euclidean, then each cell's own row of z-scores across the features. The straight-line distance is then measured as before, and it equals
+**Correlation** z-scores twice: first each feature, as for Euclidean, then each observation's own row of z-scores across the features. The straight-line distance is then measured as before, and it equals
 
 $$
 d = \sqrt{2\,(p-1)\,(1-r)}
 $$
 
-where $p$ is the number of features and $r$ is the Pearson correlation between the two cells' rows of z-scores. Two cells are close when their z-scores rise and fall together across the features, whatever their overall level or spread.
+where $p$ is the number of features and $r$ is the Pearson correlation between the two observations' rows of z-scores. Two observations are close when their z-scores rise and fall together across the features, whatever their overall level or spread.
 
 In the toy table, cell 1's row (−0.97, 0.98, 0.68, 0.50) has mean 0.30 and standard deviation 0.87, so it becomes (−1.46, 0.79, 0.44, 0.23). Cells 1 and 2 correlate at $r = 0.794$, so $d_{1,2} = \sqrt{2 \times 3 \times 0.206} = 1.11$. On this table the tree keeps the same two groups, {1, 2} and {3, 4}. The options split the cells differently when rows share a pattern at different levels, as in the next table.
 
@@ -115,13 +115,13 @@ B is A sequenced eight times deeper, which adds 3 to every log~2~ value; D is C 
 The shift is removed exactly here because the four genes have the same spread. When spreads differ, Correlation removes most of the shift, not all of it.
 :::
 
-Use Correlation only when one factor lifts whole rows like this, such as sequencing depth or staining amount over many features measured in one unit. For mixed measurements such as lifetimes, ratios and shapes, a cell's overall distance from the average is real information, and Correlation discards it: a cell whose z-scores are exactly half of cell 1's, (−0.49, 0.49, 0.34, 0.25), is 0.81 from cell 1 by Euclidean distance but 0 by Correlation.
+Use Correlation only when one factor lifts whole rows like this, such as sequencing depth or staining amount over many features measured in one unit. For mixed measurements such as lifetimes, ratios and shapes, an observation's overall distance from the average is real information, and Correlation discards it: in the toy table, an observation whose z-scores are exactly half of cell 1's, (−0.49, 0.49, 0.34, 0.25), is 0.81 from cell 1 by Euclidean distance but 0 by Correlation.
 
 Correlation needs at least three features: with two, every pair of rows comes out either identical ($r = 1$) or opposite ($r = -1$).
 
-### Step 4: Merge the two closest groups, until one is left {#hc-step-4}
+### Step 4: Merge the two closest groups of observations, until one is left {#hc-step-4}
 
-Each cell starts as its own group. The method then repeats one move: merge the two closest groups, and record the distance at which they merged as the **height** of that merge. $n$ cells take $n - 1$ merges.
+Each observation starts as its own group. The method then repeats one move: merge the two closest groups, and record the distance at which they merged as the **height** of that merge. $n$ observations take $n - 1$ merges.
 
 In the toy table:
 
@@ -133,17 +133,17 @@ In the toy table:
 
 The four distances between the two groups are $d_{1,3} = 3.67$, $d_{1,4} = 2.82$, $d_{2,3} = 3.28$ and $d_{2,4} = 3.05$.
 
-- **Complete**: the distance between two groups is the largest over all pairs of their cells: $\max(3.67, 2.82, 3.28, 3.05) = 3.67$.
+- **Complete**: the distance between two groups is the largest over all pairs of their observations: $\max(3.67, 2.82, 3.28, 3.05) = 3.67$.
 - **Average**: the mean over all pairs: $(3.67 + 2.82 + 3.28 + 3.05) / 4 = 3.21$.
-- **Ward** (the default): the cost of a merge is how much it adds to the spread of the cells around their group centers. The height is
+- **Ward** (the default): the cost of a merge is how much it adds to the spread of the observations around their group centers. The height is
   $$
   h = \sqrt{\frac{2\,|A|\,|B|}{|A| + |B|}}\;\lVert c_A - c_B \rVert
   $$
-  where $|A|$ and $|B|$ are the group sizes and $c_A$, $c_B$ their centers, the mean z-score of their cells. The center of {1, 2} is (−0.85, 0.86, 0.85, 0.07), the center of {3, 4} is (0.85, −0.86, −0.85, −0.07), and the centers are 2.96 apart. The size factor is $2 \times 2 \times 2 / 4 = 2$, so $h = \sqrt{2} \times 2.96 = 4.19$. For two single cells the size factor is 1, so the first merges are the plain distances under every linkage.
+  where $|A|$ and $|B|$ are the group sizes and $c_A$, $c_B$ their centers, the mean z-score of their observations. The center of {1, 2} is (−0.85, 0.86, 0.85, 0.07), the center of {3, 4} is (0.85, −0.86, −0.85, −0.07), and the centers are 2.96 apart. The size factor is $2 \times 2 \times 2 / 4 = 2$, so $h = \sqrt{2} \times 2.96 = 4.19$. For two single observations the size factor is 1, so the first merges are the plain distances under every linkage.
 
+::: {.callout-note title="See how linkage choice changes the groups" collapse="true"}
 On the toy table, the three linkages form the same groups and differ only in the last height: Ward 4.19, Complete 3.67, Average 3.21. They can form different groups when a cell is moderately far from both pairs.
 
-::: {.callout-note title="An odd cell"}
 Add a fifth cell with short lifetimes for both coenzymes, unlike either pair: NAD(P)H τ~m~ 700 ps, FAD τ~m~ 1300 ps, redox ratio 0.52, area 370 px. The z-scores are recomputed over five cells, so cells 1 and 2 now merge at 0.87 instead of 0.99.
 
 | Merge | Ward | Average | Complete |
@@ -158,10 +158,10 @@ Under Average, the two pairs are 2.83 apart, closer than cell 5 is to either pai
 This needs a cell at about this distance. A little farther out (650 ps, 1200 ps, 0.51, 365 px), Ward also leaves it to last; a little closer (750 ps, 1400 ps, 0.53, 375 px), all three add it to a pair before the pairs merge. With groups of two, Ward's size factors are only 2 against 4/3. They grow with the groups (1,000 for two groups of 1,000 cells, about 2 for one cell joining either), so on a full table Ward files nearly every odd cell into a group.
 :::
 
-On a full table, Average leaves far-out cells and small groups to the top merges, so its first splits may separate a handful of cells from all the others. Ward's top splits are between large groups, and each odd cell is filed into its nearest group. Complete lies in between: its top merges mix a few small groups of extreme cells with large splits. Ward draws large groups even in a table that has none, so a clean top split is not evidence of two populations.
+On a full table, Average leaves far-out observations and small groups to the top merges, so its first splits may separate a handful of observations from all the others. Ward's top splits are between large groups, and each odd observation is filed into its nearest group. Complete lies in between: its top merges mix a few small groups of extreme observations with large splits. Ward draws large groups even in a table that has none, so a clean top split is not evidence of two populations.
 
 ::: {.callout-tip title="How many rows fit"}
-Average and Complete keep every pairwise distance in memory, and the count grows with the square of the rows: about 0.85 GB for 10,000 rows and 3.4 GB for 20,000. The app refuses a table whose distances would exceed half of the memory it has free, and suggests `Collapse by` or filters. Ward is computed from the cells directly and has no row limit of its own. It gives the same tree as SciPy's Ward linkage [@scipy2020], barring exact ties.
+Average and Complete keep every pairwise distance in memory, and the count grows with the square of the rows: about 0.85 GB for 10,000 rows and 3.4 GB for 20,000. The app refuses a table whose distances would exceed half of the memory it has free, and suggests `Collapse by` or filters. Ward is computed from the observations directly and has no row limit of its own. It gives the same tree as SciPy's Ward linkage [@scipy2020], barring exact ties.
 :::
 
 ### Step 5: Draw the trees and reorder the heatmap {#hc-step-5}
@@ -170,13 +170,13 @@ The app draws the toy table like this, with Ward linkage and `treatment` and `mo
 
 ![The toy table clustered in the app.](analysis_ui_shots/hierarchical_clustering_toy.png){width=80% fig-align=center fig-alt="Clustered heatmap of the four toy cells. The cell tree joins cells 1 and 2 near height 1, cells 3 and 4 near 2.3, and both pairs near 4.2. The heatmap rows are NAD(P)H τm, Area, FAD τm and Redox ratio, with a feature tree on the right. The treatment bar reads ctrl, ctrl, drug, drug and the mouse bar m1, m2, m1, m2. A Z score color bar from −1.19 to 1.19 sits above the legend."}
 
-The cell tree draws each merge as a ⊓ whose crossbar sits at the merge height. The leaves are ordered so that no branches cross; for the toy table, the order is 1, 2, 3, 4, and the heatmap columns follow it.
+The observation tree draws each merge as a ⊓ whose crossbar sits at the merge height. The leaves are ordered so that no branches cross; for the toy table, the order is 1, 2, 3, 4, and the heatmap columns follow it.
 
-Read the heights, not the left-to-right order. Swapping the two branches of any merge gives an equally valid tree. The app follows SciPy's convention, placing the branch that formed earlier on the left, with a single cell before any group. Neighboring columns can be far apart in the tree: cells 2 and 3 are side by side in the toy heatmap, but they join only at the top. Cell labels appear under the last bar (or under the heatmap, without `Color by`) when there are 50 heatmap columns or fewer; otherwise they appear only on hover.
+Read the heights, not the left-to-right order. Swapping the two branches of any merge gives an equally valid tree. The app follows SciPy's convention, placing the branch that formed earlier on the left, with a single observation before any group. Neighboring columns can be far apart in the tree: cells 2 and 3 are side by side in the toy heatmap, but they join only at the top. Observation labels appear under the last bar (or under the heatmap, without `Color by`) when there are 50 heatmap columns or fewer; otherwise they appear only on hover.
 
-The heatmap colors are the z-scores of [Step 2](#hc-step-2): blue below the feature's mean, red above. The color range is ± the 99th percentile of the absolute z-scores, ±1.19 in the toy table, whose largest value is 1.21. About 1% of the values in a large table take the end colors, so one extreme cell cannot wash out the others. Hover over a tile to see its z-score and raw value.
+The heatmap colors are the z-scores of [Step 2](#hc-step-2): blue below the feature's mean, red above. The color range is ± the 99th percentile of the absolute z-scores, ±1.19 in the toy table, whose largest value is 1.21. About 1% of the values in a large table take the end colors, so one extreme observation cannot wash out the others. Hover over a tile to see its z-score and raw value.
 
-The **feature tree** on the right clusters the features with the same linkage, comparing their columns of z-scores. Because every column is z-scored, the distance between two features is $\sqrt{2\,(n-1)\,(1-r)}$ for $n$ cells, so the feature tree always compares features by correlation, whatever the Distance option. In the toy table, with Ward linkage:
+The **feature tree** on the right clusters the features with the same linkage, comparing their columns of z-scores. Because every column is z-scored, the distance between two features is $\sqrt{2\,(n-1)\,(1-r)}$ for $n$ observations, so the feature tree always compares features by correlation, whatever the Distance option. In the toy table, with Ward linkage:
 
 - FAD τ~m~ and the redox ratio ($r = 0.97$) merge first, at $\sqrt{2 \times 3 \times 0.03} = 0.42$;
 - cell area joins them at 2.57;
