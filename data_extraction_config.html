@@ -679,7 +679,6 @@ Note
 \]</span></p>
 <p>For example, <code>50</code> MHz (a 20 ns period) and <code>100</code> ps give 200 time bins over 20 ns.</p>
 <p>The columns that fit in one laser period are used, and the rest, such as zero padding from 625 bins to 1024 columns, are ignored. Files with fewer columns than one period’s bins are refused.</p>
-<p>Type the bin width in full, such as <code>48.828125</code> for 12.5 ns ÷ 256: a width rounded up, such as <code>48.83</code>, loses the last bin. A width whose decimals repeat cannot be typed in full: 10 ns ÷ 384 typed to six decimals (<code>26.041667</code>) still gives 384 bins, and a table with more bins can need more decimals.</p>
 <p>A profile saved by an earlier version, with a duration and a time-bin count, opens with their quotient as the bin width: <code>12.5</code> ns and <code>256</code> bins become <code>48.828125</code> ps. If it has no saved laser rate, the rate opens as 1 ÷ duration.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
