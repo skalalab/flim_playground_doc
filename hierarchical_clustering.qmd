@@ -200,7 +200,6 @@ The app shows a message and draws nothing when:
 
 - fewer than two features are selected, or fewer than three with Correlation;
 - fewer than two rows remain after filtering;
-- a selected feature holds infinite values;
 - a selected feature has the same value in every row, so it has no z-score;
 - with Correlation, a row has the same z-score on every feature;
 - with Average or Complete, the distances would exceed the [memory budget](#hc-step-4).

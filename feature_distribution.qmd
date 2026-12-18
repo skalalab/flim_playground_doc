@@ -1,6 +1,6 @@
 # 2D Feature Distribution {#sec-feature-distribution}
 
-This method visualizes the distribution of two numerical features on a scatter plot. It helps reveal patterns such as correlations, clusters, trends, or outliers.
+This method visualizes the distribution of two numerical features on a scatter plot. It helps reveal patterns such as correlations, clusters, trends, or outliers. To choose the two features from many, start in [Explore mode](#explore-mode).
 
 ## Controls
 
@@ -20,7 +20,7 @@ For the [inhibitor dataset](https://github.com/skalalab/flim_playground/blob/mai
 
 ![A promoted category uses the main plot while the former overview is marked Main plot in the facet grid.](analysis_ui_shots/distribution_separate_cell_line_plot.png){width=100% fig-align=center fig-alt="2D Feature Distribution with a promoted cell-line category in the large plot, marginal boxplots, treatment colors, a gray context cloud, and a smaller panel labeled Main plot."}
 
-Marginal distributions, Pearson correlation, regression, and GMM fits are calculated independently within every separation category and color group. The statistics and component tables below the chart list every category, and each GMM table title combines its separation category and color group. With **Show group counts (n) in legend**, the shared legend counts the full filtered table; the per-category models and summaries use only their own points, or their aggregated points after collapse.
+Marginal distributions, Pearson correlation, regression, and GMM fits are calculated independently within every separation category and color group. The statistics below the chart list every category while the overview is the main plot, and the promoted category's alone after a panel is promoted. The component tables list every category in both cases, and each GMM table title combines its separation category and color group. With **Show group counts (n) in legend**, the shared legend counts the full filtered table; the per-category models and summaries use only their own points, or their aggregated points after collapse.
 
 ## Collapse by
 
@@ -84,9 +84,9 @@ The CSV includes all analyzed categories, even when one panel is promoted, and o
 
 ## Correlation coefficient
 
-Pearson's correlation coefficient $r$ and its p-value appear below the plot for each separation category and color group. The coefficient ranges from $-1$ to $1$: its sign gives the direction of a linear association, and values near zero indicate a weak linear association.
+Pearson's correlation coefficient $r$ and its p-value appear below the plot for each separation category and color group, with the color group named in its plot color. The coefficient ranges from $-1$ to $1$: its sign gives the direction of a linear association, and values near zero indicate a weak linear association.
 
-![The output reports Pearson r and its p-value separately from the regression statistics.](analysis_ui_shots/distribution_correlation.png){width=100% fig-align=center fig-alt="Panc1 has Pearson r 0.08 with p 0.0212, and MCF7 has Pearson r 0.17 with p 7.96e-13; regression R squared, slope, and intercept appear alongside each correlation result."}
+![The output reports Pearson r and its p-value separately from the regression statistics.](analysis_ui_shots/distribution_correlation.png){width=100% fig-align=center fig-alt="Panc1, written in its blue plot color, has Pearson r 0.08 with p 0.0212, and MCF7, in orange, has Pearson r 0.17 with p 7.96e-13; regression R squared, slope, and intercept appear alongside each correlation result."}
 
 Correlation and regression use each separation category and color group after filtering and any [log transforms](#log-scale-axes). Both use category means when `Collapse by` is active. A group needs at least two points and variation in both X and Y; otherwise the app reports why correlation and regression are unavailable.
 
@@ -102,3 +102,32 @@ $R^{2}$ tells how much of the variability in $y$ the model captures compared wit
 - $R^{2} = 1$ → perfect prediction.
 - $R^{2} = 0$ → model predicts no better than the mean.
 :::
+
+## Explore mode {#explore-mode}
+
+Turn on **Explore mode** to compare many features before choosing two (i.e. to *explore*). The X and Y pickers give way to the [multivariate pickers](data_analysis.qmd#multivariate-analysis), which share their selections with the multivariate methods, and the scatter plot gives way to a correlation matrix. Select at least two features.
+
+Each square of the matrix is colored by the [Pearson $r$](#correlation-coefficient) of its two features, from blue at $-1$ through white at $0$ to red at $1$. Hover over a cell to read its two features, $r$, and $n$, the number of points used to calculate $r$. It is the number of rows/collpased points that have valid values in those two features. 
+
+![Explore mode for 26 features of the inhibitor dataset. Color by is cell_line, so each cell line has its own matrix; this one is Panc1's. The hover box reads one square: its two features, r, and n.](analysis_ui_shots/explore_mode.png){width=100% fig-align=center fig-alt="Data Analysis page with the Explore mode switch on above the feature group pickers, which hold All for the NADH and FAD lifetime groups and NADH morphology, and redox_ratio. On the right, Color by is cell_line, the Opacity and Shape controls are greyed out, and a cell_line selector holds Panc1 beside MCF7. The heatmap below is titled Correlation matrix across 4,563 rows in Panc1, with the hint Click a cell to open the 2D plot of its two features and a color bar for r from -1 in blue to 1 in red. Dark red and dark blue blocks mark strong correlations among the NADH lifetime features and among the FAD lifetime features; most cells between the two channels are pale. A hover box on one dark red square reads X: nadh Perimeter (px), Y: nadh Area (px²), r: 0.89, n: 4,563."}
+
+Click a square to open the 2D plot of its two features. Explore mode turns off; turn it on again to return to the matrix. 
+
+The grouping controls work as in the 2D plot, so a square holds the $r$ that its opened plot reports:
+
+- `Color by` and `Separate by` give one matrix per separation and color group (a cross-profuct of their groups). Clear both for one matrix over all filtered rows.
+- `Collapse by` correlates category means instead of rows, averaged within each of those groups. For each pair, the means use the rows that hold both features, as in the [2D plot](#collapse-by).
+
+  ::: {.callout-warning}
+  For example, the `dish` feature has 2 values, `dish1` and `dish2`. If no feature is selected in `Color by` or `Separate by` to constrain which treatment the dish number belongs to, `Collapse by` will average across all `dish1` and all `dish2`.
+  :::
+
+- The Opacity and Shape controls are greyed out, since the matrix draws no points.
+
+The matrix does not apply [Log X or Log Y](#log-scale-axes). If the opened plot applies one, its $r$ uses the transformed values, and a line below the plot repeats the cell's $r$ for comparison.
+
+Explore mode has no **Plot Styling** section and no [script export](data_analysis.qmd#export-workflow-as-python-script); its text follows the font sizes set for the 2D plot. With many features:
+
+- Feature names shrink, and some are skipped when they no longer fit. Hover over a square to read its features. A matrix wider than the panel scrolls sideways.
+- With more than 316 features (100,000 squares), squares can no longer be clicked.
+- With more than 1,000 features, the matrix is not drawn.
