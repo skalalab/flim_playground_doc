@@ -70,7 +70,7 @@ Choose one format for the FLIM channels in this profile, then open its tab below
 
 <a id="two-d-decay"></a>
 
-A 2D decay CSV contains one cell per row and one time bin per column. It must be headerless and numeric. Do not include identifier or annotation columns. Because each row already represents a cell, no mask is required.
+A 2D decay CSV contains one cell per row and one time bin per column, with the values separated by commas. It must be headerless and numeric. Do not include identifier or annotation columns. The decay files of a channel need the same number of columns. Because each row already represents a cell, no mask is required.
 
 A profile using 2D decay CSVs cannot include QPI or intensity-only image channels. Use an image-based FLIM input format for a mixed-modality workflow.
 
@@ -79,9 +79,21 @@ A profile using 2D decay CSVs cannot include QPI or intensity-only image channel
 <details>
 <summary>2D decay settings</summary>
 
-Because a 2D decay CSV does not provide acquisition timing, enter its `duration` and number of `time bins` per laser pulse interval.
+Because a 2D decay CSV does not provide acquisition timing, enter the `Laser rate` in **MHz** and the `Bin width`, the time one column spans, in **ps**. The app works out the number of `time bins` per laser pulse interval and their `duration` from them:
 
-![For 2D decay input, enter the acquisition duration and time-bin count.](extraction_ui_shots/config_2d_setting.png){width=100% fig-align=center fig-alt="Shared FLIM settings set to Decay (2D), with a 12.5 ns duration, 200 time bins, an 80 MHz laser rate, IRF calibration, and Tail mean background subtraction."}
+$$
+\text{time bins} = \left\lfloor \frac{\text{laser period}}{\text{bin width}} \right\rfloor, \qquad \text{duration} = \text{time bins} \times \text{bin width}
+$$
+
+For example, `50` MHz (a 20 ns period) and `100` ps give 200 time bins over 20 ns.
+
+The columns that fit in one laser period are used, and the rest, such as zero padding from 625 bins to 1024 columns, are ignored. Files with fewer columns than one period's bins are refused.
+
+Type the bin width in full, such as `48.828125` for 12.5 ns ÷ 256: a width rounded up, such as `48.83`, loses the last bin. A width whose decimals repeat cannot be typed in full: 10 ns ÷ 384 typed to six decimals (`26.041667`) still gives 384 bins, and a table with more bins can need more decimals.
+
+A profile saved by an earlier version, with a duration and a time-bin count, opens with their quotient as the bin width: `12.5` ns and `256` bins become `48.828125` ps. If it has no saved laser rate, the rate opens as 1 ÷ duration.
+
+![For 2D decay input, enter the laser rate and the bin width.](extraction_ui_shots/config_2d_setting.png){width=100% fig-align=center fig-alt="Shared FLIM settings set to Decay (2D), with a 50 MHz laser rate and a 100 ps bin width on the first line, and IRF calibration and Tail mean background subtraction on the second."}
 
 </details>
 
@@ -131,7 +143,7 @@ When `Lifetime fit` is selected, choose the number of lifetime components to fit
 
 Raw FLIM inputs also require an IRF and a confirmed [IRF shift calibration](irf_calibration.qmd#fit-calibration) before fitting.
 
-Provide one IRF per channel in `.txt`, `.csv`, or `.ptu` format. A `.txt` or `.csv` IRF is either one column (IRF values) or two columns (time bin, IRF value), with one row per time bin of the decay data.
+Provide one IRF per channel in `.txt`, `.csv`, or `.ptu` format. A `.txt` or `.csv` IRF is either one column (IRF values) or two columns (time bin, IRF value), with one row per time bin of the decay data. For a [2D decay](#two-d-decay) channel, that is one row per column of the decay files, padding included; the app keeps the rows of one laser period.
 
 <a id="fixed-lifetimes"></a>
 
@@ -152,7 +164,7 @@ When `Lifetime fit free` is selected, set the laser frequency in **MHz** and cho
 - `IRF`: use a per-channel IRF and complete [IRF shift calibration](irf_calibration.qmd#fit-free-calibration).
 - `Fluorescence Lifetime Standard`: use a per-channel standard file and enter the shared standard lifetime in nanoseconds.
 
-For Fluorescence Lifetime Standard calibration, provide a `.tiff`, `.tif`, or `.ptu` reference file.
+For Fluorescence Lifetime Standard calibration, provide a `.tiff`, `.tif`, or `.ptu` reference file. For a 2D decay channel, a TIFF standard's time axis has as many values as the decay files have columns.
 
 See the [fit-free calibration settings](lifetime_fit_free.qmd#calibration-method) for the correction applied by each method.
 

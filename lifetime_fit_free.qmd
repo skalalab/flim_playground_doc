@@ -141,7 +141,7 @@ $$
 Because $\omega$ is derived from the laser rate in GHz, `Tau_phase` and `Tau_mod` are expressed in **nanoseconds**. Note that this differs from the [Lifetime fit](#sec-lifetime-fit) extractor, whose lifetime columns are exported in picoseconds.
 
 ::: {#using-explicit-sample-phases .callout-note collapse="true" title="Explicit sample phases"}
-FLIM Playground uses explicit phases when the supplied time window differs from one laser period by more than a small rounding tolerance. It then calculates phasors at the **laser frequency**, using both `duration` and `laser_rate` to place each bin within the laser cycle. A shortened acquisition window or a small difference caused by PTU bin rounding can select this branch; it is not a test for whether the acquisition was complete.
+FLIM Playground uses explicit phases when the supplied time window differs from one laser period by more than a small rounding tolerance. It then calculates phasors at the **laser frequency**, using both `duration` and `laser_rate` to place each bin within the laser cycle. A shortened acquisition window, a small difference caused by PTU bin rounding, or a [2D decay](data_extraction_config.qmd#two-d-decay) bin width that does not divide the laser period evenly can select this branch; it is not a test for whether the acquisition was complete.
 
 For example, a 10 ns window with a 12.5 ns laser period covers 80% of a laser cycle. Let $f$ be `laser_rate`, $P=1/f$ the laser period, and $T$ the supplied window's duration. The bin times are $t_k=kT/K$, with first-harmonic phases $\phi_k=2\pi t_k/P=2\pi f t_k$. At harmonic $h$:
 

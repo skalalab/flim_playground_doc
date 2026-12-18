@@ -46,6 +46,8 @@ After correcting missing or duplicate filenames or changing the folder path, cli
 
 For [3D/4D decay](data_extraction_config.qmd#three-d4d-decay), FLIM Playground tries to infer the `duration` and number of `time bins` per laser pulse interval from the file metadata. It also checks for inconsistencies across decay files.
 
+For [2D decay](data_extraction_config.qmd#two-d-decay), the source settings show the profile's `Laser rate` and `Bin width`, and the app [works out](data_extraction_config.qmd#decay-info) both values from them. Preparation stops with a message when the files do not meet the [2D decay requirements](data_extraction_config.qmd#two-d-decay), or when one laser period holds fewer than 10 bins. The record keeps the decay files' column count as `<channel>_decay_columns`, beside the worked-out `duration` and `time_bins`.
+
 #### Channel Assignment
 
 For a 4D decay array, FLIM Playground lists the non-empty acquisition channels for each configured channel name. If only one is available, it is assigned automatically; otherwise, select the intended channel.
