@@ -666,22 +666,29 @@ Note
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <p><a id="two-d-decay"></a></p>
-<p>A 2D decay CSV contains one cell per row and one time bin per column. It must be headerless and numeric. Do not include identifier or annotation columns. Because each row already represents a cell, no mask is required.</p>
+<p>A 2D decay CSV contains one cell per row and one time bin per column, with the values separated by commas. It must be headerless and numeric. Do not include identifier or annotation columns. The decay files of a channel need the same number of columns. Because each row already represents a cell, no mask is required.</p>
 <p>A profile using 2D decay CSVs cannot include QPI or intensity-only image channels. Use an image-based FLIM input format for a mixed-modality workflow.</p>
 <p><a id="decay-info"></a></p>
 <details>
 <summary>
 2D decay settings
 </summary>
-<p>Because a 2D decay CSV does not provide acquisition timing, enter its <code>duration</code> and number of <code>time bins</code> per laser pulse interval.</p>
+<p>Because a 2D decay CSV does not provide acquisition timing, enter the <code>Laser rate</code> in <strong>MHz</strong> and the <code>Bin width</code>, the time one column spans, in <strong>ps</strong>. The app works out the number of <code>time bins</code> per laser pulse interval and their <code>duration</code> from them:</p>
+<p><span class="math display">\[
+\text{time bins} = \left\lfloor \frac{\text{laser period}}{\text{bin width}} \right\rfloor, \qquad \text{duration} = \text{time bins} \times \text{bin width}
+\]</span></p>
+<p>For example, <code>50</code> MHz (a 20 ns period) and <code>100</code> ps give 200 time bins over 20 ns.</p>
+<p>The columns that fit in one laser period are used, and the rest, such as zero padding from 625 bins to 1024 columns, are ignored. Files with fewer columns than one period’s bins are refused.</p>
+<p>Type the bin width in full, such as <code>48.828125</code> for 12.5 ns ÷ 256: a width rounded up, such as <code>48.83</code>, loses the last bin. A width whose decimals repeat cannot be typed in full: 10 ns ÷ 384 typed to six decimals (<code>26.041667</code>) still gives 384 bins, and a table with more bins can need more decimals.</p>
+<p>A profile saved by an earlier version, with a duration and a time-bin count, opens with their quotient as the bin width: <code>12.5</code> ns and <code>256</code> bins become <code>48.828125</code> ps. If it has no saved laser rate, the rate opens as 1 ÷ duration.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="extraction_ui_shots/config_2d_setting.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="For 2D decay input, enter the acquisition duration and time-bin count."><img src="extraction_ui_shots/config_2d_setting.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Shared FLIM settings set to Decay (2D), with a 12.5 ns duration, 200 time bins, an 80 MHz laser rate, IRF calibration, and Tail mean background subtraction."></a></p>
+<p><a href="extraction_ui_shots/config_2d_setting.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="For 2D decay input, enter the laser rate and the bin width."><img src="extraction_ui_shots/config_2d_setting.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Shared FLIM settings set to Decay (2D), with a 50 MHz laser rate and a 100 ps bin width on the first line, and IRF calibration and Tail mean background subtraction on the second."></a></p>
 </figure>
 </div>
-<figcaption>For 2D decay input, enter the acquisition duration and time-bin count.</figcaption>
+<figcaption>For 2D decay input, enter the laser rate and the bin width.</figcaption>
 </figure>
 </div>
 </details>
@@ -759,7 +766,7 @@ Lifetime fit settings
 <p><a id="number-of-components"></a></p>
 <p>When <code>Lifetime fit</code> is selected, choose the number of lifetime components to fit.</p>
 <p>Raw FLIM inputs also require an IRF and a confirmed <a href="./irf_calibration.html#fit-calibration">IRF shift calibration</a> before fitting.</p>
-<p>Provide one IRF per channel in <code>.txt</code>, <code>.csv</code>, or <code>.ptu</code> format. A <code>.txt</code> or <code>.csv</code> IRF is either one column (IRF values) or two columns (time bin, IRF value), with one row per time bin of the decay data.</p>
+<p>Provide one IRF per channel in <code>.txt</code>, <code>.csv</code>, or <code>.ptu</code> format. A <code>.txt</code> or <code>.csv</code> IRF is either one column (IRF values) or two columns (time bin, IRF value), with one row per time bin of the decay data. For a <a href="#two-d-decay">2D decay</a> channel, that is one row per column of the decay files, padding included; the app keeps the rows of one laser period.</p>
 <p><a id="fixed-lifetimes"></a></p>
 <p>When the number of components is greater than one, open <code>Advanced: fixed lifetimes</code> to set known component lifetimes in nanoseconds. Set a component to <code>0</code> to leave it free for optimization. These values become defaults for the <a href="./irf_calibration.html#fixed-lifetimes">interactive fitting phase</a>.</p>
 <div class="quarto-figure quarto-figure-center">
@@ -783,7 +790,7 @@ Lifetime fit free settings
 <li><code>IRF</code>: use a per-channel IRF and complete <a href="./irf_calibration.html#fit-free-calibration">IRF shift calibration</a>.</li>
 <li><code>Fluorescence Lifetime Standard</code>: use a per-channel standard file and enter the shared standard lifetime in nanoseconds.</li>
 </ul>
-<p>For Fluorescence Lifetime Standard calibration, provide a <code>.tiff</code>, <code>.tif</code>, or <code>.ptu</code> reference file.</p>
+<p>For Fluorescence Lifetime Standard calibration, provide a <code>.tiff</code>, <code>.tif</code>, or <code>.ptu</code> reference file. For a 2D decay channel, a TIFF standard’s time axis has as many values as the decay files have columns.</p>
 <p>See the <a href="./lifetime_fit_free.html#calibration-method">fit-free calibration settings</a> for the correction applied by each method.</p>
 <p><a id="fit-free-background"></a></p>
 <p><strong>Fit free background subtraction method</strong> chooses the offset subtracted from each cell’s decay before the phasor is computed: <code>Tail mean</code> (default), <code>Pre-rise median</code>, or <code>No correction</code> for decays already offset-removed. See <a href="./lifetime_fit_free.html#offset-subtraction">offset subtraction</a> for how each is estimated.</p>

@@ -650,7 +650,7 @@ window.Quarto = {
 <tr class="odd">
 <td>Bivariate</td>
 <td><a href="feature_distribution.html">2D Feature Distribution</a></td>
-<td>Two features on a scatter plot</td>
+<td>Two features on a scatter plot, or many in the correlation matrix of <a href="./feature_distribution.html#explore-mode">Explore mode</a></td>
 </tr>
 <tr class="even">
 <td>Bivariate</td>
@@ -711,7 +711,7 @@ Tip
 </section>
 <section id="warning-messages" class="level3" data-number="14.3.3">
 <h3 data-number="14.3.3" class="anchored" data-anchor-id="warning-messages"><span class="header-section-number">14.3.3</span> Warning Messages</h3>
-<p>Warnings report cleanup such as dropping empty columns or converting a small number of stray non-numeric values to NaN (see <a href="#feature-recognition">feature recognition</a>). Missing measurements can remain in the table. Plot methods use rows with valid values for their <a href="#numerical-selection-widgets">selected numerical features</a>; <a href="./classification.html">Classification</a> passes the selected rows to the classifier and reports an error if it cannot accept their missing measurements.</p>
+<p>Warnings report cleanup such as dropping empty columns or converting a small number of stray non-numeric values to NaN (see <a href="#feature-recognition">feature recognition</a>). Infinite values in a numerical column are also converted to NaN and counted in a warning, whatever their share of the column, so the analysis treats them as missing. Missing measurements can remain in the table. Plot methods use rows with valid values for their <a href="#numerical-selection-widgets">selected numerical features</a>; <a href="./classification.html">Classification</a> passes the selected rows to the classifier and reports an error if it cannot accept their missing measurements.</p>
 </section>
 <section id="error-messages" class="level3" data-number="14.3.4">
 <h3 data-number="14.3.4" class="anchored" data-anchor-id="error-messages"><span class="header-section-number">14.3.4</span> Error Messages</h3>
@@ -720,7 +720,7 @@ Tip
 </section>
 <section id="shared-interactive-widgets" class="level2" data-number="14.4">
 <h2 data-number="14.4" class="anchored" data-anchor-id="shared-interactive-widgets"><span class="header-section-number">14.4</span> Shared Interactive Widgets</h2>
-<p>Feature selection is on the left; filters, grouping controls, plots, and exports are on the right. Only controls supported by the current method are shown.</p>
+<p>Feature selection is on the left; filters, grouping controls, plots, and exports are on the right. Only controls supported by the current method are shown. When the right side is taller than the window, the left controls stay in view as you scroll.</p>
 <section id="numerical-selection-widgets" class="level3" data-number="14.4.1">
 <h3 data-number="14.4.1" class="anchored" data-anchor-id="numerical-selection-widgets"><span class="header-section-number">14.4.1</span> Numerical Selection Widgets</h3>
 <p>Numerical features use the groups guessed or applied in the <a href="./data_analysis_config.html#feature-group-management">column review</a>. Recognized extraction headers are grouped by extractor and channel; other headers can form groups from shared prefixes. Ungrouped measurements appear under <code>Uncategorized Features</code>. Each group has its own picker.</p>
@@ -730,7 +730,7 @@ Tip
 </section>
 <section id="bivariate-analysis" class="level4">
 <h4 class="anchored" data-anchor-id="bivariate-analysis">Bivariate Analysis</h4>
-<p>For 2D Feature Distribution, choose an X feature and a different Y feature from the same or different feature groups. Each axis uses the single-feature selection behavior above, and the X feature is excluded from the Y options. Once selected, an axis’s pickers collapse into an expander labeled with the full feature name; reopen it to change the selection. <a href="./phasor_analysis.html#select-phasor-coordinate">Phasor Plot</a> instead selects a channel and a complete G/S harmonic pair.</p>
+<p>For 2D Feature Distribution, choose an X feature and a different Y feature from the same or different feature groups. Each axis uses the single-feature selection behavior above, and the X feature is excluded from the Y options. Once selected, an axis’s pickers collapse into an expander labeled with the full feature name; reopen it to change the selection. In <a href="./feature_distribution.html#explore-mode">Explore mode</a>, 2D Feature Distribution uses the <a href="#multivariate-analysis">multivariate pickers</a> instead. <a href="./phasor_analysis.html#select-phasor-coordinate">Phasor Plot</a> instead selects a channel and a complete G/S harmonic pair.</p>
 </section>
 <section id="multivariate-analysis" class="level4">
 <h4 class="anchored" data-anchor-id="multivariate-analysis">Multivariate Analysis</h4>

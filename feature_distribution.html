@@ -523,6 +523,7 @@ window.Quarto = {
   </ul></li>
   <li><a href="#correlation-coefficient" id="toc-correlation-coefficient" class="nav-link" data-scroll-target="#correlation-coefficient"><span class="header-section-number">18.7</span> Correlation coefficient</a></li>
   <li><a href="#regression-line" id="toc-regression-line" class="nav-link" data-scroll-target="#regression-line"><span class="header-section-number">18.8</span> Regression line</a></li>
+  <li><a href="#explore-mode" id="toc-explore-mode" class="nav-link" data-scroll-target="#explore-mode"><span class="header-section-number">18.9</span> Explore mode</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/skalalab/flim_playground_doc/edit/main/feature_distribution.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/skalalab/flim_playground_doc/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -549,7 +550,7 @@ window.Quarto = {
 </header>
 
 
-<p>This method visualizes the distribution of two numerical features on a scatter plot. It helps reveal patterns such as correlations, clusters, trends, or outliers.</p>
+<p>This method visualizes the distribution of two numerical features on a scatter plot. It helps reveal patterns such as correlations, clusters, trends, or outliers. To choose the two features from many, start in <a href="#explore-mode">Explore mode</a>.</p>
 <section id="controls" class="level2" data-number="18.1">
 <h2 data-number="18.1" class="anchored" data-anchor-id="controls"><span class="header-section-number">18.1</span> Controls</h2>
 <p>Select an <a href="./data_analysis.html#bivariate-analysis">X and a Y feature</a>. Below the <a href="./data_analysis.html#filter-widgets">filters</a>, choose <code>Color by</code>, <a href="#separate-by"><code>Separate by</code></a>, <a href="#collapse-by"><code>Collapse by</code></a>, and a <a href="./data_analysis.html#opacity-and-shape-by">point encoding</a>: Opacity or Shape.</p>
@@ -573,7 +574,7 @@ window.Quarto = {
 <figcaption>A promoted category uses the main plot while the former overview is marked Main plot in the facet grid.</figcaption>
 </figure>
 </div>
-<p>Marginal distributions, Pearson correlation, regression, and GMM fits are calculated independently within every separation category and color group. The statistics and component tables below the chart list every category, and each GMM table title combines its separation category and color group. With <strong>Show group counts (n) in legend</strong>, the shared legend counts the full filtered table; the per-category models and summaries use only their own points, or their aggregated points after collapse.</p>
+<p>Marginal distributions, Pearson correlation, regression, and GMM fits are calculated independently within every separation category and color group. The statistics below the chart list every category while the overview is the main plot, and the promoted category’s alone after a panel is promoted. The component tables list every category in both cases, and each GMM table title combines its separation category and color group. With <strong>Show group counts (n) in legend</strong>, the shared legend counts the full filtered table; the per-category models and summaries use only their own points, or their aggregated points after collapse.</p>
 </section>
 <section id="collapse-by" class="level2" data-number="18.4">
 <h2 data-number="18.4" class="anchored" data-anchor-id="collapse-by"><span class="header-section-number">18.4</span> Collapse by</h2>
@@ -680,12 +681,12 @@ Tip
 </section>
 <section id="correlation-coefficient" class="level2" data-number="18.7">
 <h2 data-number="18.7" class="anchored" data-anchor-id="correlation-coefficient"><span class="header-section-number">18.7</span> Correlation coefficient</h2>
-<p>Pearson’s correlation coefficient <span class="math inline">\(r\)</span> and its p-value appear below the plot for each separation category and color group. The coefficient ranges from <span class="math inline">\(-1\)</span> to <span class="math inline">\(1\)</span>: its sign gives the direction of a linear association, and values near zero indicate a weak linear association.</p>
+<p>Pearson’s correlation coefficient <span class="math inline">\(r\)</span> and its p-value appear below the plot for each separation category and color group, with the color group named in its plot color. The coefficient ranges from <span class="math inline">\(-1\)</span> to <span class="math inline">\(1\)</span>: its sign gives the direction of a linear association, and values near zero indicate a weak linear association.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/distribution_correlation.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="The output reports Pearson r and its p-value separately from the regression statistics."><img src="analysis_ui_shots/distribution_correlation.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Panc1 has Pearson r 0.08 with p 0.0212, and MCF7 has Pearson r 0.17 with p 7.96e-13; regression R squared, slope, and intercept appear alongside each correlation result."></a></p>
+<p><a href="analysis_ui_shots/distribution_correlation.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="The output reports Pearson r and its p-value separately from the regression statistics."><img src="analysis_ui_shots/distribution_correlation.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Panc1, written in its blue plot color, has Pearson r 0.08 with p 0.0212, and MCF7, in orange, has Pearson r 0.17 with p 7.96e-13; regression R squared, slope, and intercept appear alongside each correlation result."></a></p>
 </figure>
 </div>
 <figcaption>The output reports Pearson r and its p-value separately from the regression statistics.</figcaption>
@@ -716,6 +717,48 @@ Tip
 </div>
 </div>
 </div>
+</section>
+<section id="explore-mode" class="level2" data-number="18.9">
+<h2 data-number="18.9" class="anchored" data-anchor-id="explore-mode"><span class="header-section-number">18.9</span> Explore mode</h2>
+<p>Turn on <strong>Explore mode</strong> to compare many features before choosing two (i.e.&nbsp;to <em>explore</em>). The X and Y pickers give way to the <a href="./data_analysis.html#multivariate-analysis">multivariate pickers</a>, which share their selections with the multivariate methods, and the scatter plot gives way to a correlation matrix. Select at least two features.</p>
+<p>Each square of the matrix is colored by the <a href="#correlation-coefficient">Pearson <span class="math inline">\(r\)</span></a> of its two features, from blue at <span class="math inline">\(-1\)</span> through white at <span class="math inline">\(0\)</span> to red at <span class="math inline">\(1\)</span>. Hover over a cell to read its two features, <span class="math inline">\(r\)</span>, and <span class="math inline">\(n\)</span>, the number of points used to calculate <span class="math inline">\(r\)</span>. It is the number of rows/collpased points that have valid values in those two features.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/explore_mode.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Explore mode for 26 features of the inhibitor dataset. Color by is cell_line, so each cell line has its own matrix; this one is Panc1’s. The hover box reads one square: its two features, r, and n."><img src="analysis_ui_shots/explore_mode.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Data Analysis page with the Explore mode switch on above the feature group pickers, which hold All for the NADH and FAD lifetime groups and NADH morphology, and redox_ratio. On the right, Color by is cell_line, the Opacity and Shape controls are greyed out, and a cell_line selector holds Panc1 beside MCF7. The heatmap below is titled Correlation matrix across 4,563 rows in Panc1, with the hint Click a cell to open the 2D plot of its two features and a color bar for r from -1 in blue to 1 in red. Dark red and dark blue blocks mark strong correlations among the NADH lifetime features and among the FAD lifetime features; most cells between the two channels are pale. A hover box on one dark red square reads X: nadh Perimeter (px), Y: nadh Area (px²), r: 0.89, n: 4,563."></a></p>
+</figure>
+</div>
+<figcaption>Explore mode for 26 features of the inhibitor dataset. Color by is cell_line, so each cell line has its own matrix; this one is Panc1’s. The hover box reads one square: its two features, r, and n.</figcaption>
+</figure>
+</div>
+<p>Click a square to open the 2D plot of its two features. Explore mode turns off; turn it on again to return to the matrix.</p>
+<p>The grouping controls work as in the 2D plot, so a square holds the <span class="math inline">\(r\)</span> that its opened plot reports:</p>
+<ul>
+<li><p><code>Color by</code> and <code>Separate by</code> give one matrix per separation and color group (a cross-profuct of their groups). Clear both for one matrix over all filtered rows.</p></li>
+<li><p><code>Collapse by</code> correlates category means instead of rows, averaged within each of those groups. For each pair, the means use the rows that hold both features, as in the <a href="#collapse-by">2D plot</a>.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For example, the <code>dish</code> feature has 2 values, <code>dish1</code> and <code>dish2</code>. If no feature is selected in <code>Color by</code> or <code>Separate by</code> to constrain which treatment the dish number belongs to, <code>Collapse by</code> will average across all <code>dish1</code> and all <code>dish2</code>.</p>
+</div>
+</div></li>
+<li><p>The Opacity and Shape controls are greyed out, since the matrix draws no points.</p></li>
+</ul>
+<p>The matrix does not apply <a href="#log-scale-axes">Log X or Log Y</a>. If the opened plot applies one, its <span class="math inline">\(r\)</span> uses the transformed values, and a line below the plot repeats the cell’s <span class="math inline">\(r\)</span> for comparison.</p>
+<p>Explore mode has no <strong>Plot Styling</strong> section and no <a href="./data_analysis.html#export-workflow-as-python-script">script export</a>; its text follows the font sizes set for the 2D plot. With many features:</p>
+<ul>
+<li>Feature names shrink, and some are skipped when they no longer fit. Hover over a square to read its features. A matrix wider than the panel scrolls sideways.</li>
+<li>With more than 316 features (100,000 squares), squares can no longer be clicked.</li>
+<li>With more than 1,000 features, the matrix is not drawn.</li>
+</ul>
 
 
 </section>
