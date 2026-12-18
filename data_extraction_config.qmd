@@ -89,8 +89,6 @@ For example, `50` MHz (a 20 ns period) and `100` ps give 200 time bins over 20 n
 
 The columns that fit in one laser period are used, and the rest, such as zero padding from 625 bins to 1024 columns, are ignored. Files with fewer columns than one period's bins are refused.
 
-Type the bin width in full, such as `48.828125` for 12.5 ns ÷ 256: a width rounded up, such as `48.83`, loses the last bin. A width whose decimals repeat cannot be typed in full: 10 ns ÷ 384 typed to six decimals (`26.041667`) still gives 384 bins, and a table with more bins can need more decimals.
-
 A profile saved by an earlier version, with a duration and a time-bin count, opens with their quotient as the bin width: `12.5` ns and `256` bins become `48.828125` ps. If it has no saved laser rate, the rate opens as 1 ÷ duration.
 
 ![For 2D decay input, enter the laser rate and the bin width.](extraction_ui_shots/config_2d_setting.png){width=100% fig-align=center fig-alt="Shared FLIM settings set to Decay (2D), with a 50 MHz laser rate and a 100 ps bin width on the first line, and IRF calibration and Tail mean background subtraction on the second."}
