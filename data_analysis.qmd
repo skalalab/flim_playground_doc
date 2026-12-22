@@ -230,7 +230,7 @@ Under **Plot Styling**, adjust `Point Size` for point plots, `Axis Label Font Si
 | Dimension Reduction | The full embedding, in one shared legend |
 | Hierarchical Clustering | Heatmap columns in each category of each label bar |
 
-Classification places its font-size controls between the metric tables and the ROC/confusion-matrix plots.
+Classification places its font-size controls between the metric tables and the ROC/confusion-matrix plots. There, `Axis Label Font Size` sets the titles and tick labels, and `Legend Font Size` sets the ROC legend and the text in the confusion matrix squares.
 
 ### Feature Labels
 

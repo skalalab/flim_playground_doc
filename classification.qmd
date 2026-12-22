@@ -171,13 +171,13 @@ Lowering a binary class's probability threshold makes it easier to assign that c
 
 To avoid the [row-level leak](#random-split-warning) described above, choose a column such as `patient_id` in **Split train/test by** (second tab of the [controls figure](#split-controls)) to keep each value entirely in training or in testing, so the score estimates performance on a new patient.
 
-The example uses [patients.csv](analysis_ui_shots/patients.csv), a synthetic table of 2,605 cells from 10 patients, each with control and treated cells. Classifying `treatment` from all six features with the default Random Forest, balanced accuracy drops from 0.7759 (random rows) to 0.7018 ± 0.0658 (each patient held out).
+The example uses [patients.csv](analysis_ui_shots/patients.csv), a synthetic table of 2,605 cells from 10 patients, each with control and treated cells. Classifying `treatment` from all six features with the default Random Forest, balanced accuracy drops from 0.7735 (random rows) to 0.7009 ± 0.0663 (each patient held out).
 
 :::: {.panel-tabset group="split"}
 
 #### None (random rows)
 
-![One model, scored on a random 30% of the cells.](analysis_ui_shots/performance_metrics.png){width=100% fig-align=center fig-alt="Overall Metrics with a balanced accuracy of 0.7759, accuracy, AUC, and N (Train / Test) of 1823 / 782, beside Per-Class Metrics for control, treated, and their average."}
+![One model, scored on a random 30% of the cells.](analysis_ui_shots/performance_metrics.png){width=100% fig-align=center fig-alt="Overall Metrics with a balanced accuracy of 0.7735, accuracy, AUC, and N (Train / Test) of 1823 / 782, beside Per-Class Metrics for control, treated, and their average."}
 
 #### patient_id
 
@@ -189,20 +189,21 @@ The example uses [patients.csv](analysis_ui_shots/patients.csv), a synthetic tab
 - **Folds** (default: one per value) replaces the train size; lower it to hold out several values at a time.
 - Threshold tuning needs at least two training groups per fold.
 - **Overall Metrics** shows mean ± SD across folds.
-- **Per-Class Metrics** and the plots pool the held-out predictions: each row is predicted once, by the model of the fold that held it out. So the pooled ROC curve's AUC (0.78 here) can differ from the mean of the folds' AUCs (0.8218).
+- **Per-Class Metrics** and the confusion matrix pool the held-out predictions: each row is predicted once, by the model of the fold that held it out.
+- **ROC curve** is the mean of the folds' curves, with a band of ± SD. The area under it is the mean AUC in **Overall Metrics** (0.82 ± 0.08 here). It marks no operating point, because each fold has its own.
 - **Feature importance** is the mean across the folds' models.
-- **Results by *column*** lists each value's scores, exposing a group the average hides: here P07 scores 0.5549 against a mean of 0.7018.
+- **Results by *column*** lists each value's scores, exposing a group the average hides: here P07 scores 0.5549 against a mean of 0.7009.
 - **Fold to plot** redraws the plots from one fold's held-out rows, model, and threshold; the tables stay as they are. For P07, the model trained on the other nine patients calls 100 of its 125 treated cells control.
 
 :::: {.panel-tabset}
 
-#### All folds (pooled)
+#### All folds
 
-![Every held-out cell, predicted by the model that did not train on its patient.](analysis_ui_shots/classification_grouped_plots.png){width=80% fig-align=center fig-alt="Fold to plot is All folds (pooled). The ROC curve has an AUC of 0.78; the confusion matrix counts 1096 and 300 for control and 463 and 746 for treated."}
+![The mean ROC curve of the ten folds, and the confusion matrix of every held-out cell.](analysis_ui_shots/classification_grouped_plots.png){width=80% fig-align=center fig-alt="Fold to plot is All folds. The mean ROC curve has a shaded band and an AUC of 0.82 ± 0.08; the confusion matrix shows 78.7% (1,099) and 21.3% (297) for control, and 38.7% (468) and 61.3% (741) for treated."}
 
 #### Fold 7: P07
 
-![P07's cells, scored by the model trained on the other nine patients.](analysis_ui_shots/classification_grouped_fold.png){width=80% fig-align=center fig-alt="Fold to plot is Fold 7: P07. The ROC curve has an AUC of 0.68 and marks the 0.50 threshold; the confusion matrix counts 131 and 13 for control and 100 and 25 for treated."}
+![P07's cells, scored by the model trained on the other nine patients.](analysis_ui_shots/classification_grouped_fold.png){width=80% fig-align=center fig-alt="Fold to plot is Fold 7: P07. The ROC curve has an AUC of 0.68 and marks the 0.50 threshold; the confusion matrix shows 91.0% (131) and 9.0% (13) for control, and 80.0% (100) and 20.0% (25) for treated."}
 
 ::::
 
@@ -213,6 +214,8 @@ FLIM Playground evaluates the trained classifier on the held-out test set using 
 | ------------------- | -------------------------------------- | ------------------------------------------- |
 | **Actual Positive** | **True Positive (TP)** – correct hits  | **False Negative (FN)** – missed positives  |
 | **Actual Negative** | **False Positive (FP)** – false alarms | **True Negative (TN)** – correct rejections |
+
+Each square of the plot shows the percentage of its true label, with the count (`n`) below. The shading follows the percentage, from white at 0% to dark blue at 100%, so classes of different sizes can be compared. Each row adds up to 100% before rounding, and the diagonal squares are the classes' recalls.
 
 ### Performance Metrics
 
@@ -241,7 +244,7 @@ At a threshold above the highest predicted probability, every observation is cla
 
 The area under the ROC curve (AUC) is the probability that a randomly chosen positive observation receives a higher score than a randomly chosen negative observation, with tied scores contributing one-half.
 
-The ROC curve displays the operating point (FPR, TPR) associated with the confusion matrix on the right. 
+The ROC curve displays the operating point (FPR, TPR) associated with the confusion matrix on the right. After a [split by a column](#split-by-column), **All folds** shows the folds' mean curve instead, without an operating point.
 
 In a binary problem, the curve's legend names the class treated as positive, and the displayed threshold is a probability of that class.
 
@@ -253,7 +256,7 @@ In multi-class classification, each class's ROC curve is computed as a one-vs-re
 
 ![One-versus-rest ROC curves show each treatment’s discrimination and operating point.](analysis_ui_shots/roc_multiclass.png){width=80% fig-align=center fig-alt="ROC curves for five treatment classes, with AUC values, square operating points, and a dashed random-chance diagonal."}
 
-![The confusion matrix compares true and predicted labels for the same test observations.](analysis_ui_shots/confusion_matrix.png){width=80% fig-align=center fig-alt="Five-class confusion matrix with counts for the held-out treatment predictions."}
+![The confusion matrix compares true and predicted labels for the same test observations.](analysis_ui_shots/confusion_matrix.png){width=80% fig-align=center fig-alt="Five-class confusion matrix with the percentage of each true label above its count. The diagonal reads 69.2% for 0-control, 68.4% for 2DG, 86.0% for Antimycin, 88.9% for Cyanide, and 95.6% for IAA."}
 
 ### Feature Importance
 `Random Forest` and `Gradient Boosting` classifiers provide feature importance scores. 
