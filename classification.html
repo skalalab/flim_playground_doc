@@ -1015,7 +1015,7 @@ window.Quarto = {
 <section id="split-by-column" class="level3" data-number="22.1.3">
 <h3 data-number="22.1.3" class="anchored" data-anchor-id="split-by-column"><span class="header-section-number">22.1.3</span> Split train/test by a column</h3>
 <p>To avoid the <a href="#random-split-warning">row-level leak</a> described above, choose a column such as <code>patient_id</code> in <strong>Split train/test by</strong> (second tab of the <a href="#split-controls">controls figure</a>) to keep each value entirely in training or in testing, so the score estimates performance on a new patient.</p>
-<p>The example uses <a href="analysis_ui_shots/patients.csv">patients.csv</a>, a synthetic table of 2,605 cells from 10 patients, each with control and treated cells. Classifying <code>treatment</code> from all six features with the default Random Forest, balanced accuracy drops from 0.7759 (random rows) to 0.7018 ± 0.0658 (each patient held out).</p>
+<p>The example uses <a href="analysis_ui_shots/patients.csv">patients.csv</a>, a synthetic table of 2,605 cells from 10 patients, each with control and treated cells. Classifying <code>treatment</code> from all six features with the default Random Forest, balanced accuracy drops from 0.7735 (random rows) to 0.7009 ± 0.0663 (each patient held out).</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="split">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">None (random rows)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">patient_id</a></li></ul>
 <div class="tab-content" data-group="split">
@@ -1024,7 +1024,7 @@ window.Quarto = {
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/performance_metrics.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="One model, scored on a random 30% of the cells."><img src="analysis_ui_shots/performance_metrics.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Overall Metrics with a balanced accuracy of 0.7759, accuracy, AUC, and N (Train / Test) of 1823 / 782, beside Per-Class Metrics for control, treated, and their average."></a></p>
+<p><a href="analysis_ui_shots/performance_metrics.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="One model, scored on a random 30% of the cells."><img src="analysis_ui_shots/performance_metrics.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Overall Metrics with a balanced accuracy of 0.7735, accuracy, AUC, and N (Train / Test) of 1823 / 782, beside Per-Class Metrics for control, treated, and their average."></a></p>
 </figure>
 </div>
 <figcaption>One model, scored on a random 30% of the cells.</figcaption>
@@ -1050,23 +1050,24 @@ window.Quarto = {
 <li><strong>Folds</strong> (default: one per value) replaces the train size; lower it to hold out several values at a time.</li>
 <li>Threshold tuning needs at least two training groups per fold.</li>
 <li><strong>Overall Metrics</strong> shows mean ± SD across folds.</li>
-<li><strong>Per-Class Metrics</strong> and the plots pool the held-out predictions: each row is predicted once, by the model of the fold that held it out. So the pooled ROC curve’s AUC (0.78 here) can differ from the mean of the folds’ AUCs (0.8218).</li>
+<li><strong>Per-Class Metrics</strong> and the confusion matrix pool the held-out predictions: each row is predicted once, by the model of the fold that held it out.</li>
+<li><strong>ROC curve</strong> is the mean of the folds’ curves, with a band of ± SD. The area under it is the mean AUC in <strong>Overall Metrics</strong> (0.82 ± 0.08 here). It marks no operating point, because each fold has its own.</li>
 <li><strong>Feature importance</strong> is the mean across the folds’ models.</li>
-<li><strong>Results by <em>column</em></strong> lists each value’s scores, exposing a group the average hides: here P07 scores 0.5549 against a mean of 0.7018.</li>
+<li><strong>Results by <em>column</em></strong> lists each value’s scores, exposing a group the average hides: here P07 scores 0.5549 against a mean of 0.7009.</li>
 <li><strong>Fold to plot</strong> redraws the plots from one fold’s held-out rows, model, and threshold; the tables stay as they are. For P07, the model trained on the other nine patients calls 100 of its 125 treated cells control.</li>
 </ul>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">All folds (pooled)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Fold 7: P07</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">All folds</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Fold 7: P07</a></li></ul>
 <div class="tab-content">
 <div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/classification_grouped_plots.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Every held-out cell, predicted by the model that did not train on its patient."><img src="analysis_ui_shots/classification_grouped_plots.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is All folds (pooled). The ROC curve has an AUC of 0.78; the confusion matrix counts 1096 and 300 for control and 463 and 746 for treated."></a></p>
+<p><a href="analysis_ui_shots/classification_grouped_plots.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="The mean ROC curve of the ten folds, and the confusion matrix of every held-out cell."><img src="analysis_ui_shots/classification_grouped_plots.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is All folds. The mean ROC curve has a shaded band and an AUC of 0.82 ± 0.08; the confusion matrix shows 78.7% (1,099) and 21.3% (297) for control, and 38.7% (468) and 61.3% (741) for treated."></a></p>
 </figure>
 </div>
-<figcaption>Every held-out cell, predicted by the model that did not train on its patient.</figcaption>
+<figcaption>The mean ROC curve of the ten folds, and the confusion matrix of every held-out cell.</figcaption>
 </figure>
 </div>
 </div>
@@ -1075,7 +1076,7 @@ window.Quarto = {
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/classification_grouped_fold.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="P07’s cells, scored by the model trained on the other nine patients."><img src="analysis_ui_shots/classification_grouped_fold.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is Fold 7: P07. The ROC curve has an AUC of 0.68 and marks the 0.50 threshold; the confusion matrix counts 131 and 13 for control and 100 and 25 for treated."></a></p>
+<p><a href="analysis_ui_shots/classification_grouped_fold.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="P07’s cells, scored by the model trained on the other nine patients."><img src="analysis_ui_shots/classification_grouped_fold.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is Fold 7: P07. The ROC curve has an AUC of 0.68 and marks the 0.50 threshold; the confusion matrix shows 91.0% (131) and 9.0% (13) for control, and 80.0% (100) and 20.0% (25) for treated."></a></p>
 </figure>
 </div>
 <figcaption>P07’s cells, scored by the model trained on the other nine patients.</figcaption>
@@ -1114,6 +1115,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+<p>Each square of the plot shows the percentage of its true label, with the count (<code>n</code>) below. The shading follows the percentage, from white at 0% to dark blue at 100%, so classes of different sizes can be compared. Each row adds up to 100% before rounding, and the diagonal squares are the classes’ recalls.</p>
 </section>
 <section id="performance-metrics" class="level3" data-number="22.1.5">
 <h3 data-number="22.1.5" class="anchored" data-anchor-id="performance-metrics"><span class="header-section-number">22.1.5</span> Performance Metrics</h3>
@@ -1146,7 +1148,7 @@ window.Quarto = {
 <p>The Receiver Operating Characteristic (ROC) curve shows how true-positive and false-positive rates change as the probability threshold varies. The confusion matrix summarizes one decision rule; the ROC curve lets you explore the trade-offs across thresholds.</p>
 <p>At a threshold above the highest predicted probability, every observation is classified as negative, so the false-positive rate <span class="math inline">\(\text{FPR} = \frac{\text{FP}}{\text{FP} + \text{TN}}\)</span> and true-positive rate <span class="math inline">\(\text{TPR} = \frac{\text{TP}}{\text{TP} + \text{FN}}\)</span> are both 0. At a threshold of 0, every observation is classified as positive, giving the endpoint (1, 1).</p>
 <p>The area under the ROC curve (AUC) is the probability that a randomly chosen positive observation receives a higher score than a randomly chosen negative observation, with tied scores contributing one-half.</p>
-<p>The ROC curve displays the operating point (FPR, TPR) associated with the confusion matrix on the right.</p>
+<p>The ROC curve displays the operating point (FPR, TPR) associated with the confusion matrix on the right. After a <a href="#split-by-column">split by a column</a>, <strong>All folds</strong> shows the folds’ mean curve instead, without an operating point.</p>
 <p>In a binary problem, the curve’s legend names the class treated as positive, and the displayed threshold is a probability of that class.</p>
 <p>See this <a href="https://mlu-explain.github.io/roc-auc/">visual explanation of ROC curves and AUC</a>.</p>
 <section id="multi-class-roc-curve" class="level4">
@@ -1166,7 +1168,7 @@ window.Quarto = {
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/confusion_matrix.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="The confusion matrix compares true and predicted labels for the same test observations."><img src="analysis_ui_shots/confusion_matrix.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Five-class confusion matrix with counts for the held-out treatment predictions."></a></p>
+<p><a href="analysis_ui_shots/confusion_matrix.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="The confusion matrix compares true and predicted labels for the same test observations."><img src="analysis_ui_shots/confusion_matrix.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Five-class confusion matrix with the percentage of each true label above its count. The diagonal reads 69.2% for 0-control, 68.4% for 2DG, 86.0% for Antimycin, 88.9% for Cyanide, and 95.6% for IAA."></a></p>
 </figure>
 </div>
 <figcaption>The confusion matrix compares true and predicted labels for the same test observations.</figcaption>
