@@ -1,0 +1,7 @@
+cell_type,treatment,tm
+Endothelial,control,1.04
+Endothelial,treated,0.74
+Monocyte,control,0.81
+Monocyte,treated,0.71
+Neutrophil,control,0.80
+Neutrophil,treated,0.60

@@ -602,7 +602,7 @@ window.Quarto = {
 <p>Cells from one image are usually more similar to each other than to cells from a different image, because they share a field of view, an acquisition session, and often a well. When such cells appear on both sides of the split, the reported metrics can look better than the classifier’s true performance on a genuinely new image. The same applies to patients or dishes; to test on unseen ones, <a href="#split-by-column">split by that column</a>.</p>
 </div>
 </div>
-<p><span id="split-controls"></span>The tabs show these controls for a random split and for a split by <code>patient_id</code>, on the <a href="analysis_ui_shots/patients.csv">patients.csv</a> example <a href="#split-by-column">described below</a>.</p>
+<p><span id="split-controls"></span>The tabs show these controls for a random split and for a split by <code>patient_id</code>, on the <a href="analysis_ui_shots/patients.csv">patients.csv</a> example <a href="#split-example">described below</a>.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="split">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">None (random rows)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">patient_id</a></li></ul>
 <div class="tab-content" data-group="split">
@@ -968,11 +968,11 @@ window.Quarto = {
 <li><code>None</code>: no class weights.</li>
 <li><code>Balanced</code>: the class weights are inversely proportional to the class size (support). Note: Gradient Boosting does not support class weights in the scikit-learn implementation, and thus this option is not available for it.</li>
 </ul></li>
-<li><strong>Threshold tuning</strong>: Adjusts the decision rule that converts predicted probabilities into class labels, while leaving the probability estimates unchanged.
+<li><strong>Threshold tuning</strong>: Adjusts the decision rule that converts predicted probabilities into class labels, while leaving the probability estimates unchanged. <a href="#split-step-4">Step 4</a> of the split walk-through follows it on a six-row table.
 <ul>
 <li><code>None</code>: uses the classifier’s default decision rule without tuning a threshold.</li>
-<li><code>Balanced Accuracy</code>: the threshold is set to maximize the balanced accuracy score, which is the unweighted average of each class’s recall (i.e., the minority class’s recall is as important as the majority class’s recall).</li>
-<li><code>F1 Score</code>: the threshold is set to maximize the unweighted average of each class’s F1 score.</li>
+<li><code>Balanced Accuracy</code>: the threshold is tuned for a higher balanced accuracy score, which is the unweighted average of each class’s recall (i.e., the minority class’s recall is as important as the majority class’s recall).</li>
+<li><code>F1 Score</code>: the threshold is tuned for a higher unweighted average of each class’s F1 score.</li>
 </ul></li>
 </ul>
 <div id="threshold-tuning" class="callout callout-style-default callout-note callout-titled">
@@ -987,9 +987,9 @@ window.Quarto = {
 </div>
 <div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><strong>K-fold cross-validation for the probability model</strong>: Stratified <a href="https://mlu-explain.github.io/cross-validation/">k-fold cross-validation</a> (k=5) divides the training data into k subsets; after a <a href="#split-by-column">split by a column</a>, each group stays in one subset. Each fold trains a probability model on k-1 subsets and predicts the remaining one. Resampling is applied only to those k-1 training subsets, so oversampled copies cannot inflate validation scores. Together, the folds provide one validation prediction for each training row. The held-out test set is not used to choose thresholds.</p>
+<p><strong>K-fold cross-validation for the probability model</strong>: Stratified <a href="https://mlu-explain.github.io/cross-validation/">k-fold cross-validation</a> (k=5) divides the training data into k subsets. After a <a href="#split-by-column">split by a column</a>, threshold tuning uses that same column, with no separate setting: all rows that share a value of the column go to one subset, and k is the number of values in the training data when there are fewer than five. Each fold trains a probability model on k-1 subsets and predicts the remaining one. Resampling is applied only to those k-1 training subsets, so oversampled copies cannot inflate validation scores. Together, the folds provide one validation prediction for each training row. The held-out test set is not used to choose thresholds.</p>
 <p><strong>Threshold optimization</strong>: A single threshold optimization procedure is performed once using all cross-validation folds. For binary classification, a single threshold parameter <span class="math inline">\(\theta \in [0, 1]\)</span> is optimized, where class 1 is predicted when <span class="math inline">\(P(\text{class } 1 \mid x) \geq \theta\)</span>, and class 0 otherwise. For multi-class problems, a threshold vector <span class="math inline">\(\theta = [\theta_1, \theta_2, \ldots, \theta_k]\)</span> is optimized simultaneously for all <span class="math inline">\(k\)</span> classes, where thresholds are applied through a normalized probability scheme: predictions are made by selecting the class with the highest normalized probability <span class="math inline">\(P(\text{class } i \mid x) / (\theta_i + \epsilon)\)</span>, where <span class="math inline">\(\epsilon = 10^{-10}\)</span> prevents division by zero.</p>
-<p>Each candidate threshold or threshold vector is applied to every fold’s validation probabilities. The app scores the resulting labels using the chosen metric, averages the scores across folds, and minimizes the negative mean score with the Nelder-Mead simplex algorithm.</p>
+<p>Each candidate threshold or threshold vector is applied to every fold’s validation probabilities. The app scores the resulting labels using the chosen metric, averages the scores across folds, and minimizes the negative mean score with the Nelder-Mead simplex algorithm. The search starts from 0.5 (or from equal thresholds for all classes) and moves in small steps, so it can end at a threshold that scores better than the start without being the best one.</p>
 <p>Finally, the app trains the probability model on the entire training set and applies the optimized thresholds to its test-set probabilities to produce the final predictions.</p>
 </div>
 </div>
@@ -1014,20 +1014,256 @@ window.Quarto = {
 </section>
 <section id="split-by-column" class="level3" data-number="22.1.3">
 <h3 data-number="22.1.3" class="anchored" data-anchor-id="split-by-column"><span class="header-section-number">22.1.3</span> Split train/test by a column</h3>
-<p>To avoid the <a href="#random-split-warning">row-level leak</a> described above, choose a column such as <code>patient_id</code> in <strong>Split train/test by</strong> (second tab of the <a href="#split-controls">controls figure</a>) to keep each value entirely in training or in testing, so the score estimates performance on a new patient.</p>
-<p>The example uses <a href="analysis_ui_shots/patients.csv">patients.csv</a>, a synthetic table of 2,605 cells from 10 patients, each with control and treated cells. Classifying <code>treatment</code> from all six features with the default Random Forest, balanced accuracy drops from 0.7735 (random rows) to 0.7009 ± 0.0663 (each patient held out).</p>
-<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="split">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">None (random rows)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">patient_id</a></li></ul>
-<div class="tab-content" data-group="split">
+<p>To avoid the <a href="#random-split-warning">row-level leak</a> described above, choose a column such as <code>patient_id</code> in <strong>Split train/test by</strong> (second tab of the <a href="#split-controls">controls figure</a>). Each value of the column is then kept entirely in training or entirely in testing, so the scores estimate performance on a new patient.</p>
+<p>One chain ties the steps below together:</p>
+<ul>
+<li><strong>Scores → ROC curve.</strong> Every held-out row gets a score from a model that was not trained on it. The scores alone draw the <a href="#roc-curve">ROC curve</a>.</li>
+<li><strong>Scores → threshold → labels → confusion matrix → operating point.</strong> A threshold turns scores into labels, the labels fill the <a href="#confusion-matrix">confusion matrix</a>, and two of its rates are the operating point on the ROC plot.</li>
+</ul>
+<p>So <a href="#threshold-tuning">threshold tuning</a> can move the operating point, but not the curve.</p>
+<p>Every step uses this table: <code>tm</code> is the one feature, the two treatments are the classes, and <code>cell_type</code> is the column to split by.</p>
+<div id="tbl-split-toy" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-split-toy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;22.1: The toy table.
+</figcaption>
+<div aria-describedby="tbl-split-toy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Row</th>
+<th style="text-align: center;">cell_type</th>
+<th style="text-align: center;">treatment</th>
+<th style="text-align: right;">tm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">Endothelial</td>
+<td style="text-align: center;">control</td>
+<td style="text-align: right;">1.04</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">Endothelial</td>
+<td style="text-align: center;">treated</td>
+<td style="text-align: right;">0.74</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">Monocyte</td>
+<td style="text-align: center;">control</td>
+<td style="text-align: right;">0.81</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">Monocyte</td>
+<td style="text-align: center;">treated</td>
+<td style="text-align: right;">0.71</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">Neutrophil</td>
+<td style="text-align: center;">control</td>
+<td style="text-align: right;">0.80</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">Neutrophil</td>
+<td style="text-align: center;">treated</td>
+<td style="text-align: right;">0.60</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>To follow along, upload <a href="analysis_ui_shots/classification_toy.csv">classification_toy.csv</a>, choose <code>Logistic Regression</code>, put <code>treatment</code> alone in <strong>Classify by</strong> (remove <code>cell_type</code>), and set <strong>Split train/test by</strong> to <code>cell_type</code>. The numbers are rounded, and with so few rows they only illustrate the arithmetic.</p>
+<section id="split-step-1" class="level4">
+<h4 class="anchored" data-anchor-id="split-step-1">Step 1: Choose what to split by</h4>
+<p>Choose the column whose values should count as new: a patient, a dish, an image. A Categorical column is listed only when it has two or more values and each of them contains every class, among the rows being classified. A held-out value could not be scored on a class it lacks.</p>
+<p>Each <code>cell_type</code> has a control row and a treated row, so it is listed. A dish column would not be, if each dish received one treatment.</p>
+</section>
+<section id="split-step-2" class="level4">
+<h4 class="anchored" data-anchor-id="split-step-2">Step 2: The folds</h4>
+<p>Each value is held out once: a model is trained on the rows of the other values and tested on the held-out rows. Each such split is a <strong>fold</strong>, and every row is tested once.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Fold</th>
+<th>Trains on</th>
+<th>Tests on</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td>Monocyte and Neutrophil (rows 3 to 6)</td>
+<td>Endothelial (rows 1 and 2)</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td>Endothelial and Neutrophil (rows 1, 2, 5 and 6)</td>
+<td>Monocyte (rows 3 and 4)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td>Endothelial and Monocyte (rows 1 to 4)</td>
+<td>Neutrophil (rows 5 and 6)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Folds</strong> takes the place of the train size and starts at one fold per value. Lower it to hold out several values at a time: at 2, one fold of the toy holds out Endothelial and Neutrophil together.</p>
+</section>
+<section id="split-step-3" class="level4">
+<h4 class="anchored" data-anchor-id="split-step-3">Step 3: One fold: the scores and the ROC curve</h4>
+<p>In fold 1, the model trained on rows 3 to 6 scores the two Endothelial rows. The ROC plot follows the first class in sorted order, <code>control</code>, so the scores are probabilities of <code>control</code>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Row</th>
+<th style="text-align: center;">True label</th>
+<th style="text-align: right;">Probability of control</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">control</td>
+<td style="text-align: right;">0.968</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">treated</td>
+<td style="text-align: right;">0.519</td>
+</tr>
+</tbody>
+</table>
+<p>The ROC curve is drawn from these scores and the true labels alone, before any threshold is chosen. The control row scores higher than the treated row, so fold 1’s AUC, the area under its curve, is 1.00.</p>
+</section>
+<section id="split-step-4" class="level4">
+<h4 class="anchored" data-anchor-id="split-step-4">Step 4: From scores to labels: the threshold</h4>
+<p><span id="split-threshold-example"></span>A row whose probability of control is at or above the threshold is labeled <code>control</code>, and any other row <code>treated</code>. With <strong>Threshold tuning</strong> at <code>None</code>, the threshold is 0.5 (with three or more classes, each row takes the class with its highest score). At 0.5, both Endothelial rows are labeled <code>control</code>, so the treated row is missed.</p>
+<p>With <strong>Threshold tuning</strong> at <code>Balanced Accuracy</code> or <code>F1 Score</code>, the app looks for a better threshold inside the fold’s training rows. The held-out rows are never used, and a model’s scores for its own training rows would mislead. So the training rows are split again by the same column, the one place where a fold sits inside a fold. Fold 1’s training rows hold two cell types, which gives two rounds (with more values, up to five). The last two columns are the probabilities of control each round’s model gives the rows it was not trained on.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Round</th>
+<th>Trains a model on</th>
+<th>Scores thresholds on</th>
+<th style="text-align: right;">Control row</th>
+<th style="text-align: right;">Treated row</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td>Monocyte (rows 3 and 4)</td>
+<td>Neutrophil (rows 5 and 6)</td>
+<td style="text-align: right;">0.632</td>
+<td style="text-align: right;">0.103</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td>Neutrophil (rows 5 and 6)</td>
+<td>Monocyte (rows 3 and 4)</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">0.517</td>
+</tr>
+</tbody>
+</table>
+<p>Each candidate threshold is scored on both rounds, here by balanced accuracy:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Threshold</th>
+<th style="text-align: right;">Round 1</th>
+<th style="text-align: right;">Round 2</th>
+<th style="text-align: right;">Mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.75</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.525</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+</tbody>
+</table>
+<p>The search starts at 0.5, moves in small steps, and keeps a threshold only when it scores better. Here it keeps 0.525, shown as <code>Threshold ≥ 0.53</code> in the plot’s legend. The fold’s model and scores stay as in <a href="#split-step-3">Step 3</a>; only the labels change, and row 2 (0.519) is now labeled <code>treated</code>. Each fold tunes its own threshold this way. On the toy, folds 2 and 3 keep 0.5.</p>
+<p>Tuning needs at least two values of the column in a fold’s training rows, one to train on and one to score thresholds on. Otherwise the app stops with a message that names the fix. This happens with a two-value column, and with more values when <strong>Folds</strong> is so low that one fold trains on a single value, as on the toy with <strong>Folds</strong> at 2.</p>
+<p><a href="#threshold-tuning">How does threshold tuning work?</a> has the details, including three or more classes.</p>
+</section>
+<section id="split-step-5" class="level4">
+<h4 class="anchored" data-anchor-id="split-step-5">Step 5: From labels to the operating point</h4>
+<p>A fold’s labels are counted into its confusion matrix. The operating point is the share of treated rows labeled control (false positive rate) against the share of control rows labeled control (true positive rate). With <strong>Fold to plot</strong> at <code>Fold 1: Endothelial</code>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Threshold tuning</th>
+<th style="text-align: right;">Threshold</th>
+<th style="text-align: center;">Control rows labeled control</th>
+<th style="text-align: center;">Treated rows labeled control</th>
+<th style="text-align: center;">Operating point (FPR, TPR)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>None</code></td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: center;">1 of 1</td>
+<td style="text-align: center;">1 of 1</td>
+<td style="text-align: center;">(1, 1)</td>
+</tr>
+<tr class="even">
+<td><code>Balanced Accuracy</code></td>
+<td style="text-align: right;">0.525</td>
+<td style="text-align: center;">1 of 1</td>
+<td style="text-align: center;">0 of 1</td>
+<td style="text-align: center;">(0, 1)</td>
+</tr>
+</tbody>
+</table>
+<p>Tuning moved the point, the red dot in the plot, from the top-right corner to the top-left.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">Threshold tuning: None</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">Threshold tuning: Balanced Accuracy</a></li></ul>
+<div class="tab-content">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/performance_metrics.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="One model, scored on a random 30% of the cells."><img src="analysis_ui_shots/performance_metrics.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Overall Metrics with a balanced accuracy of 0.7735, accuracy, AUC, and N (Train / Test) of 1823 / 782, beside Per-Class Metrics for control, treated, and their average."></a></p>
+<p><a href="analysis_ui_shots/classification_toy_fold.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Fold 1 of the toy at the default threshold: both Endothelial rows are labeled control."><img src="analysis_ui_shots/classification_toy_fold.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is Fold 1: Endothelial. The ROC curve for control has an AUC of 1.00, and the red dot, named Threshold ≥ 0.50 in the legend, sits at the top-right corner. The confusion matrix shows the one control row and the one treated row both predicted control."></a></p>
 </figure>
 </div>
-<figcaption>One model, scored on a random 30% of the cells.</figcaption>
+<figcaption>Fold 1 of the toy at the default threshold: both Endothelial rows are labeled control.</figcaption>
 </figure>
 </div>
 </div>
@@ -1036,7 +1272,211 @@ window.Quarto = {
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/classification_grouped.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Scores for the ten held-out patients."><img src="analysis_ui_shots/classification_grouped.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Overall Metrics as mean ± SD across ten folds, Per-Class Metrics for control and treated, and the Results by patient_id table with a row for each of P01 to P10."></a></p>
+<p><a href="analysis_ui_shots/classification_toy_fold_tuned.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Fold 1 of the toy at its tuned threshold: the same curve, with the point at the top-left corner."><img src="analysis_ui_shots/classification_toy_fold_tuned.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is Fold 1: Endothelial. The ROC curve for control is unchanged, with an AUC of 1.00, and the red dot, named Threshold ≥ 0.53 in the legend, sits at the top-left corner. The confusion matrix shows the control row predicted control and the treated row predicted treated."></a></p>
+</figure>
+</div>
+<figcaption>Fold 1 of the toy at its tuned threshold: the same curve, with the point at the top-left corner.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="split-step-6" class="level4">
+<h4 class="anchored" data-anchor-id="split-step-6">Step 6: All folds</h4>
+<p>With <strong>Fold to plot</strong> at <code>All folds</code>, every held-out row goes into one table, with the score and the label its own fold gave it.</p>
+<div id="tbl-split-pooled" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-split-pooled-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;22.2: Every held-out row of the toy, with <strong>Threshold tuning</strong> at <code>None</code> (off) and at <code>Balanced Accuracy</code> (on).
+</figcaption>
+<div aria-describedby="tbl-split-pooled-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Row</th>
+<th style="text-align: center;">Fold</th>
+<th style="text-align: center;">True label</th>
+<th style="text-align: right;">Probability of control</th>
+<th style="text-align: center;">Label, tuning off</th>
+<th style="text-align: center;">Label, tuning on</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">control</td>
+<td style="text-align: right;">0.968</td>
+<td style="text-align: center;">control</td>
+<td style="text-align: center;">control</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">treated</td>
+<td style="text-align: right;">0.519</td>
+<td style="text-align: center;">control</td>
+<td style="text-align: center;">treated</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">control</td>
+<td style="text-align: right;">0.524</td>
+<td style="text-align: center;">control</td>
+<td style="text-align: center;">control</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">treated</td>
+<td style="text-align: right;">0.396</td>
+<td style="text-align: center;">treated</td>
+<td style="text-align: center;">treated</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">control</td>
+<td style="text-align: right;">0.470</td>
+<td style="text-align: center;">treated</td>
+<td style="text-align: center;">treated</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">treated</td>
+<td style="text-align: right;">0.201</td>
+<td style="text-align: center;">treated</td>
+<td style="text-align: center;">treated</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The six scores draw one curve (AUC 0.89), heavier than the folds’ own thin curves behind it, which coincide on the toy. The six labels fill one confusion matrix, and its rates are the operating point:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: center;">Tuning off</th>
+<th style="text-align: center;">Tuning on</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Control rows labeled control</td>
+<td style="text-align: center;">2 of 3</td>
+<td style="text-align: center;">2 of 3</td>
+</tr>
+<tr class="even">
+<td>Treated rows labeled control</td>
+<td style="text-align: center;">1 of 3</td>
+<td style="text-align: center;">0 of 3</td>
+</tr>
+<tr class="odd">
+<td>Operating point (FPR, TPR)</td>
+<td style="text-align: center;">(0.33, 0.67)</td>
+<td style="text-align: center;">(0, 0.67)</td>
+</tr>
+</tbody>
+</table>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">Threshold tuning: None</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Threshold tuning: Balanced Accuracy</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/classification_toy_plots.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="All folds of the toy without threshold tuning."><img src="analysis_ui_shots/classification_toy_plots.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is All folds. A thick ROC curve for control with an AUC of 0.89 lies over one thin line, where the three folds' curves coincide, named Each fold (AUC 1.00–1.00). The red dot, named Operating point, sits on the thick curve at a false positive rate of 0.33 and a true positive rate of 0.67. The confusion matrix shows 66.7% (2) and 33.3% (1) for control, and 33.3% (1) and 66.7% (2) for treated."></a></p>
+</figure>
+</div>
+<figcaption>All folds of the toy without threshold tuning.</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/classification_toy_plots_tuned.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="All folds of the toy with threshold tuning: the same curve, with the point moved to the left."><img src="analysis_ui_shots/classification_toy_plots_tuned.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is All folds. The ROC curves are unchanged, with an AUC of 0.89. The red dot, named Operating point, sits on the thick curve at a false positive rate of 0 and a true positive rate of 0.67. The confusion matrix shows 66.7% (2) and 33.3% (1) for control, and 0.0% (0) and 100.0% (3) for treated."></a></p>
+</figure>
+</div>
+<figcaption>All folds of the toy with threshold tuning: the same curve, with the point moved to the left.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>No threshold is chosen again for all folds, so the legend names the dot <code>Operating point</code> without a threshold. When the folds were tuned to different thresholds, the dot may sit a little beside the curve.</p>
+</section>
+<section id="split-step-7" class="level4">
+<h4 class="anchored" data-anchor-id="split-step-7">Step 7: Read the numbers</h4>
+<p>Some results are a mean across folds, and others are computed once from every held-out row:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>Computed from</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Overall Metrics</strong></td>
+<td>each fold’s own score, shown as mean ± SD across folds (the sample standard deviation)</td>
+</tr>
+<tr class="even">
+<td><strong>Results by <em>column</em></strong></td>
+<td>the rows of each held-out value, one line per value, then the mean ± SD across folds</td>
+</tr>
+<tr class="odd">
+<td><strong>Per-Class Metrics</strong>, and the confusion matrix, ROC curve and operating point of <code>All folds</code></td>
+<td>every held-out row together, as in <a href="#split-step-6">Step 6</a></td>
+</tr>
+<tr class="even">
+<td><strong>Feature importance</strong> of <code>All folds</code></td>
+<td>the mean across the folds’ models</td>
+</tr>
+</tbody>
+</table>
+<p>The two can differ. On the toy, every fold’s AUC is 1.00, so <strong>Overall Metrics</strong> reports 1.0000 ± 0.0000, while the plot’s AUC is 0.89. The plot also compares rows of different folds, scored by different models: row 2 (treated, 0.519) scores above row 5 (control, 0.470). That is one of nine control and treated pairs in the wrong order, so the plot’s AUC is 8/9. Neither number is wrong, and the caption under the tables notes the difference.</p>
+</section>
+<section id="split-example" class="level4">
+<h4 class="anchored" data-anchor-id="split-example">A larger example: ten patients</h4>
+<p><a href="analysis_ui_shots/patients.csv">patients.csv</a> is a synthetic table of 2,605 cells from 10 patients, each with control and treated cells. Classifying <code>treatment</code> from all six features with the default Random Forest, balanced accuracy drops from 0.7735 (random rows) to 0.7009 ± 0.0663 (each patient held out).</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="split">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">None (random rows)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">patient_id</a></li></ul>
+<div class="tab-content" data-group="split">
+<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/performance_metrics.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="One model, scored on a random 30% of the cells."><img src="analysis_ui_shots/performance_metrics.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Overall Metrics with a balanced accuracy of 0.7735, accuracy, AUC, and N (Train / Test) of 1823 / 782, beside Per-Class Metrics for control, treated, and their average."></a></p>
+</figure>
+</div>
+<figcaption>One model, scored on a random 30% of the cells.</figcaption>
+</figure>
+</div>
+</div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="analysis_ui_shots/classification_grouped.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Scores for the ten held-out patients."><img src="analysis_ui_shots/classification_grouped.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Overall Metrics as mean ± SD across ten folds, Per-Class Metrics for control and treated, a caption saying that the table's AUC is the average of each fold's AUC while the ROC plot's AUC is calculated from all held-out rows together, and the Results by patient_id table with a row for each of P01 to P10."></a></p>
 </figure>
 </div>
 <figcaption>Scores for the ten held-out patients.</figcaption>
@@ -1046,37 +1486,31 @@ window.Quarto = {
 </div>
 </div>
 <ul>
-<li>Only columns in which every value contains every class are listed.</li>
-<li><strong>Folds</strong> (default: one per value) replaces the train size; lower it to hold out several values at a time.</li>
-<li>Threshold tuning needs at least two training groups per fold.</li>
-<li><strong>Overall Metrics</strong> shows mean ± SD across folds.</li>
-<li><strong>Per-Class Metrics</strong> and the confusion matrix pool the held-out predictions: each row is predicted once, by the model of the fold that held it out.</li>
-<li><strong>ROC curve</strong> is the mean of the folds’ curves, with a band of ± SD. The area under it is the mean AUC in <strong>Overall Metrics</strong> (0.82 ± 0.08 here). It marks no operating point, because each fold has its own.</li>
-<li><strong>Feature importance</strong> is the mean across the folds’ models.</li>
-<li><strong>Results by <em>column</em></strong> lists each value’s scores, exposing a group the average hides: here P07 scores 0.5549 against a mean of 0.7009.</li>
-<li><strong>Fold to plot</strong> redraws the plots from one fold’s held-out rows, model, and threshold; the tables stay as they are. For P07, the model trained on the other nine patients calls 100 of its 125 treated cells control.</li>
+<li><strong>Results by patient_id</strong> can show a group the average hides: P07’s balanced accuracy is 0.5549.</li>
+<li><strong>Fold to plot</strong> redraws the plots from one fold’s held-out rows, model, and threshold; the tables stay as they are. The model trained on the other nine patients calls 100 of P07’s 125 treated cells control.</li>
+<li>With <code>All folds</code>, the ROC curve’s AUC is 0.78, while the folds’ own AUCs run from 0.68 to 0.90 and average 0.8216 in <strong>Overall Metrics</strong> (<a href="#split-step-7">Step 7</a>).</li>
 </ul>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">All folds</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Fold 7: P07</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">All folds</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">Fold 7: P07</a></li></ul>
 <div class="tab-content">
-<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/classification_grouped_plots.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="The mean ROC curve of the ten folds, and the confusion matrix of every held-out cell."><img src="analysis_ui_shots/classification_grouped_plots.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is All folds. The mean ROC curve has a shaded band and an AUC of 0.82 ± 0.08; the confusion matrix shows 78.7% (1,099) and 21.3% (297) for control, and 38.7% (468) and 61.3% (741) for treated."></a></p>
+<p><a href="analysis_ui_shots/classification_grouped_plots.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="The ROC curve of every held-out cell over the ten folds’ own curves, and the confusion matrix of the same cells."><img src="analysis_ui_shots/classification_grouped_plots.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is All folds. A thick ROC curve with an AUC of 0.78 lies over ten thin curves named Each fold (AUC 0.68–0.90), with a red dot named Operating point on it; the confusion matrix shows 78.7% (1,099) and 21.3% (297) for control, and 38.7% (468) and 61.3% (741) for treated."></a></p>
 </figure>
 </div>
-<figcaption>The mean ROC curve of the ten folds, and the confusion matrix of every held-out cell.</figcaption>
+<figcaption>The ROC curve of every held-out cell over the ten folds’ own curves, and the confusion matrix of the same cells.</figcaption>
 </figure>
 </div>
 </div>
-<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/classification_grouped_fold.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="P07’s cells, scored by the model trained on the other nine patients."><img src="analysis_ui_shots/classification_grouped_fold.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is Fold 7: P07. The ROC curve has an AUC of 0.68 and marks the 0.50 threshold; the confusion matrix shows 91.0% (131) and 9.0% (13) for control, and 80.0% (100) and 20.0% (25) for treated."></a></p>
+<p><a href="analysis_ui_shots/classification_grouped_fold.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="P07’s cells, scored by the model trained on the other nine patients."><img src="analysis_ui_shots/classification_grouped_fold.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fold to plot is Fold 7: P07. The ROC curve has an AUC of 0.68 and marks the 0.50 threshold; the confusion matrix shows 91.0% (131) and 9.0% (13) for control, and 80.0% (100) and 20.0% (25) for treated."></a></p>
 </figure>
 </div>
 <figcaption>P07’s cells, scored by the model trained on the other nine patients.</figcaption>
@@ -1085,6 +1519,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</section>
 </section>
 <section id="confusion-matrix" class="level3" data-number="22.1.4">
 <h3 data-number="22.1.4" class="anchored" data-anchor-id="confusion-matrix"><span class="header-section-number">22.1.4</span> Confusion Matrix</h3>
@@ -1119,7 +1554,7 @@ window.Quarto = {
 </section>
 <section id="performance-metrics" class="level3" data-number="22.1.5">
 <h3 data-number="22.1.5" class="anchored" data-anchor-id="performance-metrics"><span class="header-section-number">22.1.5</span> Performance Metrics</h3>
-<p>The <strong>Overall Metrics</strong> table reports balanced accuracy (listed first, because accuracy flatters a classifier that favors the largest class), accuracy, <a href="#roc-curve">AUC</a>, and <strong>N (Train / Test)</strong>. <strong>Per-Class Metrics</strong> reports each class’s test-set support and the measures below, with an unweighted average across classes. Recall is highlighted when threshold tuning uses Balanced Accuracy, and F1 Score is highlighted when it uses F1 Score. Both tables are pictured under <a href="#split-by-column">Split train/test by a column</a>, for a random split and for a split by patient.</p>
+<p>The <strong>Overall Metrics</strong> table reports balanced accuracy (listed first, because accuracy flatters a classifier that favors the largest class), accuracy, <a href="#roc-curve">AUC</a>, and <strong>N (Train / Test)</strong>. <strong>Per-Class Metrics</strong> reports each class’s test-set support and the measures below, with an unweighted average across classes. Recall is highlighted when threshold tuning uses Balanced Accuracy, and F1 Score is highlighted when it uses F1 Score. Both tables are pictured in the <a href="#split-example">ten-patient example</a>, for a random split and for a split by patient.</p>
 <p>Overall accuracy is the number of correct predictions divided by the number of test observations: the sum of the confusion matrix’s diagonal divided by the sum of all its entries, or <span class="math inline">\(\frac{TP + TN}{TP + FP + TN + FN}\)</span> for binary classification. Balanced accuracy is the unweighted mean of the classes’ recalls. With more than two classes, AUC is the mean of the one-versus-rest AUCs.</p>
 <p>Other metrics are calculated for each class based on the confusion matrix:</p>
 <ul>
@@ -1148,17 +1583,17 @@ window.Quarto = {
 <p>The Receiver Operating Characteristic (ROC) curve shows how true-positive and false-positive rates change as the probability threshold varies. The confusion matrix summarizes one decision rule; the ROC curve lets you explore the trade-offs across thresholds.</p>
 <p>At a threshold above the highest predicted probability, every observation is classified as negative, so the false-positive rate <span class="math inline">\(\text{FPR} = \frac{\text{FP}}{\text{FP} + \text{TN}}\)</span> and true-positive rate <span class="math inline">\(\text{TPR} = \frac{\text{TP}}{\text{TP} + \text{FN}}\)</span> are both 0. At a threshold of 0, every observation is classified as positive, giving the endpoint (1, 1).</p>
 <p>The area under the ROC curve (AUC) is the probability that a randomly chosen positive observation receives a higher score than a randomly chosen negative observation, with tied scores contributing one-half.</p>
-<p>The ROC curve displays the operating point (FPR, TPR) associated with the confusion matrix on the right. After a <a href="#split-by-column">split by a column</a>, <strong>All folds</strong> shows the folds’ mean curve instead, without an operating point.</p>
+<p>The ROC curve displays the operating point (FPR, TPR) associated with the confusion matrix on the right. After a <a href="#split-by-column">split by a column</a>, <strong>All folds</strong> draws the curve and the point from every held-out row (<a href="#split-step-6">Step 6</a>).</p>
 <p>In a binary problem, the curve’s legend names the class treated as positive, and the displayed threshold is a probability of that class.</p>
 <p>See this <a href="https://mlu-explain.github.io/roc-auc/">visual explanation of ROC curves and AUC</a>.</p>
 <section id="multi-class-roc-curve" class="level4">
 <h4 class="anchored" data-anchor-id="multi-class-roc-curve">Multi-class ROC Curve</h4>
-<p>In multi-class classification, each class’s ROC curve is computed as a one-vs-rest binary classification problem. The operating point (FPR, TPR) associated with the confusion matrix is displayed for each class.</p>
+<p>In multi-class classification, each class’s ROC curve is computed as a one-vs-rest binary classification problem. The operating point (FPR, TPR) associated with the confusion matrix is displayed for each class, as a square in the class’s color. A label compares the scores of all classes, so a square may sit a little beside its curve.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/roc_multiclass.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="One-versus-rest ROC curves show each treatment’s discrimination and operating point."><img src="analysis_ui_shots/roc_multiclass.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="ROC curves for five treatment classes, with AUC values, square operating points, and a dashed random-chance diagonal."></a></p>
+<p><a href="analysis_ui_shots/roc_multiclass.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="One-versus-rest ROC curves show each treatment’s discrimination and operating point."><img src="analysis_ui_shots/roc_multiclass.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="ROC curves for five treatment classes, with AUC values, square operating points, and a dashed random-chance diagonal."></a></p>
 </figure>
 </div>
 <figcaption>One-versus-rest ROC curves show each treatment’s discrimination and operating point.</figcaption>
@@ -1168,7 +1603,7 @@ window.Quarto = {
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/confusion_matrix.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="The confusion matrix compares true and predicted labels for the same test observations."><img src="analysis_ui_shots/confusion_matrix.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Five-class confusion matrix with the percentage of each true label above its count. The diagonal reads 69.2% for 0-control, 68.4% for 2DG, 86.0% for Antimycin, 88.9% for Cyanide, and 95.6% for IAA."></a></p>
+<p><a href="analysis_ui_shots/confusion_matrix.png" class="lightbox" data-gallery="quarto-lightbox-gallery-13" title="The confusion matrix compares true and predicted labels for the same test observations."><img src="analysis_ui_shots/confusion_matrix.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Five-class confusion matrix with the percentage of each true label above its count. The diagonal reads 69.2% for 0-control, 68.4% for 2DG, 86.0% for Antimycin, 88.9% for Cyanide, and 95.6% for IAA."></a></p>
 </figure>
 </div>
 <figcaption>The confusion matrix compares true and predicted labels for the same test observations.</figcaption>
@@ -1178,12 +1613,12 @@ window.Quarto = {
 </section>
 <section id="feature-importance" class="level3" data-number="22.1.7">
 <h3 data-number="22.1.7" class="anchored" data-anchor-id="feature-importance"><span class="header-section-number">22.1.7</span> Feature Importance</h3>
-<p><code>Random Forest</code> and <code>Gradient Boosting</code> classifiers provide feature importance scores.</p>
+<p><code>Random Forest</code> and <code>Gradient Boosting</code> classifiers provide feature importance scores. Each bar is the feature’s share of the total decrease in impurity over the model’s trees (scikit-learn’s <code>feature_importances_</code>), so the bars add up to 1. After a <a href="#split-by-column">split by a column</a>, <strong>All folds</strong> shows the mean across the folds’ models.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="analysis_ui_shots/feature_importance.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="The fitted Random Forest assigns an importance score to each selected numerical feature."><img src="analysis_ui_shots/feature_importance.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Horizontal bar chart of feature importance scores from the Random Forest classifier."></a></p>
+<p><a href="analysis_ui_shots/feature_importance.png" class="lightbox" data-gallery="quarto-lightbox-gallery-14" title="The fitted Random Forest assigns an importance score to each selected numerical feature."><img src="analysis_ui_shots/feature_importance.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Horizontal bar chart titled Feature Importances, with one bar per feature, sorted from the largest, near 0.08, to the smallest."></a></p>
 </figure>
 </div>
 <figcaption>The fitted Random Forest assigns an importance score to each selected numerical feature.</figcaption>
