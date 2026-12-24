@@ -36,7 +36,7 @@ With `None (random rows)`, both the train-test split and the cross-validation us
 Cells from one image are usually more similar to each other than to cells from a different image, because they share a field of view, an acquisition session, and often a well. When such cells appear on both sides of the split, the reported metrics can look better than the classifier's true performance on a genuinely new image. The same applies to patients or dishes; to test on unseen ones, [split by that column](#split-by-column).
 :::
 
-[]{#split-controls}The tabs show these controls for a random split and for a split by `patient_id`, on the [patients.csv](analysis_ui_shots/patients.csv) example [described below](#split-by-column).
+[]{#split-controls}The tabs show these controls for a random split and for a split by `patient_id`, on the [patients.csv](analysis_ui_shots/patients.csv) example [described below](#split-example).
 
 :::: {.panel-tabset group="split"}
 
@@ -142,18 +142,18 @@ Class imbalance occurs when some classes have far fewer observations than others
     - `None`: no class weights.
     - `Balanced`: the class weights are inversely proportional to the class size (support). Note: Gradient Boosting does not support class weights in the scikit-learn implementation, and thus this option is not available for it.
 
-- **Threshold tuning**: Adjusts the decision rule that converts predicted probabilities into class labels, while leaving the probability estimates unchanged.
+- **Threshold tuning**: Adjusts the decision rule that converts predicted probabilities into class labels, while leaving the probability estimates unchanged. [Step 4](#split-step-4) of the split walk-through follows it on a six-row table.
     - `None`: uses the classifier's default decision rule without tuning a threshold.
-    - `Balanced Accuracy`: the threshold is set to maximize the balanced accuracy score, which is the unweighted average of each class's recall (i.e., the minority class's recall is as important as the majority class's recall). 
-    - `F1 Score`: the threshold is set to maximize the unweighted average of each class's F1 score. 
+    - `Balanced Accuracy`: the threshold is tuned for a higher balanced accuracy score, which is the unweighted average of each class's recall (i.e., the minority class's recall is as important as the majority class's recall). 
+    - `F1 Score`: the threshold is tuned for a higher unweighted average of each class's F1 score. 
 
 ::: {.callout-note collapse="true" title="How does threshold tuning work?" #threshold-tuning}
 
-**K-fold cross-validation for the probability model**: Stratified [k-fold cross-validation](https://mlu-explain.github.io/cross-validation/) (k=5) divides the training data into k subsets; after a [split by a column](#split-by-column), each group stays in one subset. Each fold trains a probability model on k-1 subsets and predicts the remaining one. Resampling is applied only to those k-1 training subsets, so oversampled copies cannot inflate validation scores. Together, the folds provide one validation prediction for each training row. The held-out test set is not used to choose thresholds.
+**K-fold cross-validation for the probability model**: Stratified [k-fold cross-validation](https://mlu-explain.github.io/cross-validation/) (k=5) divides the training data into k subsets. After a [split by a column](#split-by-column), threshold tuning uses that same column, with no separate setting: all rows that share a value of the column go to one subset, and k is the number of values in the training data when there are fewer than five. Each fold trains a probability model on k-1 subsets and predicts the remaining one. Resampling is applied only to those k-1 training subsets, so oversampled copies cannot inflate validation scores. Together, the folds provide one validation prediction for each training row. The held-out test set is not used to choose thresholds.
 
 **Threshold optimization**: A single threshold optimization procedure is performed once using all cross-validation folds. For binary classification, a single threshold parameter $\theta \in [0, 1]$ is optimized, where class 1 is predicted when $P(\text{class } 1 \mid x) \geq \theta$, and class 0 otherwise. For multi-class problems, a threshold vector $\theta = [\theta_1, \theta_2, \ldots, \theta_k]$ is optimized simultaneously for all $k$ classes, where thresholds are applied through a normalized probability scheme: predictions are made by selecting the class with the highest normalized probability $P(\text{class } i \mid x) / (\theta_i + \epsilon)$, where $\epsilon = 10^{-10}$ prevents division by zero.
 
-Each candidate threshold or threshold vector is applied to every fold's validation probabilities. The app scores the resulting labels using the chosen metric, averages the scores across folds, and minimizes the negative mean score with the Nelder-Mead simplex algorithm.
+Each candidate threshold or threshold vector is applied to every fold's validation probabilities. The app scores the resulting labels using the chosen metric, averages the scores across folds, and minimizes the negative mean score with the Nelder-Mead simplex algorithm. The search starts from 0.5 (or from equal thresholds for all classes) and moves in small steps, so it can end at a threshold that scores better than the start without being the best one.
 
 Finally, the app trains the probability model on the entire training set and applies the optimized thresholds to its test-set probabilities to produce the final predictions.
 
@@ -169,39 +169,183 @@ Lowering a binary class's probability threshold makes it easier to assign that c
 
 ### Split train/test by a column {#split-by-column}
 
-To avoid the [row-level leak](#random-split-warning) described above, choose a column such as `patient_id` in **Split train/test by** (second tab of the [controls figure](#split-controls)) to keep each value entirely in training or in testing, so the score estimates performance on a new patient.
+To avoid the [row-level leak](#random-split-warning) described above, choose a column such as `patient_id` in **Split train/test by** (second tab of the [controls figure](#split-controls)). Each value of the column is then kept entirely in training or entirely in testing, so the scores estimate performance on a new patient.
 
-The example uses [patients.csv](analysis_ui_shots/patients.csv), a synthetic table of 2,605 cells from 10 patients, each with control and treated cells. Classifying `treatment` from all six features with the default Random Forest, balanced accuracy drops from 0.7735 (random rows) to 0.7009 ± 0.0663 (each patient held out).
+One chain ties the steps below together:
 
-:::: {.panel-tabset group="split"}
+- **Scores → ROC curve.** Every held-out row gets a score from a model that was not trained on it. The scores alone draw the [ROC curve](#roc-curve).
+- **Scores → threshold → labels → confusion matrix → operating point.** A threshold turns scores into labels, the labels fill the [confusion matrix](#confusion-matrix), and two of its rates are the operating point on the ROC plot.
 
-#### None (random rows)
+So [threshold tuning](#threshold-tuning) can move the operating point, but not the curve.
 
-![One model, scored on a random 30% of the cells.](analysis_ui_shots/performance_metrics.png){width=100% fig-align=center fig-alt="Overall Metrics with a balanced accuracy of 0.7735, accuracy, AUC, and N (Train / Test) of 1823 / 782, beside Per-Class Metrics for control, treated, and their average."}
+Every step uses this table: `tm` is the one feature, the two treatments are the classes, and `cell_type` is the column to split by.
 
-#### patient_id
+| Row | cell_type | treatment | tm |
+|:-:|:-:|:-:|--:|
+| 1 | Endothelial | control | 1.04 |
+| 2 | Endothelial | treated | 0.74 |
+| 3 | Monocyte | control | 0.81 |
+| 4 | Monocyte | treated | 0.71 |
+| 5 | Neutrophil | control | 0.80 |
+| 6 | Neutrophil | treated | 0.60 |
 
-![Scores for the ten held-out patients.](analysis_ui_shots/classification_grouped.png){width=100% fig-align=center fig-alt="Overall Metrics as mean ± SD across ten folds, Per-Class Metrics for control and treated, and the Results by patient_id table with a row for each of P01 to P10."}
+: The toy table. {#tbl-split-toy}
 
-::::
+To follow along, upload [classification_toy.csv](analysis_ui_shots/classification_toy.csv), choose `Logistic Regression`, put `treatment` alone in **Classify by** (remove `cell_type`), and set **Split train/test by** to `cell_type`. The numbers are rounded, and with so few rows they only illustrate the arithmetic.
 
-- Only columns in which every value contains every class are listed.
-- **Folds** (default: one per value) replaces the train size; lower it to hold out several values at a time.
-- Threshold tuning needs at least two training groups per fold.
-- **Overall Metrics** shows mean ± SD across folds.
-- **Per-Class Metrics** and the confusion matrix pool the held-out predictions: each row is predicted once, by the model of the fold that held it out.
-- **ROC curve** is the mean of the folds' curves, with a band of ± SD. The area under it is the mean AUC in **Overall Metrics** (0.82 ± 0.08 here). It marks no operating point, because each fold has its own.
-- **Feature importance** is the mean across the folds' models.
-- **Results by *column*** lists each value's scores, exposing a group the average hides: here P07 scores 0.5549 against a mean of 0.7009.
-- **Fold to plot** redraws the plots from one fold's held-out rows, model, and threshold; the tables stay as they are. For P07, the model trained on the other nine patients calls 100 of its 125 treated cells control.
+#### Step 1: Choose what to split by {#split-step-1}
+
+Choose the column whose values should count as new: a patient, a dish, an image. A Categorical column is listed only when it has two or more values and each of them contains every class, among the rows being classified. A held-out value could not be scored on a class it lacks.
+
+Each `cell_type` has a control row and a treated row, so it is listed. A dish column would not be, if each dish received one treatment.
+
+#### Step 2: The folds {#split-step-2}
+
+Each value is held out once: a model is trained on the rows of the other values and tested on the held-out rows. Each such split is a **fold**, and every row is tested once.
+
+| Fold | Trains on | Tests on |
+|:-:|---|---|
+| 1 | Monocyte and Neutrophil (rows 3 to 6) | Endothelial (rows 1 and 2) |
+| 2 | Endothelial and Neutrophil (rows 1, 2, 5 and 6) | Monocyte (rows 3 and 4) |
+| 3 | Endothelial and Monocyte (rows 1 to 4) | Neutrophil (rows 5 and 6) |
+
+**Folds** takes the place of the train size and starts at one fold per value. Lower it to hold out several values at a time: at 2, one fold of the toy holds out Endothelial and Neutrophil together.
+
+#### Step 3: One fold: the scores and the ROC curve {#split-step-3}
+
+In fold 1, the model trained on rows 3 to 6 scores the two Endothelial rows. The ROC plot follows the first class in sorted order, `control`, so the scores are probabilities of `control`.
+
+| Row | True label | Probability of control |
+|:-:|:-:|--:|
+| 1 | control | 0.968 |
+| 2 | treated | 0.519 |
+
+The ROC curve is drawn from these scores and the true labels alone, before any threshold is chosen. The control row scores higher than the treated row, so fold 1's AUC, the area under its curve, is 1.00.
+
+#### Step 4: From scores to labels: the threshold {#split-step-4}
+
+[]{#split-threshold-example}A row whose probability of control is at or above the threshold is labeled `control`, and any other row `treated`. With **Threshold tuning** at `None`, the threshold is 0.5 (with three or more classes, each row takes the class with its highest score). At 0.5, both Endothelial rows are labeled `control`, so the treated row is missed.
+
+With **Threshold tuning** at `Balanced Accuracy` or `F1 Score`, the app looks for a better threshold inside the fold's training rows. The held-out rows are never used, and a model's scores for its own training rows would mislead. So the training rows are split again by the same column, the one place where a fold sits inside a fold. Fold 1's training rows hold two cell types, which gives two rounds (with more values, up to five). The last two columns are the probabilities of control each round's model gives the rows it was not trained on.
+
+| Round | Trains a model on | Scores thresholds on | Control row | Treated row |
+|:-:|---|---|--:|--:|
+| 1 | Monocyte (rows 3 and 4) | Neutrophil (rows 5 and 6) | 0.632 | 0.103 |
+| 2 | Neutrophil (rows 5 and 6) | Monocyte (rows 3 and 4) | 0.678 | 0.517 |
+
+Each candidate threshold is scored on both rounds, here by balanced accuracy:
+
+| Threshold | Round 1 | Round 2 | Mean |
+|--:|--:|--:|--:|
+| 0.5 | 1.00 | 0.50 | 0.75 |
+| 0.525 | 1.00 | 1.00 | 1.00 |
+
+The search starts at 0.5, moves in small steps, and keeps a threshold only when it scores better. Here it keeps 0.525, shown as `Threshold ≥ 0.53` in the plot's legend. The fold's model and scores stay as in [Step 3](#split-step-3); only the labels change, and row 2 (0.519) is now labeled `treated`. Each fold tunes its own threshold this way. On the toy, folds 2 and 3 keep 0.5.
+
+Tuning needs at least two values of the column in a fold's training rows, one to train on and one to score thresholds on. Otherwise the app stops with a message that names the fix. This happens with a two-value column, and with more values when **Folds** is so low that one fold trains on a single value, as on the toy with **Folds** at 2.
+
+[How does threshold tuning work?](#threshold-tuning) has the details, including three or more classes.
+
+#### Step 5: From labels to the operating point {#split-step-5}
+
+A fold's labels are counted into its confusion matrix. The operating point is the share of treated rows labeled control (false positive rate) against the share of control rows labeled control (true positive rate). With **Fold to plot** at `Fold 1: Endothelial`:
+
+| Threshold tuning | Threshold | Control rows labeled control | Treated rows labeled control | Operating point (FPR, TPR) |
+|---|--:|:-:|:-:|:-:|
+| `None` | 0.5 | 1 of 1 | 1 of 1 | (1, 1) |
+| `Balanced Accuracy` | 0.525 | 1 of 1 | 0 of 1 | (0, 1) |
+
+Tuning moved the point, the red dot in the plot, from the top-right corner to the top-left.
 
 :::: {.panel-tabset}
 
-#### All folds
+##### Threshold tuning: None
 
-![The mean ROC curve of the ten folds, and the confusion matrix of every held-out cell.](analysis_ui_shots/classification_grouped_plots.png){width=80% fig-align=center fig-alt="Fold to plot is All folds. The mean ROC curve has a shaded band and an AUC of 0.82 ± 0.08; the confusion matrix shows 78.7% (1,099) and 21.3% (297) for control, and 38.7% (468) and 61.3% (741) for treated."}
+![Fold 1 of the toy at the default threshold: both Endothelial rows are labeled control.](analysis_ui_shots/classification_toy_fold.png){width=80% fig-align=center fig-alt="Fold to plot is Fold 1: Endothelial. The ROC curve for control has an AUC of 1.00, and the red dot, named Threshold ≥ 0.50 in the legend, sits at the top-right corner. The confusion matrix shows the one control row and the one treated row both predicted control."}
 
-#### Fold 7: P07
+##### Threshold tuning: Balanced Accuracy
+
+![Fold 1 of the toy at its tuned threshold: the same curve, with the point at the top-left corner.](analysis_ui_shots/classification_toy_fold_tuned.png){width=80% fig-align=center fig-alt="Fold to plot is Fold 1: Endothelial. The ROC curve for control is unchanged, with an AUC of 1.00, and the red dot, named Threshold ≥ 0.53 in the legend, sits at the top-left corner. The confusion matrix shows the control row predicted control and the treated row predicted treated."}
+
+::::
+
+#### Step 6: All folds {#split-step-6}
+
+With **Fold to plot** at `All folds`, every held-out row goes into one table, with the score and the label its own fold gave it.
+
+| Row | Fold | True label | Probability of control | Label, tuning off | Label, tuning on |
+|:-:|:-:|:-:|--:|:-:|:-:|
+| 1 | 1 | control | 0.968 | control | control |
+| 2 | 1 | treated | 0.519 | control | treated |
+| 3 | 2 | control | 0.524 | control | control |
+| 4 | 2 | treated | 0.396 | treated | treated |
+| 5 | 3 | control | 0.470 | treated | treated |
+| 6 | 3 | treated | 0.201 | treated | treated |
+
+: Every held-out row of the toy, with **Threshold tuning** at `None` (off) and at `Balanced Accuracy` (on). {#tbl-split-pooled}
+
+The six scores draw one curve (AUC 0.89), heavier than the folds' own thin curves behind it, which coincide on the toy. The six labels fill one confusion matrix, and its rates are the operating point:
+
+| | Tuning off | Tuning on |
+|---|:-:|:-:|
+| Control rows labeled control | 2 of 3 | 2 of 3 |
+| Treated rows labeled control | 1 of 3 | 0 of 3 |
+| Operating point (FPR, TPR) | (0.33, 0.67) | (0, 0.67) |
+
+:::: {.panel-tabset}
+
+##### Threshold tuning: None
+
+![All folds of the toy without threshold tuning.](analysis_ui_shots/classification_toy_plots.png){width=80% fig-align=center fig-alt="Fold to plot is All folds. A thick ROC curve for control with an AUC of 0.89 lies over one thin line, where the three folds' curves coincide, named Each fold (AUC 1.00–1.00). The red dot, named Operating point, sits on the thick curve at a false positive rate of 0.33 and a true positive rate of 0.67. The confusion matrix shows 66.7% (2) and 33.3% (1) for control, and 33.3% (1) and 66.7% (2) for treated."}
+
+##### Threshold tuning: Balanced Accuracy
+
+![All folds of the toy with threshold tuning: the same curve, with the point moved to the left.](analysis_ui_shots/classification_toy_plots_tuned.png){width=80% fig-align=center fig-alt="Fold to plot is All folds. The ROC curves are unchanged, with an AUC of 0.89. The red dot, named Operating point, sits on the thick curve at a false positive rate of 0 and a true positive rate of 0.67. The confusion matrix shows 66.7% (2) and 33.3% (1) for control, and 0.0% (0) and 100.0% (3) for treated."}
+
+::::
+
+No threshold is chosen again for all folds, so the legend names the dot `Operating point` without a threshold. When the folds were tuned to different thresholds, the dot may sit a little beside the curve.
+
+#### Step 7: Read the numbers {#split-step-7}
+
+Some results are a mean across folds, and others are computed once from every held-out row:
+
+| Result | Computed from |
+|---|---|
+| **Overall Metrics** | each fold's own score, shown as mean ± SD across folds (the sample standard deviation) |
+| **Results by *column*** | the rows of each held-out value, one line per value, then the mean ± SD across folds |
+| **Per-Class Metrics**, and the confusion matrix, ROC curve and operating point of `All folds` | every held-out row together, as in [Step 6](#split-step-6) |
+| **Feature importance** of `All folds` | the mean across the folds' models |
+
+The two can differ. On the toy, every fold's AUC is 1.00, so **Overall Metrics** reports 1.0000 ± 0.0000, while the plot's AUC is 0.89. The plot also compares rows of different folds, scored by different models: row 2 (treated, 0.519) scores above row 5 (control, 0.470). That is one of nine control and treated pairs in the wrong order, so the plot's AUC is 8/9. Neither number is wrong, and the caption under the tables notes the difference.
+
+#### A larger example: ten patients {#split-example}
+
+[patients.csv](analysis_ui_shots/patients.csv) is a synthetic table of 2,605 cells from 10 patients, each with control and treated cells. Classifying `treatment` from all six features with the default Random Forest, balanced accuracy drops from 0.7735 (random rows) to 0.7009 ± 0.0663 (each patient held out).
+
+:::: {.panel-tabset group="split"}
+
+##### None (random rows)
+
+![One model, scored on a random 30% of the cells.](analysis_ui_shots/performance_metrics.png){width=100% fig-align=center fig-alt="Overall Metrics with a balanced accuracy of 0.7735, accuracy, AUC, and N (Train / Test) of 1823 / 782, beside Per-Class Metrics for control, treated, and their average."}
+
+##### patient_id
+
+![Scores for the ten held-out patients.](analysis_ui_shots/classification_grouped.png){width=100% fig-align=center fig-alt="Overall Metrics as mean ± SD across ten folds, Per-Class Metrics for control and treated, a caption saying that the table's AUC is the average of each fold's AUC while the ROC plot's AUC is calculated from all held-out rows together, and the Results by patient_id table with a row for each of P01 to P10."}
+
+::::
+
+- **Results by patient_id** can show a group the average hides: P07's balanced accuracy is 0.5549.
+- **Fold to plot** redraws the plots from one fold's held-out rows, model, and threshold; the tables stay as they are. The model trained on the other nine patients calls 100 of P07's 125 treated cells control.
+- With `All folds`, the ROC curve's AUC is 0.78, while the folds' own AUCs run from 0.68 to 0.90 and average 0.8216 in **Overall Metrics** ([Step 7](#split-step-7)).
+
+:::: {.panel-tabset}
+
+##### All folds
+
+![The ROC curve of every held-out cell over the ten folds' own curves, and the confusion matrix of the same cells.](analysis_ui_shots/classification_grouped_plots.png){width=80% fig-align=center fig-alt="Fold to plot is All folds. A thick ROC curve with an AUC of 0.78 lies over ten thin curves named Each fold (AUC 0.68–0.90), with a red dot named Operating point on it; the confusion matrix shows 78.7% (1,099) and 21.3% (297) for control, and 38.7% (468) and 61.3% (741) for treated."}
+
+##### Fold 7: P07
 
 ![P07's cells, scored by the model trained on the other nine patients.](analysis_ui_shots/classification_grouped_fold.png){width=80% fig-align=center fig-alt="Fold to plot is Fold 7: P07. The ROC curve has an AUC of 0.68 and marks the 0.50 threshold; the confusion matrix shows 91.0% (131) and 9.0% (13) for control, and 80.0% (100) and 20.0% (25) for treated."}
 
@@ -219,7 +363,7 @@ Each square of the plot shows the percentage of its true label, with the count (
 
 ### Performance Metrics
 
-The **Overall Metrics** table reports balanced accuracy (listed first, because accuracy flatters a classifier that favors the largest class), accuracy, [AUC](#roc-curve), and **N (Train / Test)**. **Per-Class Metrics** reports each class's test-set support and the measures below, with an unweighted average across classes. Recall is highlighted when threshold tuning uses Balanced Accuracy, and F1 Score is highlighted when it uses F1 Score. Both tables are pictured under [Split train/test by a column](#split-by-column), for a random split and for a split by patient.
+The **Overall Metrics** table reports balanced accuracy (listed first, because accuracy flatters a classifier that favors the largest class), accuracy, [AUC](#roc-curve), and **N (Train / Test)**. **Per-Class Metrics** reports each class's test-set support and the measures below, with an unweighted average across classes. Recall is highlighted when threshold tuning uses Balanced Accuracy, and F1 Score is highlighted when it uses F1 Score. Both tables are pictured in the [ten-patient example](#split-example), for a random split and for a split by patient.
 
 Overall accuracy is the number of correct predictions divided by the number of test observations: the sum of the confusion matrix's diagonal divided by the sum of all its entries, or $\frac{TP + TN}{TP + FP + TN + FN}$ for binary classification. Balanced accuracy is the unweighted mean of the classes' recalls. With more than two classes, AUC is the mean of the one-versus-rest AUCs.
 
@@ -244,7 +388,7 @@ At a threshold above the highest predicted probability, every observation is cla
 
 The area under the ROC curve (AUC) is the probability that a randomly chosen positive observation receives a higher score than a randomly chosen negative observation, with tied scores contributing one-half.
 
-The ROC curve displays the operating point (FPR, TPR) associated with the confusion matrix on the right. After a [split by a column](#split-by-column), **All folds** shows the folds' mean curve instead, without an operating point.
+The ROC curve displays the operating point (FPR, TPR) associated with the confusion matrix on the right. After a [split by a column](#split-by-column), **All folds** draws the curve and the point from every held-out row ([Step 6](#split-step-6)).
 
 In a binary problem, the curve's legend names the class treated as positive, and the displayed threshold is a probability of that class.
 
@@ -252,16 +396,16 @@ See this [visual explanation of ROC curves and AUC](https://mlu-explain.github.i
 
 #### Multi-class ROC Curve
 
-In multi-class classification, each class's ROC curve is computed as a one-vs-rest binary classification problem. The operating point (FPR, TPR) associated with the confusion matrix is displayed for each class. 
+In multi-class classification, each class's ROC curve is computed as a one-vs-rest binary classification problem. The operating point (FPR, TPR) associated with the confusion matrix is displayed for each class, as a square in the class's color. A label compares the scores of all classes, so a square may sit a little beside its curve. 
 
 ![One-versus-rest ROC curves show each treatment’s discrimination and operating point.](analysis_ui_shots/roc_multiclass.png){width=80% fig-align=center fig-alt="ROC curves for five treatment classes, with AUC values, square operating points, and a dashed random-chance diagonal."}
 
 ![The confusion matrix compares true and predicted labels for the same test observations.](analysis_ui_shots/confusion_matrix.png){width=80% fig-align=center fig-alt="Five-class confusion matrix with the percentage of each true label above its count. The diagonal reads 69.2% for 0-control, 68.4% for 2DG, 86.0% for Antimycin, 88.9% for Cyanide, and 95.6% for IAA."}
 
 ### Feature Importance
-`Random Forest` and `Gradient Boosting` classifiers provide feature importance scores. 
+`Random Forest` and `Gradient Boosting` classifiers provide feature importance scores. Each bar is the feature's share of the total decrease in impurity over the model's trees (scikit-learn's `feature_importances_`), so the bars add up to 1. After a [split by a column](#split-by-column), **All folds** shows the mean across the folds' models.
 
-![The fitted Random Forest assigns an importance score to each selected numerical feature.](analysis_ui_shots/feature_importance.png){width=100% fig-align=center fig-alt="Horizontal bar chart of feature importance scores from the Random Forest classifier."}
+![The fitted Random Forest assigns an importance score to each selected numerical feature.](analysis_ui_shots/feature_importance.png){width=100% fig-align=center fig-alt="Horizontal bar chart titled Feature Importances, with one bar per feature, sorted from the largest, near 0.08, to the smallest."}
 
 ## Export the analysis
 
